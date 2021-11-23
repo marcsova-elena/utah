@@ -1,101 +1,103 @@
-#include <iostream>
-#include "shader.h"
-#include <stdlib.h>
-#include <fstream>
-#include <sstream>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
+#include <iostream>
+
+#include "shader.h"
 
 using namespace std;
 
-Shader::Shader(const char * vertexShaderSrcFile,const char * fragmentShaderSrcFile){
-    std::ostringstream vertexBuffer;
-    std::ifstream vertexSrcFile(vertexShaderSrcFile);
+Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPathToFile){
 
-    if(vertexSrcFile == NULL){ //nepodarilo se nacist vertex soubor
-        printf("Error! Could not open vertexShaderSrcFile\n",);
-        exit(-1); // must include stdlib.h
-    }
+    char * vertex = readFileIntoString(vertexShaderPathToFile); //nacteni ze souboru
+    char * fragment = readFileIntoString(fragmentShaderPathToFile);
 
-    vertexBuffer << vertexSrcFile.rdbuf();
-    vertexShaderSrc = vertexBuffer.str();
+    int res; //kontrolni promenna
 
+    shader_program = glCreateProgram();
 
-    std::ostringstream fragmentBuffer;
-    std::ifstream fragmentSrcFile(fragmentShaderSrcFile);
+    GLuint vertex_shader = compileShader(GL_VERTEX_SHADER,vertex); // do textove promenne zadat zdrojovy kod shaderu
+    GLuint fragment_shader = compileShader(GL_FRAGMENT_SHADER,fragment); // do textove promenne zadat zdrojovy kod shaderu
 
-    if(fragmentSrcFile == NULL){ //nepodarilo se nacist fragment soubor
-        printf("Error! Could not open vertexShaderSrcFile\n",);
-        exit(-1); // must include stdlib.h
-    }
+    glAttachShader(shader_program, vertex_shader);
+    glAttachShader(shader_program, fragment_shader);
+    glLinkProgram(shader_program);
 
-    fragmentBuffer << fragmentSrcFile.rdbuf();
+    glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
 
-    vertexShaderSrc = fragmentBuffer.str();
+    glDeleteShader(vertex_shader);
+    glDeleteShader(fragment_shader);
 
+    if(res == 0)  errorMessage(shader_program,"Shader linking error: ");
 
-
-    GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);    //kompilace vertex
-    glShaderSource(vertex_shader, 1, &vertex_shader_source, NULL);
-    glCompileShader(vertex_shader);
-
-    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &res);
-    if(res == 0)
-    {
-        int len;
-        char msg[1024];
-        glGetShaderInfoLog(vertex_shader, 1024, &len, msg);
-
-        cout << "Shader compilation error:" << endl;
-        cout << msg << endl;
-    }
-
-    GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment_shader, 1, &fragment_shader_source, NULL);
-    glCompileShader(fragment_shader);
-
-    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &res);
-    if(res == 0)
-    {
-        int len;
-        char msg[1024];
-        glGetShaderInfoLog(fragment_shader, 1024, &len, msg);
-
-        cout << "Shader compilation error:" << endl;
-        cout << msg << endl;
-    }
-
-
+    glValidateProgram(shader_program);
+    glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
+    if(res == 0)  errorMessage(shader_program, "Shader validation error: ");
 }
 
-GLuint &Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const char *src){
+char * Shader::readFileIntoString(const char * path){
+    FILE *file = fopen(path,"r");
+    char * buffer;
+    int size;
+
+    if(file == NULL){
+        printf("Error occured while opening file: ");
+        exit(1);
+    }
+
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    rewind(file);
+    buffer = new char[size];
+
+    if(fread(buffer, 1, size, file) == 1){
+        printf("Error occured while putting into value: ");
+    }
+    return buffer;
+}
+
+GLuint Shader::errorMessage(GLuint shader, const char * message){
+    int len;
+    char msg[1024];
+    glGetShaderInfoLog(shader, 1024, &len, msg);
+
+    cout << message << endl;
+    cout << msg << endl;
+    return -1;
+}
+
+GLuint Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const char *src){
+    int res;
+
     GLuint shader  = glCreateShader(GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER);
-    glShaderSource(shader , 1, &src, NULL);
+    glShaderSource(shader, 1, &src, NULL);
     glCompileShader(shader);
 
     glGetShaderiv(shader, GL_COMPILE_STATUS, &res);
-    if(res == 0){
-        int len;
-        char msg[1024];
-        glGetShaderInfoLog(shader, 1024, &len, msg);
 
-        cout << "Shader compilation error:" << endl;
-        cout << msg << endl;
-        return -1;
-    }
-    return &shader;
+    if(res == 0)
+        errorMessage(shader,"Shader compilation error: ");
+
+    return  shader;
 }
 
-void &Shader::useShader(glm::mat4 model,glm::mat4 view,glm::mat4 projection){
+void Shader::use(){
     glUseProgram(shader_program);
-    GLint loc = glGetUniformLocation(shader_program, "model");
-    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
-    GLint voc = glGetUniformLocation(shader_program, "view");
-    glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(view));
-    GLint poc = glGetUniformLocation(shader_program, "projection");
-    glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
 }
+
+unsigned int Shader::program(){
+    return shader_program;
+}
+
+//void &Shader::useShader(glm::mat4 model,glm::mat4 view,glm::mat4 projection){
+//    glUseProgram(shader_program);
+//    GLint loc = glGetUniformLocation(shader_program, "model");
+//    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
+//    GLint voc = glGetUniformLocation(shader_program, "view");
+//    glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(view));
+//    GLint poc = glGetUniformLocation(shader_program, "projection");
+//    glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
+//}
 
 

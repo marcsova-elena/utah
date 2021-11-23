@@ -7,6 +7,7 @@
 
 #include "utils.h"
 #include "camera.h"
+#include "shader.h"
 
 using namespace std;
 
@@ -91,121 +92,15 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	return true;
 }
 
-unsigned int shader_program;
 /* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
 GLuint vertex_array_object;
 /* Modelová matice umístí objekt ze svých lokálních souřadnic s nulou uprostřed do světa. */
 
+Shader* pokusny_shader;
+
 void init()
 {
-
-    static const char * vertex_shader_source = R"###(
-        #version 120
-
-        attribute vec3 pos_in;
-        attribute vec3 color_in;
-        attribute vec2 uv_in;
-
-        uniform mat4 model;
-        uniform mat4 view;
-        uniform mat4 projection;
-
-        varying vec3 color;
-        varying vec2 uv;
-
-        void main()
-        {
-            gl_Position = projection * view * model * vec4(pos_in, 1);
-            color = color_in;
-            uv = uv_in;
-        }
-    )###";
-
-    static const char * fragment_shader_source = R"###(
-        #version 120
-
-        varying vec3 color;
-        varying vec2 uv;
-
-        uniform float angle;
-
-        void main()
-        {
-            float dist_from_center = length(vec2(0.5, 0.5) - uv) / (sqrt(2) * 0.5);
-            float wave_coef = sin(dist_from_center * 6.28 * 10 + angle / 360.0 * 6.28 * 4) / 2.0 + 0.5;
-            wave_coef *= wave_coef;
-
-            gl_FragColor = vec4(color * wave_coef + (1.0 - color) * (1.0 - wave_coef), 1);
-        }
-    )###";
-
-
-
-    // load and compile shaders
-    int res;
-
-    GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex_shader, 1, &vertex_shader_source, NULL);
-    glCompileShader(vertex_shader);
-
-    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &res);
-    if(res == 0)
-    {
-        int len;
-        char msg[1024];
-        glGetShaderInfoLog(vertex_shader, 1024, &len, msg);
-
-        cout << "Shader compilation error:" << endl;
-        cout << msg << endl;
-    }
-
-    GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment_shader, 1, &fragment_shader_source, NULL);
-    glCompileShader(fragment_shader);
-
-    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &res);
-    if(res == 0)
-    {
-        int len;
-        char msg[1024];
-        glGetShaderInfoLog(fragment_shader, 1024, &len, msg);
-
-        cout << "Shader compilation error:" << endl;
-        cout << msg << endl;
-    }
-
-    shader_program = glCreateProgram();
-    glAttachShader(shader_program, vertex_shader);
-    glAttachShader(shader_program, fragment_shader);
-    glLinkProgram(shader_program);
-
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
-
-    glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
-    if(res == 0)
-    {
-        int len;
-        char msg[1024];
-        glGetProgramInfoLog(shader_program, 1024, &len, msg);
-
-        cout << "Shader linking error:" << endl;
-        cout << msg << endl;
-    }
-
-    glValidateProgram(shader_program);
-    glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
-
-    if(res == 0)
-    {
-        int len;
-        char msg[1024];
-        glGetProgramInfoLog(shader_program, 1024, &len, msg);
-
-        cout << "Shader validation error:" << endl;
-        cout << msg << endl;
-    }
-
+    pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
     glGenVertexArrays(1, &vertex_array_object);
 
     /* Následující příkazy budou pracovat s tímto objektem. */
@@ -358,14 +253,18 @@ void render(double dt)
     glBindVertexArray(vertex_array_object);
 
     /* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
-    glUseProgram(shader_program);
-    GLint loc = glGetUniformLocation(shader_program, "model");
-    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
-    GLint voc = glGetUniformLocation(shader_program, "view");
-    glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(cam.view));
-    GLint poc = glGetUniformLocation(shader_program, "projection");
-    glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
+//
+    //glUseProgram(shader_program);
+    //muj_shader->use();
 
+    GLint loc = glGetUniformLocation(pokusny_shader->program(), "model");
+    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
+    //shader->matrix("model", model);
+    GLint voc = glGetUniformLocation(pokusny_shader->program(), "view");
+    glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(cam.view));
+    GLint poc = glGetUniformLocation(pokusny_shader->program(), "projection");
+    glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
+//
     glUniform1f(angle_location, angle);
 
     /* Spustím kreslení. */

@@ -18,19 +18,19 @@ Camera cam;
 
 void glfw_error_callback(int error, const char * description)
 {
-    cout << "GLFW error " << error << ": " << description << endl;
+	cout << "GLFW error " << error << ": " << description << endl;
 }
 
 void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, int mods)
 {
-    if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
-    {
-        keep_running = false;
-    }
-    /*if(key == GLFW_KEY_W && action == GLFW_PRESS)
-    {
+	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+	{
+		keep_running = false;
+	}
+	/*if(key == GLFW_KEY_W && action == GLFW_PRESS)
+	{
 
-    }*/
+	}*/
 }
 
 void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int mods)
@@ -45,51 +45,51 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
-    if (glfw_window) return false;
-    if (!glfwInit()) return false;
+	if (glfw_window) return false;
+	if (!glfwInit()) return false;
 
-    glfwSetErrorCallback(glfw_error_callback);
+	glfwSetErrorCallback(glfw_error_callback);
 
-    if(core)
-    {
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    }
+	if(core)
+	{
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
+		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	}
 
-    // create window using GLFW
-    if (!(glfw_window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
-    {
-        glfwTerminate();
-        return false;
-    }
+	// create window using GLFW
+	if (!(glfw_window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
+	{
+		glfwTerminate();
+		return false;
+	}
 
-    cout << "GLFW " << glfwGetVersionString() << endl;
+	cout << "GLFW " << glfwGetVersionString() << endl;
 
-    glfwSetKeyCallback(glfw_window, glfw_key_callback);
-    glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
-    glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
+	glfwSetKeyCallback(glfw_window, glfw_key_callback);
+	glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
+	glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
 
-    glfwMakeContextCurrent(glfw_window);
+	glfwMakeContextCurrent(glfw_window);
 
-    if (vsync) glfwSwapInterval(1); // <-- VSYNC on
+	if (vsync) glfwSwapInterval(1); // <-- VSYNC on
 
-    cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
-    cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
-    cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
-    cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
+	cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
+	cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
+	cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
 
-    // load OpenGL functions using GLEW
-    if (glewInit() != GLEW_OK)
-    {
-        glfwDestroyWindow(glfw_window);
-        glfw_window = NULL;
-        glfwTerminate();
-    }
+	// load OpenGL functions using GLEW
+	if (glewInit() != GLEW_OK)
+	{
+		glfwDestroyWindow(glfw_window);
+		glfw_window = NULL;
+		glfwTerminate();
+	}
 
-    cout << "GLEW" << endl;
+	cout << "GLEW" << endl;
 
-    return true;
+	return true;
 }
 
 /* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
@@ -100,139 +100,139 @@ Shader* pokusny_shader;
 
 void init()
 {
-    pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
-    glGenVertexArrays(1, &vertex_array_object);
+	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
+	glGenVertexArrays(1, &vertex_array_object);
 
-    /* Následující příkazy budou pracovat s tímto objektem. */
-    glBindVertexArray(vertex_array_object);
+	/* Následující příkazy budou pracovat s tímto objektem. */
+	glBindVertexArray(vertex_array_object);
 
-    GLfloat vertex_array[] =
-    {
-        // position     color       UV
-        //predni
-        -1, -1, 1,      1, 1, 1,    0, 0,
-        1, -1, 1,       1, 1, 1,    0, 1,
-        1, 1, 1,        1, 1, 1,    1, 1,
-        -1, 1, 1,       1, 1, 1,    1, 0,
+	GLfloat vertex_array[] =
+	{
+		// position     color       UV
+		//predni
+		-1, -1, 1,      1, 1, 1,    0, 0,
+		1, -1, 1,       1, 1, 1,    0, 1,
+		1, 1, 1,        1, 1, 1,    1, 1,
+		-1, 1, 1,       1, 1, 1,    1, 0,
 
-        //zadni
-        1, -1, -1,      0, 1, 0,    0, 0,
-        -1, -1, -1,     0, 1, 0,    0, 1,
-        -1, 1, -1,      0, 1, 0,    1, 1,
-        1, 1, -1,       0, 1, 0,    1, 0,
+		//zadni
+		1, -1, -1,      0, 1, 0,    0, 0,
+		-1, -1, -1,     0, 1, 0,    0, 1,
+		-1, 1, -1,      0, 1, 0,    1, 1,
+		1, 1, -1,       0, 1, 0,    1, 0,
 
-        //prava stena
-        1, -1, 1,       1, 0, 0,    0, 0,
-        1, -1, -1,      1, 0, 0,    0, 1,
-        1, 1, -1,       1, 0, 0,    1, 1,
-        1, 1, 1,        1, 0, 0,    1, 0,
+		//prava stena
+		1, -1, 1,       1, 0, 0,    0, 0,
+		1, -1, -1,      1, 0, 0,    0, 1,
+		1, 1, -1,       1, 0, 0,    1, 1,
+		1, 1, 1,        1, 0, 0,    1, 0,
 
-        //leva stena
-        -1, -1, -1,     0, 0, 1,    0, 0,
-        -1, -1, 1,      0, 0, 1,    0, 1,
-        -1, 1,  1,      0, 0, 1,    1, 1,
-        -1, 1, -1,      0, 0, 1,    1, 0,
+		//leva stena
+		-1, -1, -1,     0, 0, 1,    0, 0,
+		-1, -1, 1,      0, 0, 1,    0, 1,
+		-1, 1,  1,      0, 0, 1,    1, 1,
+		-1, 1, -1,      0, 0, 1,    1, 0,
 
-        // horni - Green
-        -1, 1,  1,      0, 1, 0,    0, 0,
-        -1, 1, -1,      0, 1, 0,    0, 1,
-        1, 1, -1,      0, 1, 0,    1, 1,
-        1, 1,  1,      0, 1, 0,    1, 0,
+		// horni - Green
+		-1, 1,  1,      0, 1, 0,    0, 0,
+		-1, 1, -1,      0, 1, 0,    0, 1,
+		1, 1, -1,      0, 1, 0,    1, 1,
+		1, 1,  1,      0, 1, 0,    1, 0,
 
-        //spodni stena
-        -1, -1, -1,     0, 1, 1,    0, 0,
-        1, -1, -1,      0, 1, 1,    0, 1,
-        1, -1, 1,       0, 1, 1,    1, 1,
-        -1, -1, 1,      0, 1, 1,    1, 0
+		//spodni stena
+		-1, -1, -1,     0, 1, 1,    0, 0,
+		1, -1, -1,      0, 1, 1,    0, 1,
+		1, -1, 1,       0, 1, 1,    1, 1,
+		-1, -1, 1,      0, 1, 1,    1, 0
 
-    };
+	};
 
-    /* Vytvoříme vertex buffer pro data vrcholů. */
-    GLuint vertex_buffer_object;
-    glGenBuffers(1, &vertex_buffer_object);
+	/* Vytvoříme vertex buffer pro data vrcholů. */
+	GLuint vertex_buffer_object;
+	glGenBuffers(1, &vertex_buffer_object);
 
-    /* Následující příkazy budou pracovat s tímto bufferem. */
-    glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_object);
+	/* Následující příkazy budou pracovat s tímto bufferem. */
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_object);
 
-    /* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_array), vertex_array, GL_STATIC_DRAW);
-    //std::cout << sizeof(vertex_array) << std::endl;
+	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_array), vertex_array, GL_STATIC_DRAW);
+	//std::cout << sizeof(vertex_array) << std::endl;
 
-    GLint index_array[] =
-    {
-        //predni stena
-        0, 1, 2,  0, 2, 3,
-        //zadni stena
-        4, 5, 6,  4, 6, 7,
-        //prava stena
-        8, 9, 10,  8, 10, 11,
-        //leva stena
-        12, 13, 14, 12, 14, 15,
-        //horni stena
-        16, 17, 18, 16, 18, 19,
-        //spodni stena
-        20, 21, 22, 20, 22, 23
-    };
+	GLint index_array[] =
+	{
+		//predni stena
+		0, 1, 2,  0, 2, 3,
+		//zadni stena
+		4, 5, 6,  4, 6, 7,
+		//prava stena
+		8, 9, 10,  8, 10, 11,
+		//leva stena
+		12, 13, 14, 12, 14, 15,
+		//horni stena
+		16, 17, 18, 16, 18, 19,
+		//spodni stena
+		20, 21, 22, 20, 22, 23
+	};
 
-    /* Vytvoříme element buffer pro pole indexů. */
-    GLuint element_buffer_object;
-    glGenBuffers(1, &element_buffer_object);
+	/* Vytvoříme element buffer pro pole indexů. */
+	GLuint element_buffer_object;
+	glGenBuffers(1, &element_buffer_object);
 
-    /* Následující příkazy budou pracovat s tímto bufferem. */
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer_object);
+	/* Následující příkazy budou pracovat s tímto bufferem. */
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer_object);
 
-    /* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_array), index_array, GL_STATIC_DRAW);
+	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_array), index_array, GL_STATIC_DRAW);
 
-    /* Atribut č. 0 = pozice */
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(
-                0,                                  // Číslo atributu dle shaderu
-                3,                                  // Počet hodnot
-                GL_FLOAT,                           // Typ proměnné
-                GL_FALSE,                           // Normalizováno?
-                8 * sizeof(GLfloat),                // Střída
-                (void*)0                            // Posun od začátku bufferu
-                );
+	/* Atribut č. 0 = pozice */
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(
+				0,                                  // Číslo atributu dle shaderu
+				3,                                  // Počet hodnot
+				GL_FLOAT,                           // Typ proměnné
+				GL_FALSE,                           // Normalizováno?
+				8 * sizeof(GLfloat),                // Střída
+				(void*)0                            // Posun od začátku bufferu
+				);
 
-    /* Atribut č. 1 = barva */
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(
-                1,                                  // Číslo atributu dle shaderu
-                3,                                  // Počet hodnot
-                GL_FLOAT,                           // Typ proměnné
-                GL_FALSE,                           // Normalizováno?
-                8 * sizeof(GLfloat),                // Střída
-                (void*)(3 * sizeof(float))          // Posun od začátku bufferu
-                );
+	/* Atribut č. 1 = barva */
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(
+				1,                                  // Číslo atributu dle shaderu
+				3,                                  // Počet hodnot
+				GL_FLOAT,                           // Typ proměnné
+				GL_FALSE,                           // Normalizováno?
+				8 * sizeof(GLfloat),                // Střída
+				(void*)(3 * sizeof(float))          // Posun od začátku bufferu
+				);
 
-    /* Atribut č. 2 = UV souřadice */
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(
-                2,                                  // Číslo atributu dle shaderu
-                2,                                  // Počet hodnot
-                GL_FLOAT,                           // Typ proměnné
-                GL_FALSE,                           // Normalizováno?
-                8 * sizeof(GLfloat),                // stride
-                (void*)(6 * sizeof(float))          // Posun od začátku bufferu
-                );
+	/* Atribut č. 2 = UV souřadice */
+	glEnableVertexAttribArray(2);
+	glVertexAttribPointer(
+				2,                                  // Číslo atributu dle shaderu
+				2,                                  // Počet hodnot
+				GL_FLOAT,                           // Typ proměnné
+				GL_FALSE,                           // Normalizováno?
+				8 * sizeof(GLfloat),                // stride
+				(void*)(6 * sizeof(float))          // Posun od začátku bufferu
+				);
 
 
-    /* Barva pozadí */
-    glClearColor(0.1, 0.1, 0.15, 1);
+	/* Barva pozadí */
+	glClearColor(0.1, 0.1, 0.15, 1);
 
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    makeFrustum(45, 1280.0 / 720.0, 0.1, 1000.0);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	makeFrustum(45, 1280.0 / 720.0, 0.1, 1000.0);
 
-    /* Zapneme Z-buffer */
-    glDepthFunc(GL_LEQUAL);
-    glEnable(GL_DEPTH_TEST);
+	/* Zapneme Z-buffer */
+	glDepthFunc(GL_LEQUAL);
+	glEnable(GL_DEPTH_TEST);
 
-    /* Nekreslíme zadní stěny, přední má vrcholy v pořadí proti směru hodinových ručiček */
-    /*glFrontFace(GL_CCW);
-    glCullFace(GL_BACK);
-    //glEnable(GL_CULL_FACE);*/
+	/* Nekreslíme zadní stěny, přední má vrcholy v pořadí proti směru hodinových ručiček */
+	/*glFrontFace(GL_CCW);
+	glCullFace(GL_BACK);
+	//glEnable(GL_CULL_FACE);*/
 }
 
 float angle = 0;
@@ -240,90 +240,90 @@ unsigned int angle_location;
 
 void render(double dt)
 {
-    angle += 90*dt;
+	angle += 90*dt;
 
-    glm::mat4 model = glm::mat4();
-    model = glm::translate(model, glm::vec3(0, 0, -10));
-    model = glm::rotate(model, glm::radians(float(angle)), glm::vec3(-1, 1, -1));
-    /* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-    glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
+	glm::mat4 model = glm::mat4();
+	model = glm::translate(model, glm::vec3(0, 0, -10));
+	model = glm::rotate(model, glm::radians(float(angle)), glm::vec3(-1, 1, -1));
+	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
 
-    cam.move();
+	cam.move();
 
-    /* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
-    glBindVertexArray(vertex_array_object);
+	/* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
+	glBindVertexArray(vertex_array_object);
 
-    /* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
+	/* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
 
-    pokusny_shader->use();
+	pokusny_shader->use();
 
-    pokusny_shader->changeFloat(angle,"angle");
-    pokusny_shader->changeMat4(model,"model");
-    pokusny_shader->changeMat4(cam.view,"view");
-    pokusny_shader->changeMat4(projection,"projection");
+	pokusny_shader->changeFloat(angle,"angle");
+	pokusny_shader->changeMat4(model,"model");
+	pokusny_shader->changeMat4(cam.view,"view");
+	pokusny_shader->changeMat4(projection,"projection");
 
-    //pokusny_shader->changeVec(glm::vec3(1, 2, 3), "pos");
-    //pokusny_shader->changeVec(1, 2, 3, "pos");
+	//pokusny_shader->changeVec(glm::vec3(1, 2, 3), "pos");
+	//pokusny_shader->changeVec(1, 2, 3, "pos");
 
-    /* Spustím kreslení. */
-    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+	/* Spustím kreslení. */
+	glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 
-    /* Zase deaktivuji, ať si ho omylem nepřepíši. */
-    glUseProgram(0);
-    glBindVertexArray(0);
+	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
+	glUseProgram(0);
+	glBindVertexArray(0);
 
 }
 int main()
 {
-    if(!createWindow(1280, 720, "OpenGL", true, true)) return -1;
+	if(!createWindow(1280, 720, "OpenGL", true, true)) return -1;
 
-    init();
+	init();
 
-    /* Hlavní smyčka */
-    double delta = 0;
-    double old_time = glfwGetTime();
-    double total_time = 0;
-    int ticks = 0;
-    double max_delta = 0;
-    while (keep_running && !glfwWindowShouldClose(glfw_window))
-    {
-        // process input
-        glfwPollEvents();
+	/* Hlavní smyčka */
+	double delta = 0;
+	double old_time = glfwGetTime();
+	double total_time = 0;
+	int ticks = 0;
+	double max_delta = 0;
+	while (keep_running && !glfwWindowShouldClose(glfw_window))
+	{
+		// process input
+		glfwPollEvents();
 
-        // render frame
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        render(delta);
-        glfwSwapBuffers(glfw_window);
+		// render frame
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		render(delta);
+		glfwSwapBuffers(glfw_window);
 
-        // measure how long it took
-        double new_time = glfwGetTime();
-        delta = new_time - old_time;
-        old_time = new_time;
+		// measure how long it took
+		double new_time = glfwGetTime();
+		delta = new_time - old_time;
+		old_time = new_time;
 
-        ticks++;
-        total_time += delta;
+		ticks++;
+		total_time += delta;
 
-        if(delta > max_delta)
-            max_delta = delta;
+		if(delta > max_delta)
+			max_delta = delta;
 
-        // write out FPS
-        if(total_time > 3.0)
-        {
-            double fps = ticks / total_time;
-            cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
+		// write out FPS
+		if(total_time > 3.0)
+		{
+			double fps = ticks / total_time;
+			cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
 
-            total_time = 0;
-            ticks = 0;
-            max_delta = 0;
-        }
-    }
+			total_time = 0;
+			ticks = 0;
+			max_delta = 0;
+		}
+	}
 
-    glfwDestroyWindow(glfw_window);
-    glfw_window = NULL;
+	glfwDestroyWindow(glfw_window);
+	glfw_window = NULL;
 
-    glfwTerminate();
+	glfwTerminate();
 
-    cout << "Finished." << endl;
-    return 0;
+	cout << "Finished." << endl;
+	return 0;
 }
 

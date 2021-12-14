@@ -11,6 +11,7 @@ using namespace std;
 Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPathToFile){
 
     char * vertex = readFileIntoString(vertexShaderPathToFile); //nacteni shaderu ze souboru
+
     char * fragment = readFileIntoString(fragmentShaderPathToFile);
 
     int res; //kontrolni promenna

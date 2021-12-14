@@ -10,30 +10,32 @@ using namespace std;
 
 Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPathToFile){
 
-    char * vertex = readFileIntoString(vertexShaderPathToFile); //nacteni ze souboru
+    char * vertex = readFileIntoString(vertexShaderPathToFile); //nacteni shaderu ze souboru
     char * fragment = readFileIntoString(fragmentShaderPathToFile);
 
     int res; //kontrolni promenna
 
     shader_program = glCreateProgram();
 
-    GLuint vertex_shader = compileShader(GL_VERTEX_SHADER,vertex); // do textove promenne zadat zdrojovy kod shaderu
-    GLuint fragment_shader = compileShader(GL_FRAGMENT_SHADER,fragment); // do textove promenne zadat zdrojovy kod shaderu
+    GLuint vertex_shader = compileShader(GL_VERTEX_SHADER,vertex); //kompilovani vertex shaderu
+    GLuint fragment_shader = compileShader(GL_FRAGMENT_SHADER,fragment); //kompilovani fragment shaderu
 
     glAttachShader(shader_program, vertex_shader);
     glAttachShader(shader_program, fragment_shader);
-    glLinkProgram(shader_program);
+    glLinkProgram(shader_program); //linkovani
 
-    glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
+    glGetProgramiv(shader_program, GL_LINK_STATUS, &res); //
 
-    glDeleteShader(vertex_shader);
+    glDeleteShader(vertex_shader);  //smaz nepotrebne shadery
     glDeleteShader(fragment_shader);
 
-    if(res == 0)  errorMessage(shader_program,"Shader linking error: ");
+    if(res == 0)  errorMessage(shader_program,"Shader linking error: "); //chyba pri linkovani
 
     glValidateProgram(shader_program);
     glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
+
     if(res == 0)  errorMessage(shader_program, "Shader validation error: ");
+
 }
 
 char * Shader::readFileIntoString(const char * path){
@@ -42,7 +44,7 @@ char * Shader::readFileIntoString(const char * path){
     int size;
 
     if(file == NULL){
-        printf("Error occured while opening file: ");
+        printf("Error occured while opening file: %s ", path);
         exit(1);
     }
 
@@ -82,22 +84,21 @@ GLuint Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const ch
     return  shader;
 }
 
+void Shader::changeMat4(glm::mat4 model, char* name){ //pred zmenou uniform promenne zavolat shader use
+    GLint loc = glGetUniformLocation(shader_program, name); //najde promennou name
+    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
+}
+
+void Shader::changeVec3(glm::vec3 vec, char* name){ //zmen uniform promennou vec3
+    GLint loc = glGetUniformLocation(shader_program, name);
+    glUniform3f(loc, vec.x, vec.y, vec.z);
+}
+
+void Shader::changeFloat(float model, char * name){ //zmen uniform promennou float
+    GLint loc = glGetUniformLocation(shader_program, name);
+    glUniform1f(loc, model);
+}
+
 void Shader::use(){
     glUseProgram(shader_program);
 }
-
-unsigned int Shader::program(){
-    return shader_program;
-}
-
-//void &Shader::useShader(glm::mat4 model,glm::mat4 view,glm::mat4 projection){
-//    glUseProgram(shader_program);
-//    GLint loc = glGetUniformLocation(shader_program, "model");
-//    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
-//    GLint voc = glGetUniformLocation(shader_program, "view");
-//    glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(view));
-//    GLint poc = glGetUniformLocation(shader_program, "projection");
-//    glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
-//}
-
-

@@ -18,15 +18,15 @@ Camera cam;
 
 void glfw_error_callback(int error, const char * description)
 {
-	cout << "GLFW error " << error << ": " << description << endl;
+    cout << "GLFW error " << error << ": " << description << endl;
 }
 
 void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, int mods)
 {
     if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
-	{
-		keep_running = false;
-	}
+    {
+        keep_running = false;
+    }
     /*if(key == GLFW_KEY_W && action == GLFW_PRESS)
     {
 
@@ -45,51 +45,51 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
-	if (glfw_window) return false;
-	if (!glfwInit()) return false;
-	
-	glfwSetErrorCallback(glfw_error_callback);
+    if (glfw_window) return false;
+    if (!glfwInit()) return false;
 
-	if(core)
-	{
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwSetErrorCallback(glfw_error_callback);
+
+    if(core)
+    {
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
-		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	}
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    }
 
-	// create window using GLFW
-	if (!(glfw_window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
-	{
-		glfwTerminate();
-		return false;
-	}
-	
-	cout << "GLFW " << glfwGetVersionString() << endl;
-	
-	glfwSetKeyCallback(glfw_window, glfw_key_callback);
-	glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
-	glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
-	
-	glfwMakeContextCurrent(glfw_window);
-	
-	if (vsync) glfwSwapInterval(1); // <-- VSYNC on
-	
-	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
-	cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
-	cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
-	cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
-	
-	// load OpenGL functions using GLEW
-	if (glewInit() != GLEW_OK)
-	{
-		glfwDestroyWindow(glfw_window);
-		glfw_window = NULL;
-		glfwTerminate();
-	}
-	
-	cout << "GLEW" << endl;
-	
-	return true;
+    // create window using GLFW
+    if (!(glfw_window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
+    {
+        glfwTerminate();
+        return false;
+    }
+
+    cout << "GLFW " << glfwGetVersionString() << endl;
+
+    glfwSetKeyCallback(glfw_window, glfw_key_callback);
+    glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
+    glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
+
+    glfwMakeContextCurrent(glfw_window);
+
+    if (vsync) glfwSwapInterval(1); // <-- VSYNC on
+
+    cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
+    cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
+    cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
+    cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+
+    // load OpenGL functions using GLEW
+    if (glewInit() != GLEW_OK)
+    {
+        glfwDestroyWindow(glfw_window);
+        glfw_window = NULL;
+        glfwTerminate();
+    }
+
+    cout << "GLEW" << endl;
+
+    return true;
 }
 
 /* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
@@ -136,8 +136,8 @@ void init()
         // horni - Green
         -1, 1,  1,      0, 1, 0,    0, 0,
         -1, 1, -1,      0, 1, 0,    0, 1,
-         1, 1, -1,      0, 1, 0,    1, 1,
-         1, 1,  1,      0, 1, 0,    1, 0,
+        1, 1, -1,      0, 1, 0,    1, 1,
+        1, 1,  1,      0, 1, 0,    1, 0,
 
         //spodni stena
         -1, -1, -1,     0, 1, 1,    0, 0,
@@ -160,18 +160,18 @@ void init()
 
     GLint index_array[] =
     {
-            //predni stena
-            0, 1, 2,  0, 2, 3,
-            //zadni stena
-            4, 5, 6,  4, 6, 7,
-            //prava stena
-            8, 9, 10,  8, 10, 11,
-            //leva stena
-            12, 13, 14, 12, 14, 15,
-            //horni stena
-            16, 17, 18, 16, 18, 19,
-            //spodni stena
-            20, 21, 22, 20, 22, 23
+        //predni stena
+        0, 1, 2,  0, 2, 3,
+        //zadni stena
+        4, 5, 6,  4, 6, 7,
+        //prava stena
+        8, 9, 10,  8, 10, 11,
+        //leva stena
+        12, 13, 14, 12, 14, 15,
+        //horni stena
+        16, 17, 18, 16, 18, 19,
+        //spodni stena
+        20, 21, 22, 20, 22, 23
     };
 
     /* Vytvoříme element buffer pro pole indexů. */
@@ -187,38 +187,38 @@ void init()
     /* Atribut č. 0 = pozice */
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(
-        0,                                  // Číslo atributu dle shaderu
-        3,                                  // Počet hodnot
-        GL_FLOAT,                           // Typ proměnné
-        GL_FALSE,                           // Normalizováno?
-        8 * sizeof(GLfloat),                // Střída
-        (void*)0                            // Posun od začátku bufferu
-    );
+                0,                                  // Číslo atributu dle shaderu
+                3,                                  // Počet hodnot
+                GL_FLOAT,                           // Typ proměnné
+                GL_FALSE,                           // Normalizováno?
+                8 * sizeof(GLfloat),                // Střída
+                (void*)0                            // Posun od začátku bufferu
+                );
 
     /* Atribut č. 1 = barva */
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(
-        1,                                  // Číslo atributu dle shaderu
-        3,                                  // Počet hodnot
-        GL_FLOAT,                           // Typ proměnné
-        GL_FALSE,                           // Normalizováno?
-        8 * sizeof(GLfloat),                // Střída
-        (void*)(3 * sizeof(float))          // Posun od začátku bufferu
-    );
+                1,                                  // Číslo atributu dle shaderu
+                3,                                  // Počet hodnot
+                GL_FLOAT,                           // Typ proměnné
+                GL_FALSE,                           // Normalizováno?
+                8 * sizeof(GLfloat),                // Střída
+                (void*)(3 * sizeof(float))          // Posun od začátku bufferu
+                );
 
     /* Atribut č. 2 = UV souřadice */
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(
-        2,                                  // Číslo atributu dle shaderu
-        2,                                  // Počet hodnot
-        GL_FLOAT,                           // Typ proměnné
-        GL_FALSE,                           // Normalizováno?
-        8 * sizeof(GLfloat),                // stride
-        (void*)(6 * sizeof(float))          // Posun od začátku bufferu
-    );
+                2,                                  // Číslo atributu dle shaderu
+                2,                                  // Počet hodnot
+                GL_FLOAT,                           // Typ proměnné
+                GL_FALSE,                           // Normalizováno?
+                8 * sizeof(GLfloat),                // stride
+                (void*)(6 * sizeof(float))          // Posun od začátku bufferu
+                );
 
 
-	/* Barva pozadí */
+    /* Barva pozadí */
     glClearColor(0.1, 0.1, 0.15, 1);
 
     glMatrixMode(GL_PROJECTION);
@@ -237,6 +237,7 @@ void init()
 
 float angle = 0;
 unsigned int angle_location;
+
 void render(double dt)
 {
     angle += 90*dt;
@@ -253,19 +254,16 @@ void render(double dt)
     glBindVertexArray(vertex_array_object);
 
     /* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
-//
-    //glUseProgram(shader_program);
-    //muj_shader->use();
 
-    GLint loc = glGetUniformLocation(pokusny_shader->program(), "model");
-    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
-    //shader->matrix("model", model);
-    GLint voc = glGetUniformLocation(pokusny_shader->program(), "view");
-    glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(cam.view));
-    GLint poc = glGetUniformLocation(pokusny_shader->program(), "projection");
-    glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
-//
-    glUniform1f(angle_location, angle);
+    pokusny_shader->use();
+
+    pokusny_shader->changeFloat(angle,"angle");
+    pokusny_shader->changeMat4(model,"model");
+    pokusny_shader->changeMat4(cam.view,"view");
+    pokusny_shader->changeMat4(projection,"projection");
+
+    //pokusny_shader->changeVec(glm::vec3(1, 2, 3), "pos");
+    //pokusny_shader->changeVec(1, 2, 3, "pos");
 
     /* Spustím kreslení. */
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
@@ -278,54 +276,54 @@ void render(double dt)
 int main()
 {
     if(!createWindow(1280, 720, "OpenGL", true, true)) return -1;
-	
-	init();
-	
-	/* Hlavní smyčka */
-	double delta = 0;
-	double old_time = glfwGetTime();
-	double total_time = 0;
-	int ticks = 0;
-	double max_delta = 0;
-	while (keep_running && !glfwWindowShouldClose(glfw_window))
-	{
-		// process input
-		glfwPollEvents();
-		
-		// render frame
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		render(delta);
-		glfwSwapBuffers(glfw_window);
-		
-		// measure how long it took
-		double new_time = glfwGetTime();
-		delta = new_time - old_time;
-		old_time = new_time;
-		
-		ticks++;
-		total_time += delta;
-		
-		if(delta > max_delta)
-			max_delta = delta;
-		
-		// write out FPS
-		if(total_time > 3.0)
-		{
-			double fps = ticks / total_time;
-			cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
-			
-			total_time = 0;
-			ticks = 0;
-			max_delta = 0;
-		}
-	}
-	
-	glfwDestroyWindow(glfw_window);
-	glfw_window = NULL;
-	
-	glfwTerminate();
-	
-	cout << "Finished." << endl;
-	return 0;
+
+    init();
+
+    /* Hlavní smyčka */
+    double delta = 0;
+    double old_time = glfwGetTime();
+    double total_time = 0;
+    int ticks = 0;
+    double max_delta = 0;
+    while (keep_running && !glfwWindowShouldClose(glfw_window))
+    {
+        // process input
+        glfwPollEvents();
+
+        // render frame
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        render(delta);
+        glfwSwapBuffers(glfw_window);
+
+        // measure how long it took
+        double new_time = glfwGetTime();
+        delta = new_time - old_time;
+        old_time = new_time;
+
+        ticks++;
+        total_time += delta;
+
+        if(delta > max_delta)
+            max_delta = delta;
+
+        // write out FPS
+        if(total_time > 3.0)
+        {
+            double fps = ticks / total_time;
+            cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
+
+            total_time = 0;
+            ticks = 0;
+            max_delta = 0;
+        }
+    }
+
+    glfwDestroyWindow(glfw_window);
+    glfw_window = NULL;
+
+    glfwTerminate();
+
+    cout << "Finished." << endl;
+    return 0;
 }
 

@@ -50,9 +50,6 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	if (glfw_window) return false;
 	if (!glfwInit()) return false;
 
-
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
 	glfwSetErrorCallback(glfw_error_callback);
 
 	if(core)
@@ -150,6 +147,8 @@ void render(double dt)
 int main()
 {
 	if(!createWindow(width, height, "Utah", true, true)) return -1;
+
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 	init();
 

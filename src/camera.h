@@ -31,7 +31,6 @@ private:
 	GLdouble dt;    //deltatime
 	GLfloat speedSave;  //ulozeni rychlosti
 	int width, height;
-	bool once = true;
 	bool w, s, a, d, shift, ctrl, space;
 };
 

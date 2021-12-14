@@ -18,8 +18,8 @@ public:
 	void mouseInput(GLFWwindow* window, double xpos, double ypos);  //input z mysi
 	void cameraMatrices();  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
-	GLfloat cam_speed = 0.8;    //rychlost kamery
-	GLfloat cam_runSpeed = 1.5;    //rychlost pri behu
+	GLfloat cam_speed = 1;    //rychlost kamery
+	GLfloat cam_runSpeed = 2;    //rychlost pri behu
 	GLfloat sensitivity = 0.0025;   //sensitivita mysi
 	glm::vec3 direction = {0, 0, -1};   //cil kam kamera miri
 	glm::vec3 position;    //pozice kamery
@@ -30,6 +30,8 @@ private:
 	GLdouble oldTime;   //cas od minuleho framu
 	GLdouble dt;    //deltatime
 	GLfloat speedSave;  //ulozeni rychlosti
+	int width, height;
+	bool once = true;
 	bool w, s, a, d, shift, ctrl, space;
 };
 

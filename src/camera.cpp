@@ -67,9 +67,14 @@ void Camera::keyboardInput(GLFWwindow* window, int key, int action)
 }
 void Camera::mouseInput(GLFWwindow *window, double xpos, double ypos)
 {
+	if(once)
+	{
+		glfwGetWindowSize(window, &width, &height);
+		once = false;
+	}
 	double mx = xpos, my = -ypos;  //mouse position x and y
-	mx = (mx - 640) * sensitivity;  //da se od stredu obrazovky
-	my = (my - 360) * sensitivity;
+	mx = (mx - width/2) * sensitivity;  //da se od stredu obrazovky
+	my = (my - height/2) * sensitivity;
 
 	//limitace otoceni kamery nahoru, aby se ti nazatocila hlava
 	if(my >= 1.45) my = 1.45;

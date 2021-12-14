@@ -1,6 +1,7 @@
 #ifndef SHADER_H
 #define SHADER_H
 #include <GL/glew.h>
+#include <glm/glm.hpp>
 #include <stdio.h>
 
 class Shader
@@ -12,10 +13,12 @@ private:
     char *readFileIntoString(const char * path);
 
 public:
-    void use();
-    unsigned int program();
     Shader(const char * vertexPath,const char * fragmentPath);
-    //void useShader(glm::mat4 model,glm::mat4 view,glm::mat4 projection); //do argumentu nejake matice
+    void changeFloat(float model, char * name);
+    void changeMat4(glm::mat4 model, char * name);
+    void changeVec3(glm::vec3 model, char * name);
+    unsigned int program();
+    void use();
 };
 
 #endif // SHADER_H

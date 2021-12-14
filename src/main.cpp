@@ -13,7 +13,7 @@ using namespace std;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-Camera cam;
+Camera cam(0, 0, 5);
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -22,14 +22,11 @@ void glfw_error_callback(int error, const char * description)
 
 void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, int mods)
 {
-    if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
 		keep_running = false;
 	}
-    /*if(key == GLFW_KEY_W && action == GLFW_PRESS)
-    {
-
-    }*/
+	cam.keyboardInput(window, key, action);
 }
 
 void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int mods)
@@ -39,7 +36,7 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-
+	cam.mouseInput(window, xpos, ypos);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -352,7 +349,7 @@ void render(double dt)
     /* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
     glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
 
-    cam.move();
+	cam.cameraMatrices();
 
     /* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
     glBindVertexArray(vertex_array_object);
@@ -381,7 +378,9 @@ int main()
     if(!createWindow(1280, 720, "OpenGL", true, true)) return -1;
 	
 	init();
-	
+
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
 	/* Hlavní smyčka */
 	double delta = 0;
 	double old_time = glfwGetTime();
@@ -396,6 +395,7 @@ int main()
 		// render frame
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		render(delta);
+
 		glfwSwapBuffers(glfw_window);
 		
 		// measure how long it took
@@ -408,7 +408,10 @@ int main()
 		
 		if(delta > max_delta)
 			max_delta = delta;
-		
+
+		//camera update
+		cam.cameraUpdate(delta);
+
 		// write out FPS
 		if(total_time > 3.0)
 		{

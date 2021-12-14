@@ -1,16 +1,83 @@
 #include "camera.h"
+#include <stdio.h>
 
-Camera::Camera()
+Camera::Camera(GLfloat x, GLfloat y, GLfloat z)
 {
-    x = 0, y = 1.25, z = 2;
+	position = {x, y, z};
+	oldTime = glfwGetTime();
+	w = false, s = false, a = false, d = false;
+	shift = false, space = false, ctrl = false;
+	speedSave = cam_speed;
 }
-void Camera::move()
+void Camera::cameraUpdate(double dt)
 {
-    /* View matice otočí a namíří svět do pohledu kamery. */
-    view = glm::lookAt
-    (
-            glm::vec3(x, y, z),     // position
-            glm::vec3(0, 1, 0),     // look at
-            glm::vec3(0, 1, 0)      // up
-    );
+	//wsad - pohyb
+	if(w)
+		position += direction*cam_speed*dt;
+	if(s)
+		position -= direction*cam_speed*dt;
+	if(a)
+		position -= glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
+	if(d)
+		position += glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
+	//rychlovani shiftem
+	if(shift)
+	{
+		cam_speed = cam_runSpeed;
+	}
+	else	//(!shift)
+	{
+		cam_speed = speedSave;
+	}
+	//nahoru a dolu spacem a ctrl
+	if(space)
+	{
+		position += up*cam_speed*dt;
+	}
+	if(ctrl)
+	{
+		position -= up*cam_speed*dt;
+	}
+}
+void Camera::keyboardInput(GLFWwindow* window, int key, int action)
+{
+	//wsad - pohyb
+	if(key == GLFW_KEY_W && action == GLFW_PRESS) w = true;
+	if(key == GLFW_KEY_W && action == GLFW_RELEASE) w = false;
+
+	if(key == GLFW_KEY_S && action == GLFW_PRESS) s = true;
+	if(key == GLFW_KEY_S && action == GLFW_RELEASE) s = false;
+
+	if(key == GLFW_KEY_A && action == GLFW_PRESS) a = true;
+	if(key == GLFW_KEY_A && action == GLFW_RELEASE) a = false;
+
+	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
+	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
+
+	//rychlovani shiftem
+	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) shift = true;
+	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_RELEASE) shift = false;
+
+	//nahoru a dolu spacem a ctrl
+	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS) space = true;
+	if(key == GLFW_KEY_SPACE && action == GLFW_RELEASE) space = false;
+
+	if(key == GLFW_KEY_LEFT_CONTROL && action == GLFW_PRESS) ctrl = true;
+	if(key == GLFW_KEY_LEFT_CONTROL && action == GLFW_RELEASE) ctrl = false;
+}
+void Camera::mouseInput(GLFWwindow *window, double xpos, double ypos)
+{
+	double mx = xpos, my = -ypos;  //mouse position x and y
+	mx = (mx - 640) * sensitivity;  //da se od stredu obrazovky
+	my = (my - 360) * sensitivity;
+
+	//limitace otoceni kamery nahoru, aby se ti nazatocila hlava
+	if(my >= 1.45) my = 1.45;
+	if(my <= -1.45) my = -1.45;
+
+	direction = {cos(mx)*cos(my), sin(my), sin(mx)*cos(my)};    //kalkulace toho, kam se kamera kouka podle mysi
+}
+void Camera::cameraMatrices()
+{
+	view = glm::lookAt(position, position + direction, up);
 }

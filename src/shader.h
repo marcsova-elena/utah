@@ -17,7 +17,6 @@ public:
     void changeFloat(float model, char * name);
     void changeMat4(glm::mat4 model, char * name);
     void changeVec3(glm::vec3 model, char * name);
-    unsigned int program();
     void use();
 };
 

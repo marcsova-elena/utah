@@ -7,17 +7,17 @@
 class Shader
 {
 private:
-    unsigned int shader_program;
-    GLuint compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const char *src); //kompiluje zadany shader, na ktery vraci odkaz
-    GLuint errorMessage(GLuint shader, const char * message);
-    char *readFileIntoString(const char * path);
+	unsigned int shader_program;
+	GLuint compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const char *src); //kompiluje zadany shader, na ktery vraci odkaz
+	GLuint errorMessage(GLuint shader, const char * message);
+	char *readFileIntoString(const char * path);
 
 public:
-    Shader(const char * vertexPath,const char * fragmentPath);
-    void changeFloat(float model, char * name);
-    void changeMat4(glm::mat4 model, char * name);
-    void changeVec3(glm::vec3 model, char * name);
-    void use();
+	Shader(const char * vertexPath,const char * fragmentPath);
+	void changeFloat(float model, char * name);
+	void changeMat4(glm::mat4 model, char * name);
+	void changeVec3(glm::vec3 model, char * name);
+	void use();
 };
 
 #endif // SHADER_H

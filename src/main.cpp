@@ -7,6 +7,7 @@
 
 #include "utils.h"
 #include "camera.h"
+#include "box.h"
 
 using namespace std;
 
@@ -14,6 +15,7 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 Camera cam;
+Box *box;
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -93,8 +95,6 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 unsigned int shader_program;
 /* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-GLuint vertex_array_object;
-/* Modelová matice umístí objekt ze svých lokálních souřadnic s nulou uprostřed do světa. */
 
 void init()
 {
@@ -333,6 +333,7 @@ void init()
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_DEPTH_TEST);
+	box = new Box(10.0, 10.0, 10.0, 0.99, 0.08, 0.35);
 
     /* Nekreslíme zadní stěny, přední má vrcholy v pořadí proti směru hodinových ručiček */
     /*glFrontFace(GL_CCW);
@@ -346,31 +347,31 @@ void render(double dt)
 {
     angle += 90*dt;
 
-    glm::mat4 model = glm::mat4();
-    model = glm::translate(model, glm::vec3(0, 0, -10));
-    model = glm::rotate(model, glm::radians(float(angle)), glm::vec3(-1, 1, -1));
-    /* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-    glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
+	//    glm::mat4 model = glm::mat4();
+	//    model = glm::translate(model, glm::vec3(0, 0, -10));
+	//    model = glm::rotate(model, glm::radians(float(angle)), glm::vec3(-1, 1, -1));
+	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
 
-    cam.move();
+	/* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
+	// glBindVertexArray(vertex_array_object);
 
-    /* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
-    glBindVertexArray(vertex_array_object);
 
     /* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
     glUseProgram(shader_program);
     GLint loc = glGetUniformLocation(shader_program, "model");
-    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
     GLint voc = glGetUniformLocation(shader_program, "view");
     glUniformMatrix4fv(voc, 1, GL_FALSE, glm::value_ptr(cam.view));
     GLint poc = glGetUniformLocation(shader_program, "projection");
     glUniformMatrix4fv(poc, 1, GL_FALSE, glm::value_ptr(projection));
+	glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(box->getMatrix()));
 
     glUniform1f(angle_location, angle);
 
-    /* Spustím kreslení. */
-    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 
+	box->rotate(angle, true, false, false);
+	/* Spustím kreslení. */
+	box->draw();
     /* Zase deaktivuji, ať si ho omylem nepřepíši. */
     glUseProgram(0);
     glBindVertexArray(0);

@@ -18,8 +18,7 @@ const int height = 720;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-Camera cam(0, 0, 5);
-Box *box;
+Camera cam(-5, 5, -5);	//cam(0, 0, 5)
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -49,6 +48,8 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 {
 	if (glfw_window) return false;
 	if (!glfwInit()) return false;
+
+	glfwWindowHint(GLFW_SAMPLES, 4);	//antialiasing x4
 
 	glfwSetErrorCallback(glfw_error_callback);
 
@@ -97,11 +98,14 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 /* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
 
 Shader* pokusny_shader;
+Shader* light_shader;
+Box *box;
+Box *lampa;
 
 void init()
 {
 	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
-
+	light_shader = new Shader("src/vertexLight.vert", "src/fragmentLight.frag");
 
 	/* Barva pozadí */
 	glClearColor(0.1, 0.1, 0.15, 1);
@@ -113,7 +117,9 @@ void init()
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_DEPTH_TEST);
-	box = new Box(10.0, 10.0, 10.0, 0.99, 0.08, 0.35);
+	box = new Box(0, 0, 0, 0, 0, 0.8);
+	lampa = new Box(10, 10, 10, 1, 1, 1);
+	box->scale(2);
 }
 
 float angle = 0;
@@ -125,20 +131,36 @@ void render(double dt)
 
 	cam.cameraMatrices();
 
-	/* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
+	//lampa obihajici kolem kostky
 	pokusny_shader->use();
 
 	pokusny_shader->changeFloat(angle,"angle");
-	pokusny_shader->changeMat4(box->getMatrix(), "model");
+	pokusny_shader->changeMat4(lampa->getMatrix(), "model");
 	pokusny_shader->changeMat4(cam.view,"view");
 	pokusny_shader->changeMat4(cam.projection,"projection");
 
-	//pokusny_shader->changeVec(glm::vec3(1, 2, 3), "pos");
-	//pokusny_shader->changeVec(1, 2, 3, "pos");
+	lampa->position(10*sin(angle/35), 0, 10*cos(angle/35));
+	lampa->draw();
 
-	//box->rotate(angle, true, false, false);
-	/* Spustím kreslení. */
+	//box uprostred
+	light_shader->use();
+
+	light_shader->changeVec3(glm::vec3(lampa->x, lampa->y, lampa->z), "light.position");
+	light_shader->changeVec3({0.25, 0.25, 0.25}, "light.ambient");
+	light_shader->changeVec3({0.4, 0.4, 0.4}, "light.diffuse");
+	light_shader->changeVec3({0.5, 0.5, 0.5}, "light.specular");
+	light_shader->changeFloat(32, "material.shininess");
+	light_shader->changeVec3(cam.position, "viewPos");
+	light_shader->changeVec3(box->color, "material.diffuse");
+	light_shader->changeVec3(box->color, "material.ambient");
+	light_shader->changeVec3(box->color, "material.specular");
+	light_shader->changeFloat(angle,"angle");
+	light_shader->changeMat4(box->getMatrix(), "model");
+	light_shader->changeMat4(cam.view,"view");
+	light_shader->changeMat4(cam.projection,"projection");
+
 	box->draw();
+
     /* Zase deaktivuji, ať si ho omylem nepřepíši. */
     glUseProgram(0);
     glBindVertexArray(0);
@@ -196,6 +218,7 @@ int main()
 	}
 
 	glfwDestroyWindow(glfw_window);
+
 	glfw_window = NULL;
 
 	glfwTerminate();
@@ -205,3 +228,4 @@ int main()
 }
 
 //todo : v kamere v projection matrixu je fixed window size
+//		: destruktovat shadery a kryhlicky

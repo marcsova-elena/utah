@@ -12,14 +12,10 @@ Camera::Camera(GLfloat x, GLfloat y, GLfloat z)
 void Camera::cameraUpdate(double dt)
 {
 	//wsad - pohyb
-	if(w)
-		position += direction*cam_speed*dt;
-	if(s)
-		position -= direction*cam_speed*dt;
-	if(a)
-		position -= glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
-	if(d)
-		position += glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
+	if(w) position += direction*cam_speed*dt;
+	if(s) position -= direction*cam_speed*dt;
+	if(a) position -= glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
+	if(d) position += glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
 	//rychlovani shiftem
 	if(shift)
 	{

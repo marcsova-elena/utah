@@ -57,6 +57,7 @@ char * Shader::readFileIntoString(const char * path){
     if(fread(buffer, 1, size, file) == 1){
         printf("Error occured while putting into value: ");
     }
+	buffer[size] = 0;
     return buffer;
 }
 

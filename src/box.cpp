@@ -2,7 +2,12 @@
 
 Box::Box(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR, GLfloat colorG, GLfloat colorB) //zadej původní lokaci a barvu
 {
-	x = y = z = 0; //origo pozice
+	x = positionX;
+	y = positionY;
+	z = positionZ;
+
+	color = {colorR, colorG, colorB};
+
 	sizeX = sizeY = sizeZ = 1; //origo velikost
 	roll = pitch = yaw = 0; //origo otočení
 
@@ -11,40 +16,40 @@ Box::Box(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR
 		// position	color			UV
 
 		//Top face
-		-1, 1, -1,	   colorR, colorG, colorB,    0, 0,
-		1, 1, -1,	   colorR, colorG, colorB,    0, 1,
-		1, 1,  1,	   colorR, colorG, colorB,    1, 1,
-		-1, 1,  1,	   colorR, colorG, colorB,    1, 0,
+		-1, 1, -1,	   colorR, colorG, colorB,    0, 0,		0, 1, 0,
+		1, 1, -1,	   colorR, colorG, colorB,    0, 1,		0, 1, 0,
+		1, 1,  1,	   colorR, colorG, colorB,    1, 1,		0, 1, 0,
+		-1, 1,  1,	   colorR, colorG, colorB,    1, 0,		0, 1, 0,
 
 		//Buttom face
-		-1, -1,-1,	   colorR, colorG, colorB,    0, 0,
-		1, -1,-1,	   colorR, colorG, colorB,    0, 1,
-		1, -1, 1,	   colorR, colorG, colorB,    1, 1,
-		-1, -1, 1,	   colorR, colorG, colorB,    1, 0,
+		-1, -1,-1,	   colorR, colorG, colorB,    0, 0,		0, -1, 0,
+		1, -1,-1,	   colorR, colorG, colorB,    0, 1,		0, -1, 0,
+		1, -1, 1,	   colorR, colorG, colorB,    1, 1,		0, -1, 0,
+		-1, -1, 1,	   colorR, colorG, colorB,    1, 0,		0, -1, 0,
 
 		//Front face
-		-1, -1, 1,	   colorR, colorG, colorB,    0, 0,
-		1, -1, 1,	   colorR, colorG, colorB,    0, 1,
-		1,  1, 1,	   colorR, colorG, colorB,    1, 1,
-		-1,  1, 1,	   colorR, colorG, colorB,    1, 0,
+		-1, -1, 1,	   colorR, colorG, colorB,    0, 0,		0, 0, 1,
+		1, -1, 1,	   colorR, colorG, colorB,    0, 1,		0, 0, 1,
+		1,  1, 1,	   colorR, colorG, colorB,    1, 1,		0, 0, 1,
+		-1,  1, 1,	   colorR, colorG, colorB,    1, 0,		0, 0, 1,
 
 		//Back face
-		-1, -1, -1,	  colorR, colorG, colorB,     0, 0,
-		1, -1, -1,	  colorR, colorG, colorB,     0, 1,
-		1,  1, -1,	  colorR, colorG, colorB,     1, 1,
-		-1,  1, -1,	  colorR, colorG, colorB,     1, 0,
+		-1, -1, -1,	  colorR, colorG, colorB,     0, 0,		0, 0, -1,
+		1, -1, -1,	  colorR, colorG, colorB,     0, 1,		0, 0, -1,
+		1,  1, -1,	  colorR, colorG, colorB,     1, 1,		0, 0, -1,
+		-1,  1, -1,	  colorR, colorG, colorB,     1, 0,		0, 0, -1,
 
 		//Left face
-		1,  -1, -1,	  colorR, colorG, colorB,     0, 0,
-		1,   1, -1,	  colorR, colorG, colorB,     0, 1,
-		1,   1,  1,	  colorR, colorG, colorB,     1, 1,
-		1,  -1,  1,	  colorR, colorG, colorB,     1, 0,
+		1,  -1, -1,	  colorR, colorG, colorB,     0, 0,		1, 0, 0,
+		1,   1, -1,	  colorR, colorG, colorB,     0, 1,		1, 0, 0,
+		1,   1,  1,	  colorR, colorG, colorB,     1, 1,		1, 0, 0,
+		1,  -1,  1,	  colorR, colorG, colorB,     1, 0,		1, 0, 0,
 
 		//Right face
-		-1, -1, -1,	  colorR, colorG, colorB,     0, 0,
-		-1,  1, -1,	  colorR, colorG, colorB,     0, 1,
-		-1,  1,  1,	  colorR, colorG, colorB,     1, 1,
-		-1, -1,  1,	  colorR, colorG, colorB,     1, 0,
+		-1, -1, -1,	  colorR, colorG, colorB,     0, 0,		-1, 0, 0,
+		-1,  1, -1,	  colorR, colorG, colorB,     0, 1,		-1, 0, 0,
+		-1,  1,  1,	  colorR, colorG, colorB,     1, 1,		-1, 0, 0,
+		-1, -1,  1,	  colorR, colorG, colorB,     1, 0,		-1, 0, 0,
 	};
 
 	GLint index_array[] =
@@ -100,7 +105,7 @@ Box::Box(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR
 				3,                                  // Počet hodnot
 				GL_FLOAT,                           // Typ proměnné
 				GL_FALSE,                           // Normalizováno?
-				8 * sizeof(GLfloat),                // Střída
+				11 * sizeof(GLfloat),                // Střída
 				(void*)0                            // Posun od začátku bufferu
 				);
 
@@ -111,7 +116,7 @@ Box::Box(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR
 				3,                                  // Počet hodnot
 				GL_FLOAT,                           // Typ proměnné
 				GL_FALSE,                           // Normalizováno?
-				8 * sizeof(GLfloat),                // Střída
+				11 * sizeof(GLfloat),                // Střída
 				(void*)(3 * sizeof(float))          // Posun od začátku bufferu
 				);
 
@@ -122,8 +127,18 @@ Box::Box(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR
 				2,                                  // Počet hodnot
 				GL_FLOAT,                           // Typ proměnné
 				GL_FALSE,                           // Normalizováno?
-				8 * sizeof(GLfloat),                // stride
+				11 * sizeof(GLfloat),                // stride
 				(void*)(6 * sizeof(float))          // Posun od začátku bufferu
+				);
+	/*Atribut č. 3 = Normála*/
+	glEnableVertexAttribArray(3);
+	glVertexAttribPointer(
+				3,                                  // Číslo atributu dle shaderu
+				3,                                  // Počet hodnot
+				GL_FLOAT,                           // Typ proměnné
+				GL_FALSE,                           // Normalizováno?
+				11 * sizeof(GLfloat),                // stride
+				(void*)(8 * sizeof(float))          // Posun od začátku bufferu
 				);
 }
 
@@ -177,13 +192,13 @@ glm::mat4 Box::getMatrix() //vytvoření modelové matice - deklarace a pak upra
 {
 	glm::mat4 model = glm::mat4();
 
-	model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
-	model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
-	model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
-
 	model = glm::translate(model, glm::vec3(x, y, z)); //umístění na x, y, z
 
 	model = glm::scale(model, glm::vec3(sizeX, sizeY, sizeZ)); //zvětšení ve všech rozměrech
+
+	model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
+	model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
+	model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
 
 	return model;
 }

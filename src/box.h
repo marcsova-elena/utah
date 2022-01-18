@@ -27,6 +27,7 @@ public:
 	void scale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
 	void scale(GLfloat size);
 
+	glm::vec3 color;
 	glm::mat4 getMatrix();
 
 };

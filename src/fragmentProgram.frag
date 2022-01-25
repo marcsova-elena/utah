@@ -11,6 +11,8 @@ void main()
     float wave_coef = sin(dist_from_center * 6.28 * 10 + angle / 360.0 * 6.28 * 4) / 2.0 + 0.5;
     wave_coef *= wave_coef;
 
-    gl_FragColor = vec4(color * wave_coef + (1.0 - color) * (1.0 - wave_coef), 1);
+  //  gl_FragColor = vec4(color * wave_coef + (1.0 - color) * (1.0 - wave_coef), 1);
+
+    gl_FragColor = vec4(color, 1.0);
 }
 

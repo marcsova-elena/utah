@@ -1,5 +1,0 @@
-include/GL
-include/GLFW
-include/glm/glm/simd
-src
-src_utils

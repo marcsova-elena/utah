@@ -117,9 +117,12 @@ void init()
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_DEPTH_TEST);
-	box = new Box(0, 0, 0, 0, 0, 0.8);
-	lampa = new Box(10, 10, 10, 1, 1, 1);
-	box->scale(2);
+	box = new Box();
+	lampa = new Box();
+	lampa->setPosition(10.0, 10.0, 10.0);
+	box->setScale(2);
+	box->setColor(1.0, 0.0, 0.5);
+	lampa->setColor(1.0, 1.0, 1.0);
 }
 
 float angle = 0;
@@ -139,21 +142,21 @@ void render(double dt)
 	pokusny_shader->changeMat4(cam.view,"view");
 	pokusny_shader->changeMat4(cam.projection,"projection");
 
-	lampa->position(10*sin(angle/35), 0, 10*cos(angle/35));
+	lampa->setPosition(10*sin(angle/35), 0, 10*cos(angle/35));
 	lampa->draw();
 
 	//box uprostred
 	light_shader->use();
 
-	light_shader->changeVec3(glm::vec3(lampa->x, lampa->y, lampa->z), "light.position");
+	light_shader->changeVec3(lampa->position, "light.position");	//light_shader->changeVec3(box->position, "light.position");
 	light_shader->changeVec3({0.25, 0.25, 0.25}, "light.ambient");
 	light_shader->changeVec3({0.4, 0.4, 0.4}, "light.diffuse");
 	light_shader->changeVec3({0.5, 0.5, 0.5}, "light.specular");
 	light_shader->changeFloat(32, "material.shininess");
 	light_shader->changeVec3(cam.position, "viewPos");
-	light_shader->changeVec3(box->color, "material.diffuse");
-	light_shader->changeVec3(box->color, "material.ambient");
-	light_shader->changeVec3(box->color, "material.specular");
+	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.diffuse");
+	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.ambient");
+	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.specular");
 	light_shader->changeFloat(angle,"angle");
 	light_shader->changeMat4(box->getMatrix(), "model");
 	light_shader->changeMat4(cam.view,"view");
@@ -217,6 +220,7 @@ int main()
 		}
 	}
 
+
 	glfwDestroyWindow(glfw_window);
 
 	glfw_window = NULL;
@@ -229,3 +233,4 @@ int main()
 
 //todo : v kamere v projection matrixu je fixed window size
 //		: destruktovat shadery a kryhlicky
+//zhezcit shape classu

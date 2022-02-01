@@ -13,9 +13,9 @@ Box::Box(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR
 
 	GLfloat vertex_array[] =
 	{
-		// position	color			UV
 
-		//Top face
+
+        //Top face     position	color               UV      normaly
 		-1, 1, -1,	   colorR, colorG, colorB,    0, 0,		0, 1, 0,
 		1, 1, -1,	   colorR, colorG, colorB,    0, 1,		0, 1, 0,
 		1, 1,  1,	   colorR, colorG, colorB,    1, 1,		0, 1, 0,

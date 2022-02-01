@@ -1,16 +1,16 @@
-//#ifndef QUAD_H
-//#define QUAD_H
-//#include <GL/glew.h>
-//#include <object.h>
+#ifndef QUAD_H
+#define QUAD_H
+#include <GL/glew.h>
+#include "shape.h"
 
-//class Quad :public Object
-//{
-//private:
-//    GLfloat width,lenght;
+class Quad : public Shape
+{
+private:
+	GLfloat width,lenght;
 
-//public:
-//    Quad();
+public:
+	Quad();
 
-//};
+};
 
-//#endif // QUAD_H
+#endif  //QUAD_H

@@ -1,36 +1,3 @@
-//#ifndef SHAPE_H
-//#define SHAPE_H
-
-//#include <GL/glew.h>
-//#include <GLFW/glfw3.h>
-//#include <glm/glm.hpp>
-//#include <glm/ext.hpp>
-
-//class Shape
-//{
-//public:
-//		GLfloat x, y, z; //origo pozice
-//		GLfloat sizeX, sizeY, sizeZ; //velikost
-
-//		GLfloat roll, pitch, yaw; //otočení
-
-//		GLuint vertex_array_object;
-
-//		Shape(GLfloat positionX, GLfloat positionY, GLfloat positionZ, GLfloat colorR, GLfloat colorG, GLfloat colorB);
-
-//		void draw();
-//		void rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
-//		void rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
-//		void position(GLfloat x, GLfloat y, GLfloat z);
-//		void scale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
-//		void scale(GLfloat size);
-
-//		glm::mat4 getMatrix();
-//};
-
-//#endif // SHAPE_H
-
-
 #ifndef SHAPE_H
 #define SHAPE_H
 
@@ -43,7 +10,7 @@
 class Shape
 {
 public:
-	Shape(glm::vec3 position);
+	Shape();
 
 	glm::vec3 position;
 	glm::vec3 scale;
@@ -54,7 +21,7 @@ public:
 
 	GLint numShape;
 
-	void init(GLint vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize);
+	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize);
 	void draw();
 	void rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	void rotate(GLfloat angle, bool roll, bool pitch, bool yaw);

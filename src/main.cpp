@@ -1,4 +1,4 @@
-#include <iostream>			//old main
+#include <iostream>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -138,18 +138,21 @@ void init()
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
+	box = new Box();
+	box->setPosition(0.0, 2.0, 0.0);
+	box->setScale(2);
 
-	box = new Box(0.0, 2.0, 0.0, 1.0, 0.0, 1.0);
-	box->scale(2);
-	slunce = new Box(10.0, 10.0, 10.0, 0.0, 0.0, 0.0);
-	slunce->scale(0.25);
+	slunce = new Box();
+	slunce->setPosition(10.0, 10.0, 10.0);
+	slunce->setScale(0.25);
 
-	pyramid->position = {5.0, 1.0, 5.0};
-	pyramid = new Pyramid(pyramid->position);
-	//pyramid->scale(5);
+	pyramid = new Pyramid();
+	pyramid->setPosition(5.0, 1.0, 5.0);
+	pyramid->setScale(2);
 
-	arena = new Box(0.0, -1.0, 2 * 2.0, 0.784, 0.8, 0.431);
-	arena->scale(10, 1, 10);
+	arena = new Box();
+	arena->setPosition(0.0, -1.0, 2 * 2.0);
+	arena->setScale(10, 1, 10);
 
 }
 
@@ -175,7 +178,7 @@ void render(double dt)
 	pokusny_shader->changeMat4(cam.view,"view");
 	pokusny_shader->changeMat4(projection,"projection");
 
-	 slunce->position(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
+	 slunce->setPosition(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
 	//slunce->rotate(angle, false, true, false);
 	slunce->draw();
 
@@ -188,7 +191,7 @@ void render(double dt)
 	lightShade->changeVec3({0, 0.5, 0.5},"material.diffuse");
 	lightShade->changeVec3({1, 1, 1},"light.specular");
 	lightShade->changeVec3({0, 0.95, 0.95},"material.specular");
-	lightShade->changeVec3({slunce->x, slunce->y, slunce->z},"light.position");
+	lightShade->changeVec3(slunce->position,"light.position");
 	lightShade->changeVec3(cam.position,"viewPos");
 	lightShade->changeMat4(box->getMatrix(), "model");
 

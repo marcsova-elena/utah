@@ -1,6 +1,6 @@
 #include "pyramid.h"
 
-Pyramid::Pyramid(glm::vec3 position) : Shape::Shape(position)
+Pyramid::Pyramid() : Shape::Shape()
 {
 		GLfloat vertex_array[] =
 		{
@@ -41,4 +41,6 @@ Pyramid::Pyramid(glm::vec3 position) : Shape::Shape(position)
 				//Left triangle
 				9, 10, 11,
 		};
+
+		init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array));
 }

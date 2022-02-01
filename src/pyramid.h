@@ -6,7 +6,7 @@ class Pyramid : public Shape
 {
 public:
 
-		Pyramid(glm::vec3 position);
+		Pyramid();
 };
 
 #endif // PYRAMID_H

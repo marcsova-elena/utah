@@ -9,11 +9,9 @@
 #include "camera.h"
 #include "box.h"
 #include "shader.h"
+#include "pyramid.h"
 
 using namespace std;
-
-const int width = 1280;
-const int height = 720;
 
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
@@ -41,7 +39,7 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-	cam.mouseInput(window, xpos, ypos);
+		cam.mouseInput(window, xpos, ypos);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -108,7 +106,7 @@ void init()
 	light_shader = new Shader("src/vertexLight.vert", "src/fragmentLight.frag");
 
 	/* Barva pozadí */
-	glClearColor(0.1, 0.1, 0.15, 1);
+	glClearColor(0.515, 0.887, 0.961, 1); //barva nebe
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -130,17 +128,20 @@ unsigned int angle_location;
 
 void render(double dt)
 {
-	angle += 90*dt;
+	/*jak rychle se točí světlo */
+	angle += 2*dt;
+
+	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
 
 	cam.cameraMatrices();
 
-	//lampa obihajici kolem kostky
+	/* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
 	pokusny_shader->use();
-
 	pokusny_shader->changeFloat(angle,"angle");
 	pokusny_shader->changeMat4(lampa->getMatrix(), "model");
 	pokusny_shader->changeMat4(cam.view,"view");
-	pokusny_shader->changeMat4(cam.projection,"projection");
+	pokusny_shader->changeMat4(projection,"projection");
 
 	lampa->setPosition(10*sin(angle/35), 0, 10*cos(angle/35));
 	lampa->draw();
@@ -167,15 +168,14 @@ void render(double dt)
     /* Zase deaktivuji, ať si ho omylem nepřepíši. */
     glUseProgram(0);
     glBindVertexArray(0);
-
 }
 int main()
 {
-	if(!createWindow(width, height, "Utah", true, true)) return -1;
-
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
 
 	init();
+
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 	/* Hlavní smyčka */
 	double delta = 0;
@@ -191,7 +191,6 @@ int main()
 		// render frame
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		render(delta);
-
 		glfwSwapBuffers(glfw_window);
 
 		// measure how long it took

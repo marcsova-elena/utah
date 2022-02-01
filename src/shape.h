@@ -9,8 +9,8 @@
 
 struct values
 {
-	int value;
-	int valueSum;
+	int value;	//počet hodnot
+	int valueSum;	//posun od zacatku bufferu
 };
 
 class Shape

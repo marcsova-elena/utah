@@ -124,12 +124,11 @@ void init()
 }
 
 float angle = 0;
-unsigned int angle_location;
 
 void render(double dt)
 {
 	/*jak rychle se točí světlo */
-	angle += 2*dt;
+	angle += 100*dt;
 
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
 	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);

@@ -7,8 +7,8 @@ ifeq ($(OS),Windows_NT)
 else
 	DIR_SEP = /
 	MKDIR = @mkdir -p
-	LFLAGS = -lglfw -lGL -lGLEW
-	LFLAGS2 =
+	LFLAGS =  -L /usr/lib/x86_64-linux-gnu
+	LFLAGS2 = -lglfw -lGL -lGLEW
 	CFLAGS = -std=c++17 -O0 -ggdb -Iinclude/glm
 endif
 
@@ -62,5 +62,4 @@ clean:
 $(foreach bdir,$(BUILD_DIR),$(eval $(call make-goal,$(bdir))))
 
 -include $(DEPS)
-
 

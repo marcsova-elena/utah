@@ -9,6 +9,8 @@
 #include "camera.h"
 #include "box.h"
 #include "shader.h"
+#include "sphere.h"
+#include "texture.h"
 
 using namespace std;
 
@@ -101,6 +103,7 @@ Shader* pokusny_shader;
 Shader* light_shader;
 Box *box;
 Box *lampa;
+Sphere *pokus;
 
 void init()
 {
@@ -123,6 +126,7 @@ void init()
 	box->setScale(2);
 	box->setColor(1.0, 0.0, 0.5);
 	lampa->setColor(1.0, 1.0, 1.0);
+    pokus = new Sphere;
 }
 
 float angle = 0;
@@ -162,6 +166,7 @@ void render(double dt)
 	light_shader->changeMat4(cam.view,"view");
 	light_shader->changeMat4(cam.projection,"projection");
 
+    pokus->draw();
 	box->draw();
 
     /* Zase deaktivuji, ať si ho omylem nepřepíši. */

@@ -10,6 +10,8 @@
 #include "box.h"
 #include "shader.h"
 #include "pyramid.h"
+#include "world.h"
+#include "texture.h"
 
 using namespace std;
 
@@ -17,14 +19,9 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 Camera cam(0, 0, 5);
-Box *box;
-Box *slunce;
-
-Box *arena; //místo tohohle bude quad
-Pyramid *pyramid;
-
-bool pause = false;
-
+float angle = 0;
+World *world;
+Texture* textura;
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -37,14 +34,7 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	{
 		keep_running = false;
 	}
-	if(key == GLFW_KEY_Q && action == GLFW_PRESS)
-	{
-			if(pause)
-					pause = false;
-			else
-					pause = true;
-		//pause ? !pause : pause;
-	}
+
 	/*if(key == GLFW_KEY_W && action == GLFW_PRESS)
 	{
 
@@ -115,120 +105,40 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	return true;
 }
 
-/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-
-Shader* pokusny_shader;
-Shader* lightShade;
-
 void init()
 {
-	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
-	lightShade = new Shader("src/shading.vert","src/shading.frag");
-
-	/* Barva pozadí */
-//	glClearColor(0.1, 0.1, 0.15, 1); //tmavá
-//	glClearColor(0.532, 0.572, 0.99, 1); //světle fialová
-	glClearColor(0.515, 0.887, 0.961, 1); //barva nebe
-
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	makeFrustum(45, 1280.0 / 720.0, 0.1, 1000.0);
+	/* Background color */
+	glClearColor(0.515, 0.887, 0.961, 1); //sky blue
 
 	/* Zapneme Z-buffer */
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
-	box = new Box();
-	box->setPosition(0.0, 2.0, 0.0);
-	box->setScale(2);
-
-	slunce = new Box();
-	slunce->setPosition(10.0, 10.0, 10.0);
-	slunce->setScale(0.25);
-
-	pyramid = new Pyramid();
-	pyramid->setPosition(5.0, 1.0, 5.0);
-	pyramid->setScale(2);
-
-	arena = new Box();
-	arena->setPosition(0.0, -1.0, 2 * 2.0);
-	arena->setScale(10, 1, 10);
-
+	world = new World();
+	textura = new Texture();
 }
-
-float angle = 0;
-unsigned int angle_location;
 
 void render(double dt)
 {
-	/*jak rychle se točí světlo */
-	if(!pause) angle += 2*dt;
-
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
 
+	angle += 2 * dt; // jak rychle se točí světlo
+	world->draw(angle, &cam, projection); //kresli celej svět
 	cam.cameraMatrices();
-
-	/* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
-
-	/*slunce */
-	pokusny_shader->use();
-	pokusny_shader->changeFloat(angle,"angle");
-	pokusny_shader->changeMat4(slunce->getMatrix(), "model");
-	pokusny_shader->changeMat4(cam.view,"view");
-	pokusny_shader->changeMat4(projection,"projection");
-
-	 slunce->setPosition(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
-	//slunce->rotate(angle, false, true, false);
-	slunce->draw();
-
-	/*kreslení objektu*/
-	lightShade->use();
-	lightShade->changeFloat(angle,"angle");
-	lightShade->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	lightShade->changeVec3({0, 0.5, 0.5},"material.ambient");
-	lightShade->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	lightShade->changeVec3({0, 0.5, 0.5},"material.diffuse");
-	lightShade->changeVec3({1, 1, 1},"light.specular");
-	lightShade->changeVec3({0, 0.95, 0.95},"material.specular");
-	lightShade->changeVec3(slunce->position,"light.position");
-	lightShade->changeVec3(cam.position,"viewPos");
-	lightShade->changeMat4(box->getMatrix(), "model");
-
-
-	lightShade->changeMat4(cam.view,"view");
-	lightShade->changeMat4(projection,"projection");
-
-	box->draw();
-
-	/* arena */
-	//lightShade->use();
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
-	lightShade->changeMat4(arena->getMatrix(), "model");
-	arena->draw();
-
-	/*  pyramida */
-	lightShade->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	lightShade->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	lightShade->changeVec3({0.937, 0.729, 0.035},"material.specular");
-	lightShade->changeMat4(pyramid->getMatrix(), "model");
-	pyramid->draw();
-
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);
 	glBindVertexArray(0);
-
 }
+
 int main()
 {
 	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
 
 	init();
 
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	/* Hlavní smyčka */
 	double delta = 0;

@@ -1,0 +1,84 @@
+#include "world.h"
+
+World::World() //vytvoř objekty,nabarvi je, naškáluj je, otoč je, posuň je,
+{
+		pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
+		lightShade = new Shader("src/shading.vert","src/shading.frag");
+
+		slunce = new Box(); //osvětlení - možná smažem
+		slunce->setPosition(10.0, 10.0, 10.0);
+		slunce->setScale(0.25);
+
+		arena = new Box(); //hřiště by mělo být sto na sto
+		arena->setPosition(0.0, -1.0, 2 * 2.0);
+		arena->setScale(100, 0, 100);
+
+		/* vytvoř budovy */
+		for (int i = 0; i < POCETBOXU; i++)
+		{
+				box[i] = new Box();
+				box[i]->setPosition(rand() % 30, 0.0, rand() % 30);
+				box[i]->setScale(rand() % 5);
+		}
+
+		/* vytvoř pyramidy */
+		for (int i = 0; i < POCETPYRAMID; i++)
+		{
+				pyramid[i] = new Pyramid();
+				pyramid[i]->setPosition(rand() % 10, 0.0, rand() % 10);
+				pyramid[i]->setScale(rand() % 5);
+		}
+
+}
+
+void World::draw(float angle, Camera* cam, glm::mat4 projection)
+{
+		/*slunce */
+		pokusny_shader->use();
+		pokusny_shader->changeFloat(angle,"angle");
+		pokusny_shader->changeMat4(slunce->getMatrix(), "model");
+		pokusny_shader->changeMat4(cam->view,"view");
+		pokusny_shader->changeMat4(projection,"projection");
+		slunce->setPosition(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
+		slunce->draw();
+
+		/* arena */ //udělat z toho quady
+		lightShade->use();
+		lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
+		lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
+		lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
+		lightShade->changeMat4(arena->getMatrix(), "model");
+		arena->draw();
+
+		/*kreslení box*/
+		lightShade->use();
+		lightShade->changeFloat(angle,"angle");
+		lightShade->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+		lightShade->changeVec3({0, 0.5, 0.5},"material.ambient");
+		lightShade->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+		lightShade->changeVec3({0, 0.5, 0.5},"material.diffuse");
+		lightShade->changeVec3({1, 1, 1},"light.specular");
+		lightShade->changeVec3({0, 0.95, 0.95},"material.specular");
+		lightShade->changeVec3(slunce->position,"light.position");
+		lightShade->changeVec3(cam->position,"viewPos");
+		lightShade->changeMat4(cam->view,"view");
+		lightShade->changeMat4(projection,"projection");
+
+		for (int i = 0; i < POCETBOXU; i++)
+		{
+			lightShade->changeMat4(box[i]->getMatrix(), "model");
+			box[i]->draw();
+		}
+
+		/*  pyramida */
+		lightShade->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+		lightShade->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+		lightShade->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+		for (int i = 0; i < POCETPYRAMID; i++)
+		{
+			lightShade->changeMat4(pyramid[i]->getMatrix(), "model");
+			pyramid[i]->draw();
+		}
+
+}

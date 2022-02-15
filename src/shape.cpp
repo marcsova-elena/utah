@@ -7,7 +7,7 @@ Shape::Shape()
 	roll = pitch = yaw = 0;
 	scale.x = scale.y = scale.z = 1;
 }
-void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, values atributes[])
+void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[])
 {
 	numShape = indexSize/sizeof(GLint);
 
@@ -38,17 +38,22 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 
 	/* Atribut č. 0 = pozice */
 	//todo: jine typy, nemit valueSum jako konstantu, 11 se da spravit
+	int valueSum = 0;
+	int maxSum = 0;
+	for(int i = 0;i < 4;i++)
+		maxSum+=atributes[i];
 	for(int i = 0;i < 4;i++)
 	{
 		glEnableVertexAttribArray(i);
 		glVertexAttribPointer(
-						i,                                  // Čís; atributu dle shaderu
-						atributes[i].value,                  // Počet hodnot
+						i,                               // Čís; atributu dle shaderu
+						atributes[i],                  // Počet hodnot
 						GL_FLOAT,                           // Typ proměnné
 						GL_FALSE,                           // Normalizováno?
-						11 * sizeof(GLfloat),                // Střída
-						(void*)(atributes[i].valueSum * sizeof(float))                            // Posun od začátku bufferu
+						maxSum * sizeof(GLfloat),                // Střída
+						(void*)(valueSum * sizeof(float))                            // Posun od začátku bufferu
 						);
+		valueSum += atributes[i];
 	}
 
 }

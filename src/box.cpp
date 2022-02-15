@@ -43,31 +43,25 @@ Box::Box() : Shape() //zadej původní lokaci a barvu
     };
 	GLint index_array[] =
 	{
-				//Top face
-				0, 1, 2,  0, 2, 3,
+		//Top face
+		0, 1, 2,  0, 2, 3,
 
-				//Buttom face
-				4, 5, 6,  4, 6, 7,
+		//Buttom face
+		4, 5, 6,  4, 6, 7,
 
-				//Front face
-				8, 9, 10,  8, 10, 11,
+		//Front face
+		8, 9, 10,  8, 10, 11,
 
-				//Back face
-				12, 13, 14,  12, 14, 15,
+		//Back face
+		12, 13, 14,  12, 14, 15,
 
-				//Left face
-				16, 17, 18,  16, 18, 19,
+		//Left face
+		16, 17, 18,  16, 18, 19,
 
-				//Right face
-				20, 21, 22,  20, 22, 23,
-		};
-	//todo : zhezcit, da se to udelat lip, ale jsem lina
-	values atributes[] =
-	{
-		{3, 0},
-		{3, 3},
-		{2, 6},
-		{3, 8}
+		//Right face
+		20, 21, 22,  20, 22, 23,
 	};
+	//todo : zhezcit, da se to udelat lip, ale jsem lina
+	int atributes[] = {3, 3, 2, 3};
 	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes);
 }

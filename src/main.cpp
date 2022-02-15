@@ -10,6 +10,8 @@
 #include "box.h"
 #include "shader.h"
 #include "pyramid.h"
+#include "group.h"
+#include "texture.h"
 
 using namespace std;
 
@@ -50,6 +52,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	glfwWindowHint(GLFW_SAMPLES, 4);	//antialiasing x4
 
 	glfwSetErrorCallback(glfw_error_callback);
+
 
 	if(core)
 	{
@@ -95,32 +98,58 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 /* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
 
+//shadery
 Shader* pokusny_shader;
 Shader* light_shader;
-Box *box;
+//tank
+Group* tank;
+Group* turret;
+Box* tank_head;
+Box* tank_body;
+Box* tank_cannon;
+//osvetleni
 Box *lampa;
+//textury
+Texture* texture;
 
 void init()
 {
+	//shadery
 	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
 	light_shader = new Shader("src/vertexLight.vert", "src/fragmentLight.frag");
 
 	/* Barva pozadí */
 	glClearColor(0.515, 0.887, 0.961, 1); //barva nebe
 
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	makeFrustum(45, 1280.0 / 720.0, 0.1, 1000.0);
-
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_DEPTH_TEST);
-	box = new Box();
+
 	lampa = new Box();
 	lampa->setPosition(10.0, 10.0, 10.0);
-	box->setScale(2);
-	box->setColor(1.0, 0.0, 0.5);
 	lampa->setColor(1.0, 1.0, 1.0);
+
+	texture = new Texture("idk lol");
+
+	//tank
+	tank = new Group();
+	turret = new Group();
+	tank_head = new Box();
+	tank_body = new Box();
+	tank_cannon = new Box();
+	tank_head->setColor(0.8, 1, 0.8);
+	tank_head->setPosition(0, 2.5, 0);
+	tank_head->setScale(1.75, 1, 2);
+	tank_body->setColor(0.8, 1, 0.8);
+	tank_body->setPosition(0, 0, 0);
+	tank_body->setScale(3, 1.5, 4);
+	tank_cannon->setColor(0.8, 1, 0.8);
+	tank_cannon->setPosition(0, 2.25, 5);
+	tank_cannon->setScale(0.25, 0.25, 3);
+	tank->add(tank_body);
+	turret->add(tank_head);
+	turret->add(tank_cannon);
+	tank->add(turret);
 }
 
 float angle = 0;
@@ -130,9 +159,6 @@ void render(double dt)
 	/*jak rychle se točí světlo */
 	angle += 100*dt;
 
-	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
-
 	cam.cameraMatrices();
 
 	/* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
@@ -140,29 +166,27 @@ void render(double dt)
 	pokusny_shader->changeFloat(angle,"angle");
 	pokusny_shader->changeMat4(lampa->getMatrix(), "model");
 	pokusny_shader->changeMat4(cam.view,"view");
-	pokusny_shader->changeMat4(projection,"projection");
+	pokusny_shader->changeMat4(cam.projection,"projection");
 
-	lampa->setPosition(10*sin(angle/35), 0, 10*cos(angle/35));
+	lampa->setPosition(10*sin(angle/35), 0, 10*cos(angle/35));	//pohyb svetla
 	lampa->draw();
 
-	//box uprostred
+	//kresleni tanku
 	light_shader->use();
 
 	light_shader->changeVec3(lampa->position, "light.position");	//light_shader->changeVec3(box->position, "light.position");
 	light_shader->changeVec3({0.25, 0.25, 0.25}, "light.ambient");
 	light_shader->changeVec3({0.4, 0.4, 0.4}, "light.diffuse");
-	light_shader->changeVec3({0.5, 0.5, 0.5}, "light.specular");
-	light_shader->changeFloat(32, "material.shininess");
+	light_shader->changeVec3({0.1, 0.1, 0.1}, "light.specular");
+	light_shader->changeFloat(32, "material.shininess");	//32
 	light_shader->changeVec3(cam.position, "viewPos");
-	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.diffuse");
-	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.ambient");
-	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.specular");
 	light_shader->changeFloat(angle,"angle");
-	light_shader->changeMat4(box->getMatrix(), "model");
 	light_shader->changeMat4(cam.view,"view");
 	light_shader->changeMat4(cam.projection,"projection");
 
-	box->draw();
+	//tank->draw(light_shader);	//varovani - nezapinat
+
+	tank->setPosition(10*sin(angle/35), 0, 10*cos(angle/35));
 
     /* Zase deaktivuji, ať si ho omylem nepřepíši. */
     glUseProgram(0);

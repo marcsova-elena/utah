@@ -23,7 +23,7 @@ public:
 
 	GLint numShape;
 
-	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[]);
+	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw();
 	virtual bool isGroup() {return false;}
 	void rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);

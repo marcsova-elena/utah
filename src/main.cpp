@@ -10,6 +10,8 @@
 #include "box.h"
 #include "shader.h"
 #include "pyramid.h"
+#include "sphere.h"
+
 
 using namespace std;
 
@@ -99,6 +101,7 @@ Shader* pokusny_shader;
 Shader* light_shader;
 Box *box;
 Box *lampa;
+Sphere *pokus;
 
 void init()
 {
@@ -108,9 +111,8 @@ void init()
 	/* Barva pozadí */
 	glClearColor(0.515, 0.887, 0.961, 1); //barva nebe
 
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	makeFrustum(45, 1280.0 / 720.0, 0.1, 1000.0);
+    //glLineWidth(3);
+    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
@@ -121,6 +123,7 @@ void init()
 	box->setScale(2);
 	box->setColor(1.0, 0.0, 0.5);
 	lampa->setColor(1.0, 1.0, 1.0);
+    pokus = new Sphere;
 }
 
 float angle = 0;
@@ -131,7 +134,7 @@ void render(double dt)
 	angle += 100*dt;
 
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 20.0f);
+    glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
 
 	cam.cameraMatrices();
 
@@ -162,6 +165,7 @@ void render(double dt)
 	light_shader->changeMat4(cam.view,"view");
 	light_shader->changeMat4(cam.projection,"projection");
 
+    pokus->draw();
 	box->draw();
 
     /* Zase deaktivuji, ať si ho omylem nepřepíši. */
@@ -171,6 +175,9 @@ void render(double dt)
 int main()
 {
 	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
+
+    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+
 
 	init();
 

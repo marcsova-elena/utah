@@ -6,11 +6,7 @@
 #include <math.h>
 
 #include "utils.h"
-#include "camera.h"
-#include "box.h"
-#include "shader.h"
 #include "pyramid.h"
-#include "group.h"
 #include "sphere.h"
 #include "world.h"
 #include "texture.h"
@@ -102,19 +98,6 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	return true;
 }
 
-/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-
-//shadery
-Shader* pokusny_shader;
-Shader* light_shader;
-//tank
-Group* tank;
-Group* turret;
-Box* tank_head;
-Box* tank_body;
-Box* tank_cannon;
-//osvetleni
-Box *lampa;
 //textury
 Texture* texture;
 Sphere *pokus;
@@ -132,26 +115,6 @@ void init()
     glEnable(GL_DEPTH_TEST);
 
 	texture = new Texture("idk lol");
-
-	//tank
-	tank = new Group();
-	turret = new Group();
-	tank_head = new Box();
-	tank_body = new Box();
-	tank_cannon = new Box();
-	tank_head->setColor(0.8, 1, 0.8);
-	tank_head->setPosition(0, 2.5, 0);
-	tank_head->setScale(1.75, 1, 2);
-	tank_body->setColor(0.8, 1, 0.8);
-	tank_body->setPosition(0, 0, 0);
-	tank_body->setScale(3, 1.5, 4);
-	tank_cannon->setColor(0.8, 1, 0.8);
-	tank_cannon->setPosition(0, 2.25, 5);
-	tank_cannon->setScale(0.25, 0.25, 3);
-	tank->add(tank_body);
-	turret->add(tank_head);
-	turret->add(tank_cannon);
-	tank->add(turret);
 
 	pokus = new Sphere;
 	world = new World();

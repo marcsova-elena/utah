@@ -9,15 +9,15 @@ World::World() //vytvoř objekty,nabarvi je, naškáluj je, otoč je, posuň je,
 		slunce->setPosition(10.0, 10.0, 10.0);
 		slunce->setScale(0.25);
 
-		arena = new Box(); //hřiště by mělo být sto na sto
+		arena = new Box(); //hřiště by mělo být tisíc na tisíc
 		arena->setPosition(0.0, -1.0, 2 * 2.0);
-		arena->setScale(100, 0, 100);
+		arena->setScale(1000, 0, 1000);
 
 		/* vytvoř budovy */
 		for (int i = 0; i < POCETBOXU; i++)
 		{
 				box[i] = new Box();
-				box[i]->setPosition(rand() % 30, 0.0, rand() % 30);
+				box[i]->setPosition(rand() % 300, 0.0, rand() % 300); //časem místo 30 bude 1000
 				box[i]->setScale(rand() % 5);
 		}
 
@@ -25,10 +25,9 @@ World::World() //vytvoř objekty,nabarvi je, naškáluj je, otoč je, posuň je,
 		for (int i = 0; i < POCETPYRAMID; i++)
 		{
 				pyramid[i] = new Pyramid();
-				pyramid[i]->setPosition(rand() % 10, 0.0, rand() % 10);
+				pyramid[i]->setPosition(rand() % 300, 0.0, rand() % 300); //časem by mělo být tisíc asi?
 				pyramid[i]->setScale(rand() % 5);
 		}
-
 }
 
 void World::draw(float angle, Camera* cam, glm::mat4 projection)

@@ -18,4 +18,6 @@ void main()
 
     //color = color_in;
     color = vec3(1.0, 1.0, 1.0); //slunce je bílý
+
+
 }

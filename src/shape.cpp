@@ -7,7 +7,7 @@ Shape::Shape()
 	roll = pitch = yaw = 0;
 	scale.x = scale.y = scale.z = 1;
 }
-void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[])
+void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize)
 {
 	numShape = indexSize/sizeof(GLint);
 
@@ -40,9 +40,10 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	//todo: jine typy, nemit valueSum jako konstantu, 11 se da spravit
 	int valueSum = 0;
 	int maxSum = 0;
-	for(int i = 0;i < 4;i++)
+	int n = atributesSize/sizeof(atributes[0]);
+	for(int i = 0;i < n;i++)
 		maxSum+=atributes[i];
-	for(int i = 0;i < 4;i++)
+	for(int i = 0;i < n;i++)
 	{
 		glEnableVertexAttribArray(i);
 		glVertexAttribPointer(

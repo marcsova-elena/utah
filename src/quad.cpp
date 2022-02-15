@@ -16,5 +16,5 @@ Quad::Quad() : Shape()
 	};
 
 	int atributes[] = {3, 3, 2, 3};
-	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes);
+	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes, sizeof(atributes));
 }

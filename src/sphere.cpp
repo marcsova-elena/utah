@@ -13,7 +13,7 @@ Sphere::Sphere(float radius):Shape(){
 
 	int atributes[] = {3, 2, 3};
 
-    init( vertex_array, index_array, sizeof(float) * vertexes * 8 , sizeof(int) * indexes * 3,atributes);
+	init( vertex_array, index_array, sizeof(float) * vertexes * 8 , sizeof(int) * indexes * 3,atributes, sizeof(atributes));
     delete []vertex_array;
     delete []index_array;
 }

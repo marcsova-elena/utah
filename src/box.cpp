@@ -63,5 +63,5 @@ Box::Box() : Shape() //zadej původní lokaci a barvu
 	};
 	//todo : zhezcit, da se to udelat lip, ale jsem lina
 	int atributes[] = {3, 3, 2, 3};
-	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes);
+	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes, sizeof(atributes));
 }

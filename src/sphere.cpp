@@ -2,22 +2,32 @@
 #include <math.h>
 #include "sphere.h"
 #include <stdlib.h>
+#include <iostream>
 
-#define RANGE 100 //z kolika bodu se sklada kazda pulkruznice na povrchu koule
+#define RANGE 3 //z kolika bodu se sklada kazda pulkruznice na povrchu koule
 
-Sphere::Sphere(float radius){
+Sphere::Sphere(float radius):Shape(){
     this->radius = radius;
     generate();
+    write_triangles(); //zapis indexy, ktere tvori trojuhelniky
+
+	int atributes[] = {3, 2, 3};
+
+    init( vertex_array, index_array, sizeof(float) * vertexes * 8 , sizeof(int) * indexes * 3,atributes);
+    delete []vertex_array;
+    delete []index_array;
 }
 
-GLfloat *Sphere::generate(){
+/*
+ * Vygeneruje body do vertex_array.
+*/
 
-    vertex_array  = new GLfloat[( RANGE * RANGE * 2 + 2 ) * 8 ];   //vrcholu na kouli je RANGE * RANGE * 2, +2 jsou za oba poly koule, 8 zabira kazdy bod
-    index_array = new GLfloat[RANGE * RANGE * 2 * 2]; //kazdy bod v prostrednich radach ma dva "vlastni" trojuhelniky
+void Sphere::generate(){
+    vertexes = (RANGE - 1) * RANGE * 2 + 2; //vrcholu na kouli je RANGE * RANGE * 2, +2 jsou za oba poly koule, 8 zabira kazdy bod
 
-    //int max_size = RANGE * RANGE * 2 * 2;
+    vertex_array  = new GLfloat[vertexes * 8 ];
 
-     //kolikaty vrchol prave zapisuji
+    //uchovava, kolikaty vrchol prave zapisuji
     int vertex_index = 0;
 
     addVert({0,0,1},vertex_index,0,0); //vrchol koule, prvni vrchol
@@ -35,40 +45,49 @@ GLfloat *Sphere::generate(){
             float y = r * sin(beta);
 
             addVert({x,y,z}, vertex_index, i / RANGE, j/(2*RANGE));
-            //addTriangle(vertex_index, );
 
             beta += delta;
         }
         alpha += delta;
     }
-
     addVert({0,0,-1},vertex_index,1,1); //konecny vrchol
-    //addIndex();
 }
 
-int max(int a, int b){
+inline int max(int a, int b){
     return a>b? a:b;
 }
 
-int min(int a, int b){
+inline int min(int a, int b){
     return a<b? a:b;
 }
 
+void Sphere::write_triangles(){
+    indexes = (RANGE - 1) * 2 * 2 * RANGE;
 
-void Sphere::addTriangle(int &vert_index, int max_size, int n_th){ //max_size = posledni index
+    index_array = new GLint[indexes * 3]; //jeden trojuhelnik zabere tri jednotky
 
-    int r = RANGE*2; //dokola je na kouli RANGE * 2 bodu
-    int next_vertex = ((n_th) % r)? n_th + 1 : n_th + 1 - r; //pokud umistuju posledni trojuhelniky v rade, tak by n_th + 1 vrchol sel do dalsi vrstvy
+    int index = 0;
+    int range = RANGE*2; //dokola bodu na kouli
 
-    index_array[vert_index++] = n_th;
-    index_array[vert_index++] = next_vertex;
-    index_array[vert_index++] = max(n_th - r, 0); //o patro niz
+    for(int v = 0; v < RANGE - 1; v++){
+        for(int o = 1 + v * range; o < RANGE * 2 + 1 + v * range; o++){
+            index_array[index++] = o;
+            index_array[index++] = max(0, o - range); //tady nemuze dochazet k prechodu na dalsi vrstvu
+            index_array[index++] = o + 1 - ((o % range)? 0 : range); //o + 1 uz je v dalsi vrstve koule - odeberu obdvod koule
+        }
+    }
 
-    index_array[vert_index++] = n_th;
-    index_array[vert_index++] = next_vertex;
-    index_array[vert_index++] = min(n_th + r, max_size); //o patro vys
+    int i = index;
+    int T = indexes - 1;//max pocet trojuhelniku
 
+    for(int j = 0; j < i; j++) //druhou polovinu koule muzu vygenerovat symetricky k prvni
+        index_array[index++] = T - index_array[j];
 }
+
+/*
+ * Prida novy vrchol do vertex_array.
+ * Nepridava barvu vrcholu.
+*/
 void Sphere::addVert(glm::vec3 pos, int &index, const float uv_x, const float uv_y){
 
     for(float i:pos) //body
@@ -77,7 +96,10 @@ void Sphere::addVert(glm::vec3 pos, int &index, const float uv_x, const float uv
     vertex_array[index++] = uv_x;
     vertex_array[index++] = uv_y;
 
-    for(float i:pos) //normaly - stred je v nule, proto normalovy vektor bodu bude totozny se zapisem bodu, koule je navic jednotkova, proto bude vektor normalizovany
+    //normaly - stred je v nule, proto normalovy vektor bodu bude totozny se zapisem bodu,
+    //koule je navic jednotkova, proto bude vektor normalizovany
+
+    for(float i:pos)
         vertex_array[index++] = i;
 }
 

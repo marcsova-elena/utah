@@ -11,7 +11,8 @@
 #include "shader.h"
 #include "pyramid.h"
 #include "sphere.h"
-
+#include "world.h"
+#include "texture.h"
 
 using namespace std;
 
@@ -19,6 +20,9 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 Camera cam(-5, 5, -5);	//cam(0, 0, 5)
+float angle = 0;
+World *world;
+Texture* textura;
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -31,6 +35,7 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	{
 		keep_running = false;
 	}
+
 	cam.keyboardInput(window, key, action);
 }
 
@@ -105,11 +110,8 @@ Sphere *pokus;
 
 void init()
 {
-	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
-	light_shader = new Shader("src/vertexLight.vert", "src/fragmentLight.frag");
-
-	/* Barva pozadí */
-	glClearColor(0.515, 0.887, 0.961, 1); //barva nebe
+	/* Background color */
+	glClearColor(0.515, 0.887, 0.961, 1); //sky blue
 
     //glLineWidth(3);
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
@@ -117,61 +119,26 @@ void init()
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_DEPTH_TEST);
-	box = new Box();
-	lampa = new Box();
-	lampa->setPosition(10.0, 10.0, 10.0);
-	box->setScale(2);
-	box->setColor(1.0, 0.0, 0.5);
-	lampa->setColor(1.0, 1.0, 1.0);
-    pokus = new Sphere;
-}
 
-float angle = 0;
+	pokus = new Sphere;
+	world = new World();
+	textura = new Texture();
+}
 
 void render(double dt)
 {
-	/*jak rychle se točí světlo */
-	angle += 100*dt;
-
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
     glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
 
+	angle += 2 * dt; // jak rychle se točí světlo
+	world->draw(angle, &cam, projection); //kresli celej svět
 	cam.cameraMatrices();
 
-	/* Aktivuji shader, pak teprve jde nastavovat jeho proměnné. */
-	pokusny_shader->use();
-	pokusny_shader->changeFloat(angle,"angle");
-	pokusny_shader->changeMat4(lampa->getMatrix(), "model");
-	pokusny_shader->changeMat4(cam.view,"view");
-	pokusny_shader->changeMat4(projection,"projection");
-
-	lampa->setPosition(10*sin(angle/35), 0, 10*cos(angle/35));
-	lampa->draw();
-
-	//box uprostred
-	light_shader->use();
-
-	light_shader->changeVec3(lampa->position, "light.position");	//light_shader->changeVec3(box->position, "light.position");
-	light_shader->changeVec3({0.25, 0.25, 0.25}, "light.ambient");
-	light_shader->changeVec3({0.4, 0.4, 0.4}, "light.diffuse");
-	light_shader->changeVec3({0.5, 0.5, 0.5}, "light.specular");
-	light_shader->changeFloat(32, "material.shininess");
-	light_shader->changeVec3(cam.position, "viewPos");
-	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.diffuse");
-	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.ambient");
-	light_shader->changeVec3(glm::vec3(box->r, box->g, box->b), "material.specular");
-	light_shader->changeFloat(angle,"angle");
-	light_shader->changeMat4(box->getMatrix(), "model");
-	light_shader->changeMat4(cam.view,"view");
-	light_shader->changeMat4(cam.projection,"projection");
-
-    pokus->draw();
-	box->draw();
-
-    /* Zase deaktivuji, ať si ho omylem nepřepíši. */
-    glUseProgram(0);
-    glBindVertexArray(0);
+	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
+	glUseProgram(0);
+	glBindVertexArray(0);
 }
+
 int main()
 {
 	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
@@ -181,7 +148,7 @@ int main()
 
 	init();
 
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	/* Hlavní smyčka */
 	double delta = 0;

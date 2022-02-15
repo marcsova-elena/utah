@@ -8,8 +8,8 @@
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
 
-#define POCETBOXU 5
-#define POCETPYRAMID 2
+#define POCETBOXU 50
+#define POCETPYRAMID 20
 
 
 class World

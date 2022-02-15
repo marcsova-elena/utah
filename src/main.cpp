@@ -103,19 +103,20 @@ Shader* pokusny_shader;
 Shader* light_shader;
 Box *box;
 Box *lampa;
+Texture * textura;
 Sphere *pokus;
 
 void init()
 {
 	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
 	light_shader = new Shader("src/vertexLight.vert", "src/fragmentLight.frag");
+    textura = new Texture;
 
 	/* Barva pozadí */
 	glClearColor(0.1, 0.1, 0.15, 1);
 
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	makeFrustum(45, 1280.0 / 720.0, 0.1, 1000.0);
+    glLineWidth(3);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     /* Zapneme Z-buffer */
     glDepthFunc(GL_LEQUAL);
@@ -178,7 +179,7 @@ int main()
 {
 	if(!createWindow(width, height, "Utah", true, true)) return -1;
 
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
 	init();
 

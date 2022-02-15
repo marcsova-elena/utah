@@ -48,23 +48,13 @@ void Sphere::generate(){
             float y = r * sin(beta);
 
             addVert({x,y,z}, vertex_index, i / RANGE, j/(2*RANGE));
-            std::cout<<x<<" "<<y<<" "<<z<<std::endl;
 
             beta += delta;
         }
         alpha += delta;
     }
     addVert({0,0,-1},vertex_index,1,1); //konecny vrchol
-
-//    for (int i =0; i < vertexes * 8; i++) {
-//        if(!(i%8)) std::cout<<"\n";
-//        std::cout<<vertex_array[i]<<" ";
-//    }
 }
-
-/*
- *
-*/
 
 inline int max(int a, int b){
     return a>b? a:b;
@@ -80,50 +70,22 @@ void Sphere::write_triangles(){
     index_array = new GLint[indexes * 3]; //jeden trojuhelnik zabere tri jednotky
 
     int index = 0;
-    int obvod = RANGE*2; //dokola bodu na kouli
-
-    int T = indexes - 1;//max pocet trojuhelniku
+    int range = RANGE*2; //dokola bodu na kouli
 
     for(int v = 0; v < RANGE - 1; v++){
-        for(int o = 1 + v*obvod; o < RANGE*2 + 1 + v*obvod; o++){
+        for(int o = 1 + v * range; o < RANGE * 2 + 1 + v * range; o++){
             index_array[index++] = o;
-            index_array[index++] = max(0,o - obvod); //tady nemuze dochazet k prechodu na dalsi vrstvu
-            index_array[index++] = o + 1 - ((o%obvod)? 0:obvod);
+            index_array[index++] = max(0, o - range); //tady nemuze dochazet k prechodu na dalsi vrstvu
+            index_array[index++] = o + 1 - ((o % range)? 0 : range); //o + 1 uz je v dalsi vrstve koule - odeberu obdvod koule
         }
     }
 
     int i = index;
+    int T = indexes - 1;//max pocet trojuhelniku
 
-    //for(int j = 0; j < i; j++)
-      //  index_array[index++] = T - index_array[j];
-
-    for(int j  = 0; j < index; j++){
-        if(!(j%3)) std::cout<<"\n";
-        std::cout<<index_array[j]<<" ";
-    }
-
-    fflush(stdout);
-
+    for(int j = 0; j < i; j++) //druhou polovinu koule muzu vygenerovat symetricky k prvni
+        index_array[index++] = T - index_array[j];
 }
-
-/*
- * Prida dva nove trojuhelniky do idex_array
-*/
-//void Sphere::addTriangle(int &vert_index, int current_vertex){ //max_size = posledni index
-
-//    static int r = RANGE*2; //dokola je na kruznici prave RANGE * 2 bodu
-
-//    int next_vertex = ((current_vertex) % r)? current_vertex + 1 : current_vertex + 1 - r;
-//    //pokud umistuju posledni trojuhelniky v rade, tak by current_vertex + 1 vrchol sel do dalsi vrstvy, coz nechceme
-
-//    index_array[vert_index++] = current_vertex;
-//    index_array[vert_index++] = next_vertex;
-//    index_array[vert_index++] = max(current_vertex - r, 0); //do trojuhelniku prida vrchol, ktery je na kouli patro niz; pokud by mel pridat vrchol se zapornym indexem, prida vrchol 0
-
-//    index_array[vert_index++] = current_vertex;
-//    index_array[vert_index++] = next_vertex;
-//    index_array[vert_index++] = min(next_vertex + r, triangles * 3); //o patro vys, pokud by se mel presahnout index posledniho vrcholu, zada se posledni vrchol
-//}
 
 /*
  * Prida novy vrchol do vertex_array.

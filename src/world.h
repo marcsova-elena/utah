@@ -5,6 +5,7 @@
 #include "pyramid.h"
 #include "shader.h"
 #include "camera.h"
+#include "group.h"
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
 
@@ -20,6 +21,13 @@ public:
 
 		Box *box[POCETBOXU];
 		Pyramid *pyramid[POCETPYRAMID];
+
+		//tank
+		Group* tank;
+		Group* turret;
+		Box* tank_head;
+		Box* tank_body;
+		Box* tank_cannon;
 
 		/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
 		Shader* pokusny_shader;

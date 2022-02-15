@@ -42,12 +42,6 @@ Pyramid::Pyramid() : Shape::Shape()
 				9, 10, 11,
 		};
 
-		values atributes[] =
-		{
-			{3, 0},
-			{3, 3},
-			{2, 6},
-			{3, 8}
-		};
+		int atributes[] = {3, 3, 2, 3};
 		init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes);
 }

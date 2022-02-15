@@ -7,12 +7,6 @@
 #include <../glm/glm/glm.hpp>
 #include <../glm/glm/ext.hpp>
 
-struct values
-{
-	int value;	//počet hodnot
-	int valueSum;	//posun od zacatku bufferu
-};
-
 class Shape
 {
 public:
@@ -25,10 +19,13 @@ public:
 	GLfloat roll, pitch, yaw; //otočení
 	GLuint vertex_array_object;	//vao
 
+	Shape* parent = NULL;
+
 	GLint numShape;
 
-	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, values atributes[]);
-	void draw();
+	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[]);
+	virtual void draw();
+	virtual bool isGroup() {return false;}
 	void rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	void rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
 	void setPosition(GLfloat x, GLfloat y, GLfloat z);

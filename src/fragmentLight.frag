@@ -17,6 +17,9 @@ struct Light {
 
 in vec3 normal;
 in vec3 frag_pos;
+in vec2 uv;
+
+uniform sampler2D texture_map;
 
 uniform vec3 viewPos;
 uniform Material material;
@@ -37,8 +40,8 @@ void main()
     specAlpha = pow(specAlpha, material.shininess); //jak leskly predmet je
 
     vec3 specular = diff > 0 ? light.specular * material.specular * specAlpha : vec3(0);
-    vec3 ambient = light.ambient * material.ambient;
-    vec3 diffuse = light.diffuse * material.diffuse * diff;
+	vec3 ambient = light.ambient * vec3(texture2D(texture_map, uv)) * material.ambient;
+	vec3 diffuse = light.diffuse * vec3(texture2D(texture_map, uv)) * diff * material.diffuse;
 
-    gl_FragColor = vec4(ambient + diffuse + specular, 1);   //finalni svetlo
+	FragColor = vec4(ambient + diffuse + specular, 1);
 }

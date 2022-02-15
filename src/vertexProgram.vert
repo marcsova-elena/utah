@@ -17,5 +17,5 @@ void main()
     uv = uv_in;
 
     //color = color_in;
-    color = vec3(1.0, 1.0, 1.0); //slunce je bílý
+	color = vec3(1.0, 1.0, 1.0); //slunce je bílé
 }

@@ -42,7 +42,7 @@ Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPa
 }
 
 char * Shader::readFileIntoString(const char * path){
-	FILE *file = fopen(path,"r");
+	FILE *file = fopen(path,"rb");
 	char * buffer;
 	int size;
 

@@ -12,7 +12,7 @@ class Box : public Shape
 {
 public:
 
-		Box();
+	Box();
 };
 
 #endif // BOX_H

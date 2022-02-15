@@ -8,8 +8,6 @@
 
 #include "utils.h"
 
-using namespace std;
-
 class Camera
 {
 public:
@@ -25,7 +23,7 @@ public:
 	glm::vec3 position;    //pozice kamery
 	glm::vec3 up = {0, 1, 0};   //kde je nahore
 	glm::mat4 view;
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 100.0f);
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
 private:
 	GLdouble oldTime;   //cas od minuleho framu
 	GLdouble dt;    //deltatime

@@ -6,6 +6,7 @@
 #include "shader.h"
 #include "camera.h"
 #include "group.h"
+#include "quad.h"
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
 
@@ -17,7 +18,8 @@ class World
 {
 public:
 		Box *slunce;
-		Box *arena; //místo tohohle bude quad
+		Quad *ground;
+		Quad *borders[4];
 
 		Box *box[POCETBOXU];
 		Pyramid *pyramid[POCETPYRAMID];
@@ -33,7 +35,7 @@ public:
 		Shader* pokusny_shader;
 		Shader* lightShade;
 
-		World();
+		World(int worldSize);
 		void draw(float angle, Camera *cam, glm::mat4 projection);
 };
 

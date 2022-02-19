@@ -17,26 +17,27 @@
 class World
 {
 public:
-		Box *slunce;
-		Quad *ground;
-		Quad *borders[4];
 
-		Box *box[POCETBOXU];
-		Pyramid *pyramid[POCETPYRAMID];
+	Box *slunce;
+	Quad *ground;
+	Quad *borders[4];
 
-		//tank
-		Group* tank;
-		Group* turret;
-		Box* tank_head;
-		Box* tank_body;
-		Box* tank_cannon;
+	Box *box[POCETBOXU];
+	Pyramid *pyramid[POCETPYRAMID];
 
-		/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-		Shader* pokusny_shader;
-		Shader* lightShade;
+	//tank
+	Group* tank;
+	Group* turret;
+	Box* tank_head;
+	Box* tank_body;
+	Box* tank_cannon;
 
-		World(int worldSize);
-		void draw(float angle, Camera *cam, glm::mat4 projection);
+	/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
+	Shader* pokusny_shader;
+	Shader* lightShade;
+
+	World(int worldSize);
+	void draw(float angle, Camera *cam, glm::mat4 projection);
 };
 
 #endif // WORLD_H

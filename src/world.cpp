@@ -8,22 +8,23 @@ World::World(int worldSize) //vytvoř objekty
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
-	ground->rotate(90, true, false, false);
 	ground->setScale(worldSize, 0, worldSize);
 
 	for (int i = 0; i < 4; i++)
 	{
 		borders[i] = new Quad();
-		if (i > 1)
+		borders[i]->setScale(worldSize, 10, worldSize);
+		if (i < 2)
 		{
-			borders[i]->rotate(90, false, true, false);
-			borders[i]->setPosition(1000 * pow(-1, i), 0, 0);
+			borders[i]->rotate(90, true, false, false);
+			borders[i]->setPosition(0, 0, worldSize * pow(-1, i));
 		}
 		else
-			borders[i]->setPosition(0, 0, 1000 * pow(-1, i));
-		borders[i]->setScale(1000, 20, 1000);
+		{
+			borders[i]->rotate(90, false, false, true);
+			borders[i]->setPosition(worldSize * pow(-1, i), 0, 0);
+		}
 	}
-
 
 	/*sun - možná smažem*/
 	slunce = new Box();
@@ -66,7 +67,6 @@ World::World(int worldSize) //vytvoř objekty
 		pyramid[i]->setScale(rand() % 15);
 	}
 }
-
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
 {
 	/* ground */

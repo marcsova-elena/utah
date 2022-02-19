@@ -1,103 +1,132 @@
 #include "world.h"
 
-World::World() //vytvoř objekty,nabarvi je, naškáluj je, otoč je, posuň je,
+World::World(int worldSize) //vytvoř objekty
 {
-		pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
-		lightShade = new Shader("src/shading.vert","src/shading.frag");
+	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
+	lightShade = new Shader("src/shading.vert","src/shading.frag");
 
-		slunce = new Box(); //osvětlení - možná smažem
-		slunce->setPosition(10.0, 10.0, 10.0);
-		slunce->setScale(0.25);
+	/* arena */
+	ground = new Quad();
+	ground->setPosition(0, 0, 0);
+	ground->rotate(90, true, false, false);
+	ground->setScale(worldSize, 0, worldSize);
 
-		arena = new Box(); //hřiště by mělo být tisíc na tisíc
-		arena->setPosition(0.0, -1.0, 2 * 2.0);
-		arena->setScale(1000, 0, 1000);
-
-		//tank
-		tank = new Group();
-		turret = new Group();
-		tank_head = new Box();
-		tank_body = new Box();
-		tank_cannon = new Box();
-		tank_head->setColor(0.8, 1, 0.8);
-		tank_head->setPosition(0, 2.5, 0);
-		tank_head->setScale(1.75, 1, 2);
-		tank_body->setColor(0.8, 1, 0.8);
-		tank_body->setPosition(0, 0, 0);
-		tank_body->setScale(3, 1.5, 4);
-		tank_cannon->setColor(0.8, 1, 0.8);
-		tank_cannon->setPosition(0, 2.25, 5);
-		tank_cannon->setScale(0.25, 0.25, 3);
-		tank->add(tank_body);
-		turret->add(tank_head);
-		turret->add(tank_cannon);
-		tank->add(turret);
-
-		/* vytvoř budovy */
-		for (int i = 0; i < POCETBOXU; i++)
+	for (int i = 0; i < 4; i++)
+	{
+		borders[i] = new Quad();
+		if (i > 1)
 		{
-				box[i] = new Box();
-				box[i]->setPosition(rand() % 300, 0.0, rand() % 300); //časem místo 30 bude 1000
-				box[i]->setScale(rand() % 5);
+			borders[i]->rotate(90, false, true, false);
+			borders[i]->setPosition(1000 * pow(-1, i), 0, 0);
 		}
+		else
+			borders[i]->setPosition(0, 0, 1000 * pow(-1, i));
+		borders[i]->setScale(1000, 20, 1000);
+	}
 
-		/* vytvoř pyramidy */
-		for (int i = 0; i < POCETPYRAMID; i++)
-		{
-				pyramid[i] = new Pyramid();
-				pyramid[i]->setPosition(rand() % 300, 0.0, rand() % 300); //časem by mělo být tisíc asi?
-				pyramid[i]->setScale(rand() % 5);
-		}
+
+	/*sun - možná smažem*/
+	slunce = new Box();
+	slunce->setPosition(10.0, 10.0, 10.0);
+	slunce->setScale(0.25);
+
+	//tank
+	tank = new Group();
+	turret = new Group();
+	tank_head = new Box();
+	tank_body = new Box();
+	tank_cannon = new Box();
+	tank_head->setColor(0.8, 1, 0.8);
+	tank_head->setPosition(0, 2.5, 0);
+	tank_head->setScale(1.75, 1, 2);
+	tank_body->setColor(0.8, 1, 0.8);
+	tank_body->setPosition(0, 0, 0);
+	tank_body->setScale(3, 1.5, 4);
+	tank_cannon->setColor(0.8, 1, 0.8);
+	tank_cannon->setPosition(0, 2.25, 5);
+	tank_cannon->setScale(0.25, 0.25, 3);
+	tank->add(tank_body);
+	turret->add(tank_head);
+	turret->add(tank_cannon);
+	tank->add(turret);
+
+	/* vytvoř budovy */
+	for (int i = 0; i < POCETBOXU; i++)
+	{
+		box[i] = new Box();
+		box[i]->setPosition(rand() % worldSize, 0.0, rand() % worldSize);
+		box[i]->setScale(rand() % 15);
+	}
+
+	/* vytvoř pyramidy */
+	for (int i = 0; i < POCETPYRAMID; i++)
+	{
+		pyramid[i] = new Pyramid();
+		pyramid[i]->setPosition(rand() % worldSize, 0.0, rand() % worldSize);
+		pyramid[i]->setScale(rand() % 15);
+	}
 }
 
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
 {
-		/*slunce */
-		pokusny_shader->use();
-		pokusny_shader->changeFloat(angle,"angle");
-		pokusny_shader->changeMat4(slunce->getMatrix(), "model");
-		pokusny_shader->changeMat4(cam->view,"view");
-		pokusny_shader->changeMat4(projection,"projection");
-		slunce->setPosition(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
-		slunce->draw();
+	/* ground */
+	lightShade->use();
+	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
+	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
+	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
+	lightShade->changeMat4(ground->getMatrix(), "model");
+	ground->draw();
 
-		/* arena */ //udělat z toho quady
-		lightShade->use();
-		lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-		lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-		lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
-		lightShade->changeMat4(arena->getMatrix(), "model");
-		arena->draw();
+	/* borders */
+	lightShade->use();
+	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
+	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
+	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
+	for (int i = 0; i < 4; i++)
+	{
+		lightShade->changeMat4(borders[i]->getMatrix(), "model");
+		borders[i]->draw();
+	}
 
-		/*kreslení box*/
-		lightShade->use();
-		lightShade->changeFloat(angle,"angle");
-		lightShade->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-		lightShade->changeVec3({0, 0.5, 0.5},"material.ambient");
-		lightShade->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-		lightShade->changeVec3({0, 0.5, 0.5},"material.diffuse");
-		lightShade->changeVec3({1, 1, 1},"light.specular");
-		lightShade->changeVec3({0, 0.95, 0.95},"material.specular");
-		lightShade->changeVec3(slunce->position,"light.position");
-		lightShade->changeVec3(cam->position,"viewPos");
-		lightShade->changeMat4(cam->view,"view");
-		lightShade->changeMat4(projection,"projection");
 
-		for (int i = 0; i < POCETBOXU; i++)
-		{
-			lightShade->changeMat4(box[i]->getMatrix(), "model");
-			box[i]->draw();
-		}
+	/*slunce */
+	pokusny_shader->use();
+	pokusny_shader->changeFloat(angle,"angle");
+	pokusny_shader->changeMat4(slunce->getMatrix(), "model");
+	pokusny_shader->changeMat4(cam->view,"view");
+	pokusny_shader->changeMat4(projection,"projection");
+	slunce->setPosition(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
+	slunce->draw();
 
-		/*  pyramida */
-		lightShade->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-		lightShade->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-		lightShade->changeVec3({0.937, 0.729, 0.035},"material.specular");
+	/*kreslení box*/
+	lightShade->use();
+	lightShade->changeFloat(angle,"angle");
+	lightShade->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	lightShade->changeVec3({0, 0.5, 0.5},"material.ambient");
+	lightShade->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	lightShade->changeVec3({0, 0.5, 0.5},"material.diffuse");
+	lightShade->changeVec3({1, 1, 1},"light.specular");
+	lightShade->changeVec3({0, 0.95, 0.95},"material.specular");
+	lightShade->changeVec3(slunce->position,"light.position");
+	lightShade->changeVec3(cam->position,"viewPos");
+	lightShade->changeMat4(cam->view,"view");
+	lightShade->changeMat4(projection,"projection");
 
-		for (int i = 0; i < POCETPYRAMID; i++)
-		{
-			lightShade->changeMat4(pyramid[i]->getMatrix(), "model");
-			pyramid[i]->draw();
-		}
+	for (int i = 0; i < POCETBOXU; i++)
+	{
+		lightShade->changeMat4(box[i]->getMatrix(), "model");
+		box[i]->draw();
+	}
+
+	/*  pyramida */
+	lightShade->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	lightShade->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	lightShade->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	for (int i = 0; i < POCETPYRAMID; i++)
+	{
+		lightShade->changeMat4(pyramid[i]->getMatrix(), "model");
+		pyramid[i]->draw();
+	}
 
 }

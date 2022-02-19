@@ -6,6 +6,7 @@
 #include "shader.h"
 #include "camera.h"
 #include "group.h"
+#include "quad.h"
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
 
@@ -16,25 +17,25 @@
 class World
 {
 public:
-		Box *slunce;
-		Box *arena; //místo tohohle bude quad
+	Box *slunce;
+	Quad *arena;
 
-		Box *box[POCETBOXU];
-		Pyramid *pyramid[POCETPYRAMID];
+	Box *box[POCETBOXU];
+	Pyramid *pyramid[POCETPYRAMID];
 
-		//tank
-		Group* tank;
-		Group* turret;
-		Box* tank_head;
-		Box* tank_body;
-		Box* tank_cannon;
+	//tank
+	Group* tank;
+	Group* turret;
+	Box* tank_head;
+	Box* tank_body;
+	Box* tank_cannon;
 
-		/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-		Shader* pokusny_shader;
-		Shader* lightShade;
+	/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
+	Shader* pokusny_shader;
+	Shader* lightShader;
 
-		World();
-		void draw(float angle, Camera *cam, glm::mat4 projection);
+	World();
+	void draw(float angle, Camera *cam, glm::mat4 projection);
 };
 
 #endif // WORLD_H

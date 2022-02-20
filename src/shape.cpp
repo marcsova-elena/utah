@@ -47,13 +47,13 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	{
 		glEnableVertexAttribArray(i);
 		glVertexAttribPointer(
-						i,                               // Čís; atributu dle shaderu
-						atributes[i],                  // Počet hodnot
-						GL_FLOAT,                           // Typ proměnné
-						GL_FALSE,                           // Normalizováno?
-						maxSum * sizeof(GLfloat),                // Střída
-						(void*)(valueSum * sizeof(float))                            // Posun od začátku bufferu
-						);
+					i,                               // Čís; atributu dle shaderu
+					atributes[i],                  // Počet hodnot
+					GL_FLOAT,                           // Typ proměnné
+					GL_FALSE,                           // Normalizováno?
+					maxSum * sizeof(GLfloat),                // Střída
+					(void*)(valueSum * sizeof(float))                            // Posun od začátku bufferu
+					);
 		valueSum += atributes[i];
 	}
 

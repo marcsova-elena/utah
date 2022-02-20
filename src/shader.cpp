@@ -62,11 +62,11 @@ char * Shader::readFileIntoString(const char * path){
 	}
 	printf("Size of file: %d\n", size);
 
-    if(fread(buffer, 1, size, file) == 1){
-        printf("Error occured while putting into value: ");
-    }
+	if(fread(buffer, 1, size, file) == 1){
+		printf("Error occured while putting into value: ");
+	}
 	buffer[size] = 0;
-    return buffer;
+	return buffer;
 }
 
 GLuint Shader::errorMessage(GLuint shader, const char * message){

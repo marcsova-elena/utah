@@ -43,7 +43,7 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-		cam.mouseInput(window, xpos, ypos);
+	cam.mouseInput(window, xpos, ypos);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -107,12 +107,12 @@ void init()
 	/* Background color */
 	glClearColor(0.515, 0.887, 0.961, 1); //sky blue
 
-    //glLineWidth(3);
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+	//glLineWidth(3);
+	//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-    /* Zapneme Z-buffer */
-    glDepthFunc(GL_LEQUAL);
-    glEnable(GL_DEPTH_TEST);
+	/* Zapneme Z-buffer */
+	glDepthFunc(GL_LEQUAL);
+	glEnable(GL_DEPTH_TEST);
 
 	texture = new Texture("idk lol");
 
@@ -123,7 +123,7 @@ void init()
 void render(double dt)
 {
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-    glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
 
 	angle += 2 * dt; // jak rychle se točí světlo
 	world->draw(angle, &cam, projection); //kresli celej svět
@@ -138,7 +138,7 @@ int main()
 {
 	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
 
-    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
 
 	init();

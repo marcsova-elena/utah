@@ -15,7 +15,7 @@ out vec2 uv;
 
 void main()
 {
-        gl_Position = projection * view * model * vec4(pos_in, 1.0);
+	gl_Position = projection * view * model * vec4(pos_in, 1.0);
 	frag_pos = vec3(model * vec4(pos_in, 1.0));
 
 	normal = mat3(transpose(inverse(model))) * normal_in;

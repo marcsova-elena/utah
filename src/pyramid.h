@@ -6,7 +6,7 @@ class Pyramid : public Shape
 {
 public:
 
-		Pyramid();
+	Pyramid();
 };
 
 #endif // PYRAMID_H

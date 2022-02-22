@@ -53,19 +53,35 @@ World::World(int worldSize) //vytvoř objekty
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		int radius = rand() % 30;
+		int radius = rand() % 30; //velikost objektu
+		int positionX = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionX + radius > worldSize) positionX = worldSize - (rand() % 4 * radius + radius);
+		if (positionX - radius < -1 * worldSize) positionX = -1 * worldSize + (rand() % 4 * radius + radius);
+
+		int positionZ = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionZ + radius > worldSize) positionZ = worldSize - (rand() % 4 * radius + radius);
+		if (positionZ - radius < -worldSize) positionZ = -worldSize + (rand() % 4 * radius + radius);
+
 		box[i] = new Box();
 		box[i]->setScale(radius);
-		box[i]->setPosition(rand() % worldSize * pow(-1, rand() % 2), radius, rand() % worldSize * pow(-1, rand() % 2));
+		box[i]->setPosition(positionX, radius, positionZ);
 	}
 
 	/* vytvoř pyramidy */
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		int radius = rand() % 20;
+		int radius = rand() % 20; //velikost objektu
+		int positionX = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
+		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
+
+		int positionZ = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionZ + radius > worldSize) positionZ = worldSize - rand() % 5 * radius;
+		if (positionZ - radius < -worldSize) positionZ = -worldSize + rand() % 5 * radius;
+
 		pyramid[i] = new Pyramid();
 		pyramid[i]->setScale(radius);
-		pyramid[i]->setPosition(rand() % worldSize * pow(-1, rand() % 2), radius, rand() % worldSize * pow(-1, rand() % 2));
+		pyramid[i]->setPosition(positionX, radius, positionZ);
 	}
 }
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
@@ -93,6 +109,7 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 		box[i]->draw(lightShader);
 	}
 	//tank
+
 	tank->draw(lightShader);
 
 	/*  pyramida */

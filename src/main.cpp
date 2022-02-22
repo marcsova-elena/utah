@@ -16,7 +16,8 @@ using namespace std;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-Camera cam(-5, 5, -5);	//cam(0, 0, 5)
+//tCamera cam(-5, 5, -5);
+Camera cam(499, 0, 499);
 float angle = 0;
 World *world;
 Texture* textura;

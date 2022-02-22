@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <iostream>
 
-#define RANGE 3 //z kolika bodu se sklada kazda pulkruznice na povrchu koule
+#define RANGE 100 //z kolika bodu se sklada kazda pulkruznice na povrchu koule
 
 Sphere::Sphere(float radius):Shape(){
 	this->radius = radius;
@@ -78,7 +78,7 @@ void Sphere::write_triangles(){
 	}
 
 	int i = index;
-	int T = indexes - 1;//max pocet trojuhelniku
+	int T = 2 * RANGE * ( RANGE - 1 ) + 2 - 1;//max pocet trojuhelniku
 
 	for(int j = 0; j < i; j++) //druhou polovinu koule muzu vygenerovat symetricky k prvni
 		index_array[index++] = T - index_array[j];

@@ -17,8 +17,8 @@ public:
 	void cameraMatrices();  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
 
-	GLfloat cam_speed = 10;    //rychlost kamery
-	GLfloat cam_runSpeed = 10;    //rychlost pri behu
+	GLfloat cam_speed = 20;    //rychlost kamery
+	GLfloat cam_runSpeed = 40;    //rychlost pri behu
 	GLfloat sensitivity = 0.0025;   //sensitivita mysi
 	glm::vec3 direction = {0, 0, -1};   //cil kam kamera miri
 	glm::vec3 position;    //pozice kamery

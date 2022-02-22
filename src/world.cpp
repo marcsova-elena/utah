@@ -125,6 +125,7 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 
 	/* ground */
 	ground_texture->bind();
+	lightShader->changeVec2({20,20},"uv_resize"); //zmen uv souradnice zeme
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
@@ -132,6 +133,8 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	ground->draw(lightShader);
 
 	/* borders */
+
+	lightShader->changeVec2({1,1},"uv_resize"); //zmen uv souradnice zeme
 	for (int i = 0; i < 4; i++)
 	{
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");

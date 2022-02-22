@@ -117,7 +117,7 @@ void init()
 	texture = new Texture("idk lol");
 
 	pokus = new Sphere;
-	world = new World(1000);
+	world = new World(500);
 }
 
 void render(double dt)

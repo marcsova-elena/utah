@@ -58,8 +58,12 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	}
 
 }
-void Shape::draw()
+void Shape::draw(Shader* shader)
 {
+	shader->changeVec3(glm::vec3(r, g, b), "material.diffuse");
+	shader->changeVec3(glm::vec3(r, g, b), "material.ambient");
+	shader->changeVec3(glm::vec3(r, g, b), "material.specular");
+
 	/* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
 	glBindVertexArray(vertex_array_object);
 
@@ -123,5 +127,5 @@ glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak up
 	model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
 	model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
 
-	return model;
+	return parent? parent->getMatrix() * model : model;
 }

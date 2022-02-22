@@ -7,6 +7,8 @@
 #include <../glm/glm/glm.hpp>
 #include <../glm/glm/ext.hpp>
 
+#include "shader.h"
+
 class Shape
 {
 public:
@@ -24,7 +26,7 @@ public:
 	GLint numShape;
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
-	virtual void draw();
+	virtual void draw(Shader *shader);
 	virtual bool isGroup() {return false;}
 	void rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	void rotate(GLfloat angle, bool roll, bool pitch, bool yaw);

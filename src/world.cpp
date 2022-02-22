@@ -46,7 +46,7 @@ World::World(int worldSize) //vytvoř objekty
 	turret->add(tank_cannon);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
-	tank->setScale(10);
+	tank->setScale(100);
 
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)

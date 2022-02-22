@@ -17,7 +17,7 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 //tCamera cam(-5, 5, -5);
-Camera cam(499, 0, 499);
+Camera cam(0, 5, 0);
 float angle = 0;
 World *world;
 Texture* textura;
@@ -49,6 +49,8 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
+	srand(time(NULL));
+
 	if (glfw_window) return false;
 	if (!glfwInit()) return false;
 

@@ -17,8 +17,6 @@
 class World
 {
 public:
-
-	Box *slunce;
 	Quad *ground;
 	Quad *borders[4];
 
@@ -33,8 +31,7 @@ public:
 	Box* tank_cannon;
 
 	/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-	Shader* pokusny_shader;
-	Shader* lightShade;
+	Shader* lightShader;
 
 	World(int worldSize);
 	void draw(float angle, Camera *cam, glm::mat4 projection);

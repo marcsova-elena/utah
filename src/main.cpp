@@ -49,6 +49,8 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
+	srand(time(NULL));
+
 	if (glfw_window) return false;
 	if (!glfwInit()) return false;
 

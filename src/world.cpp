@@ -5,8 +5,8 @@ World::World(int worldSize) //vytvoř objekty
 	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
 	lightShade = new Shader("src/shading.vert","src/shading.frag");
 
-	brick_texture = new Texture("data/textures/brickwall.jpg");
-	ground_texture = new Texture("data/textures/ground_dirt.jpg");
+	brick_texture = new Texture("data/brickwall.jpg");
+	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 
 	/* arena */
 	ground = new Quad();

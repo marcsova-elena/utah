@@ -5,6 +5,9 @@ World::World(int worldSize) //vytvoř objekty
 	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
 	lightShade = new Shader("src/shading.vert","src/shading.frag");
 
+	brick_texture = new Texture("data/textures/brickwall.jpg");
+	ground_texture = new Texture("data/textures/ground_dirt.jpg");
+
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
@@ -71,7 +74,9 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	//LIGHTSHADE CAST
 	lightShade->use();
 
+
 	/* ground */
+	ground_texture->bind();
 	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
@@ -82,6 +87,7 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	tank->draw(pokusny_shader);
 
 	/* borders */
+	brick_texture->bind();
 	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");

@@ -99,10 +99,6 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	return true;
 }
 
-//textury
-Texture* texture;
-Sphere *pokus;
-
 void init()
 {
 	/* Background color */
@@ -115,9 +111,6 @@ void init()
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
-	texture = new Texture("idk lol");
-
-	pokus = new Sphere;
 	world = new World(500);
 }
 

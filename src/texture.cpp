@@ -21,10 +21,10 @@ Texture::Texture(const char* pathToFile)
 
 	/* Nahrajeme obrázek z disku do paměti. */
 	int width, height, nrChannels;
-	unsigned char *data = stbi_load("data/brickwall.jpg", &width, &height, &nrChannels, 0);
+	unsigned char *data = stbi_load(pathToFile, &width, &height, &nrChannels, 0);
 	if(!data)
 	{
-		fprintf(stderr, "Cannot load file image %s\nSTB Reason: %s\n", "data/brickwall.jpg", stbi_failure_reason());
+		fprintf(stderr, "Cannot load file image %s\nSTB Reason: %s\n", pathToFile, stbi_failure_reason());
 		exit(0);
 	}
 
@@ -33,7 +33,13 @@ Texture::Texture(const char* pathToFile)
 	//glGenerateMipmap(GL_TEXTURE_2D);
 	stbi_image_free(data);
 }
+
+
+/*
+ * Zavolanim teto funkce na objekt textury danou texturu aktivujes. Textura se bude kreslit na vsechny objekty, dokavad ji neprekreslis jinou texturou.
+*/
+
 void Texture::bind()
 {
-	//glBindTexture(GL_TEXTURE_2D, texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
 }

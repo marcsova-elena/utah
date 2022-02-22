@@ -2,8 +2,7 @@
 
 World::World(int worldSize) //vytvoř objekty
 {
-	pokusny_shader = new Shader("src/vertexProgram.vert","src/fragmentProgram.frag");
-	lightShade = new Shader("src/shading.vert","src/shading.frag");
+	lightShader = new Shader("src/shading.vert","src/shading.frag");
 
 	/* arena */
 	ground = new Quad();
@@ -46,7 +45,7 @@ World::World(int worldSize) //vytvoř objekty
 	turret->add(tank_cannon);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
-	tank->setScale(10);
+	tank->setScale(1);
 
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
@@ -84,56 +83,52 @@ World::World(int worldSize) //vytvoř objekty
 }
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
 {
-	//LIGHTSHADE CAST
-	lightShade->use();
-
-	/* ground */
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
-	lightShade->changeMat4(ground->getMatrix(), "model");
-	ground->draw(pokusny_shader);
-
-	//tank
-	//tank->draw(pokusny_shader);
-
-	/* borders */
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-	lightShade->changeVec3({0.275, 0.853, 0.34},"material.specular");
-	for (int i = 0; i < 4; i++)
-	{
-		lightShade->changeMat4(borders[i]->getMatrix(), "model");
-		borders[i]->draw(pokusny_shader);
-	}
+	//lightShader CAST
+	lightShader->use();
 
 	/*kreslení box*/
-	lightShade->changeFloat(angle,"angle");
-	lightShade->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	lightShade->changeVec3({0, 0.5, 0.5},"material.ambient");
-	lightShade->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	lightShade->changeVec3({0, 0.5, 0.5},"material.diffuse");
-	lightShade->changeVec3({1, 1, 1},"light.specular");
-	lightShade->changeVec3({0, 0.95, 0.95},"material.specular");
-	lightShade->changeVec3(slunce->position,"light.position");
-	lightShade->changeVec3(cam->position,"viewPos");
-	lightShade->changeMat4(cam->view,"view");
-	lightShade->changeMat4(projection,"projection");
+	lightShader->changeFloat(angle,"angle");
+	lightShader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	lightShader->changeVec3({0, 0.5, 0.5},"material.ambient");
+	lightShader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	lightShader->changeVec3({0, 0.5, 0.5},"material.diffuse");
+	lightShader->changeVec3({1, 1, 1},"light.specular");
+	lightShader->changeVec3({0, 0.95, 0.95},"material.specular");
+	lightShader->changeVec3(glm::vec3(0, 25, 0),"light.position");
+	lightShader->changeVec3(cam->position,"viewPos");
+	lightShader->changeMat4(cam->view,"view");
+	lightShader->changeMat4(projection,"projection");
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		lightShade->changeMat4(box[i]->getMatrix(), "model");
-		box[i]->draw(pokusny_shader);
+		lightShader->changeMat4(box[i]->getMatrix(), "model");
+		box[i]->draw(lightShader);
+	}
+	//tank
+
+	tank->draw(lightShader);
+
+	/* ground */
+	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
+	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
+	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
+	lightShader->changeMat4(ground->getMatrix(), "model");
+	ground->draw(lightShader);
+	/* borders */
+	for (int i = 0; i < 4; i++)
+	{
+		lightShader->changeMat4(borders[i]->getMatrix(), "model");
+		borders[i]->draw(lightShader);
 	}
 
 	/*  pyramida */
-	lightShade->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	lightShade->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	lightShade->changeVec3({0.937, 0.729, 0.035},"material.specular");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
 
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		lightShade->changeMat4(pyramid[i]->getMatrix(), "model");
-		pyramid[i]->draw(pokusny_shader);
+		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
+		pyramid[i]->draw(lightShader);
 	}
 }

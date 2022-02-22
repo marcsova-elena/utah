@@ -60,9 +60,7 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 }
 void Shape::draw(Shader* shader)
 {
-	shader->changeVec3(glm::vec3(r, g, b), "material.diffuse");
-	shader->changeVec3(glm::vec3(r, g, b), "material.ambient");
-	shader->changeVec3(glm::vec3(r, g, b), "material.specular");
+	shader->changeMat4(getMatrix(), "model");
 
 	/* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
 	glBindVertexArray(vertex_array_object);
@@ -120,6 +118,7 @@ void Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi gl
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací
 {
 	glm::mat4 model = glm::mat4();
+
 	model = glm::translate(model, position); //umístění na x, y, z
 	model = glm::scale(model, scale); //zvětšení ve všech rozměrech
 

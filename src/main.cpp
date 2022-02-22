@@ -194,6 +194,10 @@ int main()
 	return 0;
 }
 
-//todo : v kamere v projection matrixu je fixed window size
-//		: destruktovat shadery a kryhlicky
-//zhezcit shape classu
+/*todo : v kamere v projection matrixu je fixed window size
+		: destruktovat shadery a kryhlicky
+		zhezcit shape classu
+		misto voidu v shape shape
+		zhezcit main
+		shader nastovani zhezcit v mainu
+*/

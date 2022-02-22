@@ -22,6 +22,7 @@ in vec2 uv;
 uniform vec3 viewPos;
 uniform Material material;
 uniform Light light;
+uniform float angle;
 
 out vec4 FragColor;
 
@@ -44,8 +45,17 @@ void main()
 	vec3 result = ambient + diffuse + specular;
 	FragColor = vec4(result, 1.0);
 
-
-	FragColor = texture2D(texture_map, uv);
+        float s_x = angle;
+        float s_y = angle;
+        float r = 0.2;
+        if(pow(uv.x - (sin(uv.x))/2, 2) + pow(uv.y - cos(s_y)/2, 2) < 0.04){
+            FragColor = vec4(0.5,0.2, 0.3,0); //zmen barvu
+        }
+        else{
+            FragColor = texture2D(texture_map, uv);
+        }
+        //FragColor = mix(texture2D(texture_map, uv), vec4(0.5,0.2, 0.3,0), abs(sin(angle))); //zmena na cervenou barvu
+        //FragColor = texture2D(texture_map, uv);
 
 
 

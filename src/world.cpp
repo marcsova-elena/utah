@@ -83,11 +83,11 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	lightShader->changeMat4(cam->view,"view");
 	lightShader->changeMat4(projection,"projection");
 
-//	for (int i = 0; i < POCETBOXU; i++)
-//	{
-//		lightShader->changeMat4(box[i]->getMatrix(), "model");
-//		box[i]->draw(lightShader);
-//	}
+	for (int i = 0; i < POCETBOXU; i++)
+	{
+		lightShader->changeMat4(box[i]->getMatrix(), "model");
+		box[i]->draw(lightShader);
+	}
 	//tank
 	tank->draw(lightShader);
 
@@ -105,13 +105,13 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	}
 
 	/*  pyramida */
-//	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-//	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-//	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
 
-//	for (int i = 0; i < POCETPYRAMID; i++)
-//	{
-//		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
-//		pyramid[i]->draw(lightShader);
-//	}
+	for (int i = 0; i < POCETPYRAMID; i++)
+	{
+		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
+		pyramid[i]->draw(lightShader);
+	}
 }

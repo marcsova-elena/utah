@@ -5,6 +5,7 @@ Box::Box() : Shape() //zadej původní lokaci a barvu
 	//vao veci
 	GLfloat vertex_array[] =
 	{
+		//top
 		-1, 1, -1,	   r, g, b,    0, 0,		0, 1, 0,
 		 1, 1, -1,	   r, g, b,    0, 1,		0, 1, 0,
 		 1, 1,  1,	   r, g, b,    1, 1,		0, 1, 0,

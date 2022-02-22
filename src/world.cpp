@@ -48,7 +48,7 @@ World::World(int worldSize) //vytvoř objekty
 	turret->add(tank_cannon);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
-	tank->setScale(1);
+	tank->setScale(10);
 
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
@@ -108,8 +108,8 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 		lightShader->changeMat4(box[i]->getMatrix(), "model");
 		box[i]->draw(lightShader);
 	}
-	//tank
 
+	//tank
 	tank->draw(lightShader);
 
 	/*  pyramida */

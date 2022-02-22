@@ -17,7 +17,7 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 //tCamera cam(-5, 5, -5);
-Camera cam(499, 0, 499);
+Camera cam(0, 5, 0);
 float angle = 0;
 World *world;
 Texture* textura;

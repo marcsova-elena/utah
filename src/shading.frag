@@ -56,11 +56,4 @@ void main()
         }
         //FragColor = mix(texture2D(texture_map, uv), vec4(0.5,0.2, 0.3,0), abs(sin(angle))); //zmena na cervenou barvu
         //FragColor = texture2D(texture_map, uv);
-
-
-
-
-
-
-
 }

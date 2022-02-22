@@ -26,11 +26,6 @@ World::World(int worldSize) //vytvoř objekty
 		}
 	}
 
-	/*sun - možná smažem*/
-	slunce = new Box();
-	slunce->setPosition(10.0, 10.0, 10.0);
-	slunce->setScale(0.25);
-
 	//tank
 	tank = new Group();
 	turret = new Group();
@@ -54,17 +49,19 @@ World::World(int worldSize) //vytvoř objekty
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
+		int radius = rand() % 30;
 		box[i] = new Box();
-		box[i]->setPosition(rand() % worldSize, 0.0, rand() % worldSize);
-		box[i]->setScale(rand() % 15);
+		box[i]->setScale(radius);
+		box[i]->setPosition(rand() % worldSize * pow(-1, rand() % 2), radius, rand() % worldSize * pow(-1, rand() % 2));
 	}
 
 	/* vytvoř pyramidy */
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
+		int radius = rand() % 20;
 		pyramid[i] = new Pyramid();
-		pyramid[i]->setPosition(rand() % worldSize, 0.0, rand() % worldSize);
-		pyramid[i]->setScale(rand() % 15);
+		pyramid[i]->setScale(radius);
+		pyramid[i]->setPosition(rand() % worldSize * pow(-1, rand() % 2), radius, rand() % worldSize * pow(-1, rand() % 2));
 	}
 }
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
@@ -88,15 +85,6 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 		borders[i]->draw();
 	}
 
-
-	/*slunce */
-	pokusny_shader->use();
-	pokusny_shader->changeFloat(angle,"angle");
-	pokusny_shader->changeMat4(slunce->getMatrix(), "model");
-	pokusny_shader->changeMat4(cam->view,"view");
-	pokusny_shader->changeMat4(projection,"projection");
-	slunce->setPosition(5 * sin(angle), 2 * cos(angle), 5 * cos(angle));
-	slunce->draw();
 
 	/*kreslení box*/
 	lightShade->use();

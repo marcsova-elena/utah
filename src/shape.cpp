@@ -70,50 +70,58 @@ void Shape::draw(Shader* shader)
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glBindVertexArray(0);
 }
-void Shape::rotate(GLfloat roll, GLfloat pitch, GLfloat yaw) //otoč; roll = x, pitch = y, yaw = z - otoč každou osu jak chceš
+Shape* Shape::rotate(GLfloat roll, GLfloat pitch, GLfloat yaw) //otoč; roll = x, pitch = y, yaw = z - otoč každou osu jak chceš
 {
 	this->roll = roll;
 	this->pitch = pitch;
 	this->yaw = yaw;
+	return this;
 }
 
-void Shape::rotate(GLfloat angle, bool roll, bool pitch, bool yaw) //otoč pouze určitými osami stejným úhlem
+Shape* Shape::rotate(GLfloat angle, bool roll, bool pitch, bool yaw) //otoč pouze určitými osami stejným úhlem
 {
 	if (roll) this->roll = angle;
 	if (pitch) this->pitch = angle;
 	if (yaw) this->yaw = angle;
+	return this;
 }
 
-void Shape::setPosition(GLfloat x, GLfloat y, GLfloat z) //umísti na souřadnice
+Shape* Shape::setPosition(GLfloat x, GLfloat y, GLfloat z) //umísti na souřadnice
 {
 	position.x = x;
 	position.y = y;
 	position.z = z;
+	return this;
 }
-void Shape::setPosition(glm::vec3 position) //dalsi moznost umisteni pres vector
+Shape* Shape::setPosition(glm::vec3 position) //dalsi moznost umisteni pres vector
 {
 	this->position = position;
+	return this;
 }
-void Shape::setScale(GLfloat sizeX, GLfloat sizeY, GLfloat sizeZ) //zvětšení - každý rozměr samostatně - možná deformace
+Shape* Shape::setScale(GLfloat sizeX, GLfloat sizeY, GLfloat sizeZ) //zvětšení - každý rozměr samostatně - možná deformace
 {
 	scale.x = sizeX;
 	scale.y = sizeY;
 	scale.z = sizeZ;
+	return this;
 }
-void Shape::setScale(glm::vec3 size)
+Shape* Shape::setScale(glm::vec3 size)
 {
 	scale = size;
+	return this;
 }
 
-void Shape::setScale(GLfloat size) //zvětšení všech rozměrů ve stejném poměru
+Shape* Shape::setScale(GLfloat size) //zvětšení všech rozměrů ve stejném poměru
 {
 	scale.x = scale.y = scale.z = size;
+	return this;
 }
-void Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi glfloaty
+Shape* Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi glfloaty
 {
 	this->r = r;
 	this->g = g;
 	this->b = b;
+	return this;
 }
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací
 {

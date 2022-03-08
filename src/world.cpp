@@ -34,21 +34,14 @@ World::World(int worldSize) //vytvoř objekty
 	tank_head = new Box();
 	tank_body = new Box();
 	tank_cannon = new Box();
-	tank_head->setColor(0.8, 1, 0.8);
-	tank_head->setPosition(0, 2.5, 0);
-	tank_head->setScale(1.75, 1, 2);
-	tank_body->setColor(0.8, 1, 0.8);
-	tank_body->setPosition(0, 0, 0);
-	tank_body->setScale(3, 1.5, 4);
-	tank_cannon->setColor(0.8, 1, 0.8);
-	tank_cannon->setPosition(0, 2.25, 5);
-	tank_cannon->setScale(0.25, 0.25, 3);
+	tank_head->setColor(0.8, 1, 0.8)->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
+	tank_body->setColor(0.8, 1, 0.8)->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
+	tank_cannon->setColor(0.8, 1, 0.8)->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
 	turret->add(tank_cannon);
 	tank->add(turret);
-	tank->setPosition(0, 0, 0);
-	tank->setScale(10);
+	tank->setPosition(0, 0, 0)->setScale(1);
 
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)

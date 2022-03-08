@@ -27,14 +27,14 @@ public:
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw(Shader *shader);
-	void rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
-	void rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
-	void setPosition(GLfloat x, GLfloat y, GLfloat z);
-	void setPosition(glm::vec3 position);
-	void setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
-	void setScale(glm::vec3 scale);
-	void setScale(GLfloat size);
-	void setColor(GLfloat r, GLfloat g, GLfloat b);
+	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
+	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
+	Shape* setPosition(GLfloat x, GLfloat y, GLfloat z);
+	Shape* setPosition(glm::vec3 position);
+	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
+	Shape* setScale(glm::vec3 scale);
+	Shape* setScale(GLfloat size);
+	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);
 	glm::mat4 getMatrix();
 };
 

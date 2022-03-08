@@ -15,7 +15,7 @@ public:
 
 	virtual bool isGroup() {return true;}
 	void add(Shape* shape);
-	void draw(Shader *shader);
+	void draw(Shader *shader, Camera *cam, glm::mat4 projection);
 };
 
 #endif // GROUP_H

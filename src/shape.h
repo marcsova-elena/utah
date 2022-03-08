@@ -8,6 +8,7 @@
 #include <../glm/glm/ext.hpp>
 
 #include "shader.h"
+#include "camera.h"
 
 class Shape
 {
@@ -26,7 +27,7 @@ public:
 	GLint numShape;
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
-	virtual void draw(Shader *shader);
+	virtual void draw(Shader *shader, Camera *cam, glm::mat4 projection);
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
 	Shape* setPosition(GLfloat x, GLfloat y, GLfloat z);

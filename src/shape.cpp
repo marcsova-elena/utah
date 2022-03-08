@@ -58,8 +58,10 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	}
 
 }
-void Shape::draw(Shader* shader)
+void Shape::draw(Shader* shader, Camera* cam, glm::mat4 projection)
 {
+	shader->changeMat4(cam->view,"view");
+	shader->changeMat4(projection,"projection");
 	shader->changeMat4(getMatrix(), "model");
 
 	/* Aktivuji VAO i se všemi buffery a konfigurací atributů. */

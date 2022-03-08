@@ -2,10 +2,13 @@
 
 World::World(int worldSize) //vytvoř objekty
 {
+	//shadery
 	lightShader = new Shader("src/shading.vert","src/shading.frag");
+	cubemap_shader = new Shader("src/cubemap.vert", "src/cubemap.frag");
 
 	brick_texture = new Texture("data/brickwall.jpg");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
+	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	/* arena */
 	ground = new Quad();
@@ -43,6 +46,9 @@ World::World(int worldSize) //vytvoř objekty
 	tank->add(turret);
 	tank->setPosition(0, 0, 0)->setScale(1);
 
+	//skybox
+	skybox = new Box();
+
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
@@ -79,6 +85,19 @@ World::World(int worldSize) //vytvoř objekty
 }
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
 {
+	/*skybox*/
+	glm::mat4 cam_view_bak = cam->view;
+	cam->view = glm::mat4(glm::mat3(cam->view));
+
+	glDepthMask(GL_FALSE);
+	cubemap_shader->use();
+
+	sky_texture->bind();
+	skybox->draw(cubemap_shader, cam, projection);
+
+	glDepthMask(GL_TRUE);
+	cam->view = cam_view_bak;
+
 	//lightShader CAST
 	lightShader->use();
 	brick_texture->bind();
@@ -93,17 +112,15 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	lightShader->changeVec3({0, 0.95, 0.95},"material.specular");
 	lightShader->changeVec3(glm::vec3(0, 25, 0),"light.position");
 	lightShader->changeVec3(cam->position,"viewPos");
-	lightShader->changeMat4(cam->view,"view");
-	lightShader->changeMat4(projection,"projection");
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
 		lightShader->changeMat4(box[i]->getMatrix(), "model");
-		box[i]->draw(lightShader);
+		box[i]->draw(lightShader, cam, projection);
 	}
 
 	//tank
-	tank->draw(lightShader);
+	tank->draw(lightShader, cam, projection);
 
 	/*  pyramida */
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
@@ -113,7 +130,7 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
 		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
-		pyramid[i]->draw(lightShader);
+		pyramid[i]->draw(lightShader, cam, projection);
 	}
 
 	/* ground */
@@ -122,15 +139,14 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
-	lightShader->changeMat4(ground->getMatrix(), "model");
-	ground->draw(lightShader);
+	//lightShader->changeMat4(ground->getMatrix(), "model");
+	ground->draw(lightShader, cam, projection);
 
 	/* borders */
-
 	lightShader->changeVec2({1,1},"uv_resize"); //zmen uv souradnice zeme
 	for (int i = 0; i < 4; i++)
 	{
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
-		borders[i]->draw(lightShader);
-	}	
+		borders[i]->draw(lightShader, cam, projection);
+	}
 }

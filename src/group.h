@@ -8,12 +8,12 @@
 class Group : public Shape
 {
 public:
-	Group();
 	std::list<Shape*> shapes;
-
 	glm::mat4 model_matrix;
-
 	virtual bool isGroup() {return true;}
+
+	Group();
+
 	void add(Shape* shape);
 	void draw(Shader *shader, Camera *cam, glm::mat4 projection);
 };

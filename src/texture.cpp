@@ -3,15 +3,11 @@
 Texture::Texture(const char* pathToFile)
 {
 	glGenTextures(1, &texture);
-	/* Abychom mohli s texturou pracovat v dalších voláních, označíme ji jako aktivní. */
+
+	//aktivuje texturu
 	glBindTexture(GL_TEXTURE_2D, texture);
 
-	/*
-	 *   UV souřadnice mají základní rozsah od 0 do 1. Ale pokud použijeme větší hodnoty, textura se začne
-	 *   opakovat. Zde můžeme určit režim, možnosti: GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_BORDER.
-	 *   S a T odpovídá souřadnicím x a y, R by šlo do hloubky. Poslední z možností způsobí, že se textura
-	 *   opakovat nebude, potom bychom měli ještě nastavit GL_TEXTURE_BORDER_COLOR na čtyřfloatové pole s barvou.
-	 */
+	//jen dva smery
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
@@ -37,11 +33,7 @@ Texture::Texture(const char* pathToFile)
 	stbi_image_free(data);
 }
 
-
-/*
- * Zavolanim teto funkce na objekt textury danou texturu aktivujes. Textura se bude kreslit na vsechny objekty, dokavad ji neprekreslis jinou texturou.
-*/
-
+//aktivovani textury
 void Texture::bind()
 {
 	glBindTexture(GL_TEXTURE_2D, texture);

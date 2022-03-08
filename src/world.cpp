@@ -62,8 +62,7 @@ World::World(int worldSize) //vytvoř objekty
 		if (positionZ - radius < -worldSize) positionZ = -worldSize + (rand() % 4 * radius + radius);
 
 		box[i] = new Box();
-		box[i]->setScale(radius);
-		box[i]->setPosition(positionX, radius, positionZ);
+		box[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
 	}
 
 	/* vytvoř pyramidy */
@@ -79,8 +78,7 @@ World::World(int worldSize) //vytvoř objekty
 		if (positionZ - radius < -worldSize) positionZ = -worldSize + rand() % 5 * radius;
 
 		pyramid[i] = new Pyramid();
-		pyramid[i]->setScale(radius);
-		pyramid[i]->setPosition(positionX, radius, positionZ);
+		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
 	}
 }
 void World::draw(float angle, Camera* cam, glm::mat4 projection)

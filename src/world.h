@@ -19,6 +19,7 @@
 class World
 {
 public:
+
 	Quad *ground;
 	Quad *borders[4];
 
@@ -33,8 +34,6 @@ public:
 	Box* tank_cannon;
 
 	Box* skybox;
-
-	/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
 
 	Cubemap* sky_texture;
 	Texture* ground_texture;

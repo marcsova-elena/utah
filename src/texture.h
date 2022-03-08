@@ -12,7 +12,6 @@ public:
 	Texture(const char *pathToFile);
 
 	void bind();
-
 };
 
 #endif // TEXTURE_H

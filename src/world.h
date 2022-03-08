@@ -44,6 +44,7 @@ public:
 	Shader* cubemap_shader;
 
 	World(int worldSize);
+
 	void draw(float angle, Camera *cam, glm::mat4 projection);
 };
 

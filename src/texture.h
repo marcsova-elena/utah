@@ -7,9 +7,12 @@
 class Texture
 {
 public:
-	Texture(const char *pathToFile);
-	void bind();
 	unsigned int texture;
+
+	Texture(const char *pathToFile);
+
+	void bind();
+
 };
 
 #endif // TEXTURE_H

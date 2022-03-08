@@ -11,12 +11,6 @@
 class Camera
 {
 public:
-	Camera(GLfloat x, GLfloat y, GLfloat z);
-	void keyboardInput(GLFWwindow* window, int key, int action);    //input z klavesnice
-	void mouseInput(GLFWwindow* window, double xpos, double ypos);  //input z mysi
-	void cameraMatrices();  //matice spojene s kamerou, takze view a projection
-	void cameraUpdate(double dt);
-
 	GLfloat cam_speed = 20;    //rychlost kamery
 	GLfloat cam_runSpeed = 40;    //rychlost pri behu
 	GLfloat sensitivity = 0.0025;   //sensitivita mysi
@@ -31,6 +25,16 @@ private:
 	GLfloat speedSave;  //ulozeni rychlosti
 	int width, height;
 	bool w, s, a, d, shift, ctrl, space;
+
+public:
+	Camera(GLfloat x, GLfloat y, GLfloat z);
+
+	void keyboardInput(GLFWwindow* window, int key, int action);    //input z klavesnice
+	void mouseInput(GLFWwindow* window, double xpos, double ypos);  //input z mysi
+	void cameraMatrices();  //matice spojene s kamerou, takze view a projection
+	void cameraUpdate(double dt);
+
+
 };
 
 #endif // CAMERA_H

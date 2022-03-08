@@ -19,6 +19,8 @@
 class World
 {
 public:
+	World(int worldSize);
+
 	Quad *ground;
 	Quad *borders[4];
 
@@ -34,8 +36,6 @@ public:
 
 	Box* skybox;
 
-	/* Vytvoříme VAO objekt sdružující buffery a konfiguraci atributů. */
-
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* brick_texture;
@@ -43,7 +43,6 @@ public:
 	Shader* lightShader;
 	Shader* cubemap_shader;
 
-	World(int worldSize);
 	void draw(float angle, Camera *cam, glm::mat4 projection);
 };
 

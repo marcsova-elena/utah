@@ -8,8 +8,10 @@ class Texture
 {
 public:
 	Texture(const char *pathToFile);
-	void bind();
+
 	unsigned int texture;
+
+	void bind();
 };
 
 #endif // TEXTURE_H

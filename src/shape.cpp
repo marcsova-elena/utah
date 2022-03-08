@@ -13,28 +13,21 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 
 	glGenVertexArrays(1, &vertex_array_object);
 
-	/* Následující příkazy budou pracovat s tímto objektem. */
-	glBindVertexArray(vertex_array_object);
+	glBindVertexArray(vertex_array_object);	/* Následující příkazy budou pracovat s tímto objektem. */
 
 	/* Vytvoříme vertex buffer pro data vrcholů. */
 	GLuint vertex_buffer_object;
 	glGenBuffers(1, &vertex_buffer_object);
 
-	/* Následující příkazy budou pracovat s tímto bufferem. */
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_object);
-
-	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
-	glBufferData(GL_ARRAY_BUFFER, vertexSize, vertex_array, GL_STATIC_DRAW);
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_object);		/* Následující příkazy budou pracovat s tímto bufferem. */
+	glBufferData(GL_ARRAY_BUFFER, vertexSize, vertex_array, GL_STATIC_DRAW);	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
 
 	/* Vytvoříme element buffer pro pole indexů. */
 	GLuint element_buffer_object;
 	glGenBuffers(1, &element_buffer_object);
 
-	/* Následující příkazy budou pracovat s tímto bufferem. */
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer_object);
-
-	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexSize, index_array, GL_STATIC_DRAW);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer_object);	/* Následující příkazy budou pracovat s tímto bufferem. */
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexSize, index_array, GL_STATIC_DRAW);	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
 
 	/* Atribut č. 0 = pozice */
 	//todo: jine typy, nemit valueSum jako konstantu, 11 se da spravit
@@ -60,17 +53,16 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 }
 void Shape::draw(Shader* shader, Camera* cam, glm::mat4 projection)
 {
+	//zmena promennych v shaderu
 	shader->changeMat4(cam->view,"view");
 	shader->changeMat4(projection,"projection");
 	shader->changeMat4(getMatrix(), "model");
 
-	/* Aktivuji VAO i se všemi buffery a konfigurací atributů. */
-	glBindVertexArray(vertex_array_object);
+	glBindVertexArray(vertex_array_object);	/*	aktivace vao	*/
 
 	glDrawElements(GL_TRIANGLES, numShape, GL_UNSIGNED_INT, 0);
 
-	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
-	glBindVertexArray(0);
+	glBindVertexArray(0);	//deaktivace
 }
 Shape* Shape::rotate(GLfloat roll, GLfloat pitch, GLfloat yaw) //otoč; roll = x, pitch = y, yaw = z - otoč každou osu jak chceš
 {

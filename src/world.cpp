@@ -3,8 +3,8 @@
 World::World(int worldSize) //vytvoř objekty
 {
 	//shadery
-	lightShader = new Shader("src/shading.vert","src/shading.frag");
-	cubemap_shader = new Shader("src/cubemap.vert", "src/cubemap.frag");
+	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
+	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 
 	brick_texture = new Texture("data/brickwall.jpg");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
@@ -37,9 +37,9 @@ World::World(int worldSize) //vytvoř objekty
 	tank_head = new Box();
 	tank_body = new Box();
 	tank_cannon = new Box();
-	tank_head->setColor(0.8, 1, 0.8)->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setColor(0.8, 1, 0.8)->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
-	tank_cannon->setColor(0.8, 1, 0.8)->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
+	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
+	tank_body->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
+	tank_cannon->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
 	turret->add(tank_cannon);
@@ -84,16 +84,16 @@ World::World(int worldSize) //vytvoř objekty
 void World::draw(float angle, Camera* cam, glm::mat4 projection)
 {
 	/*skybox*/
-	glm::mat4 cam_view_bak = cam->view;
-	cam->view = glm::mat4(glm::mat3(cam->view));
+	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
+	cam->view = glm::mat4(glm::mat3(cam->view));	//zahod zmenu pozice kamery
 
-	glDepthMask(GL_FALSE);
+	glDepthMask(GL_FALSE);	//vypnuti z-bufferu -> skybox nema vzdalenost
 	cubemap_shader->use();
 
 	sky_texture->bind();
 	skybox->draw(cubemap_shader, cam, projection);
 
-	glDepthMask(GL_TRUE);
+	glDepthMask(GL_TRUE);	//zapnuti z-bufferu
 	cam->view = cam_view_bak;
 
 	//lightShader CAST
@@ -137,7 +137,6 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
-	//lightShader->changeMat4(ground->getMatrix(), "model");
 	ground->draw(lightShader, cam, projection);
 
 	/* borders */

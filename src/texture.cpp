@@ -19,6 +19,9 @@ Texture::Texture(const char* pathToFile)
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
+	//flip textury
+	stbi_set_flip_vertically_on_load(true);
+
 	/* Nahrajeme obrázek z disku do paměti. */
 	int width, height, nrChannels;
 	unsigned char *data = stbi_load(pathToFile, &width, &height, &nrChannels, 0);

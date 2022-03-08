@@ -120,10 +120,10 @@ void render(double dt)
 {
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
 	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
+	cam.cameraMatrices();
 
 	angle += 2 * dt; // jak rychle se točí světlo
 	world->draw(angle, &cam, projection); //kresli celej svět
-	cam.cameraMatrices();
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);

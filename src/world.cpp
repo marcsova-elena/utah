@@ -6,7 +6,7 @@ World::World(int worldSize) //vytvoř objekty
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 
-	brick_texture = new Texture("data/brickwall.jpg");
+	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 

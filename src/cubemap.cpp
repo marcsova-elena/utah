@@ -25,7 +25,7 @@ Cubemap::Cubemap(const char *pathToFile)
 		unsigned char *data = stbi_load(filename, &width, &height, &nrChannels, 0);
 		if(!data)
 		{
-			fprintf(stderr, "Cannot load file image %s\nSTB Reason: %s\n", pathToFile, stbi_failure_reason());
+			fprintf(stderr, "Cannot load file image %s\nSTB Reason: %s\n", filename, stbi_failure_reason());
 			exit(0);
 		}
 		glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);

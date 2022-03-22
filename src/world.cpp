@@ -139,16 +139,22 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
 	ground->draw(lightShader, cam, projection);
+	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
 
 	/* borders */
-	border_texture->bind();
-	lightShader->changeVec2({1,1},"uv_resize"); //zmen uv souradnice zeme
+	brick_texture->bind();
 	for (int i = 0; i < 4; i++)
 	{
-		lightShader->changeMat4(borders[i]->getMatrix(), "model");
+		if (i < 2)
+			lightShader->changeVec2({1, 50},"uv_resize"); //zmen uv souradnice zeme
+		else
+			lightShader->changeVec2({50, 1},"uv_resize"); //zmen uv souradnice zeme
+
 		borders[i]->draw(lightShader, cam, projection);
+		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
+	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
 
 }

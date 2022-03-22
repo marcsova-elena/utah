@@ -6,6 +6,7 @@ World::World(int worldSize) //vytvoř objekty
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 
+	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
@@ -139,11 +140,15 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
 	ground->draw(lightShader, cam, projection);
 
+
 	/* borders */
+	border_texture->bind();
 	lightShader->changeVec2({1,1},"uv_resize"); //zmen uv souradnice zeme
 	for (int i = 0; i < 4; i++)
 	{
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 		borders[i]->draw(lightShader, cam, projection);
 	}
+
+
 }

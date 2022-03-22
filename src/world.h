@@ -38,6 +38,7 @@ public:
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* brick_texture;
+	Texture* border_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;

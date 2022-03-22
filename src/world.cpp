@@ -22,12 +22,12 @@ World::World(int worldSize) //vytvoř objekty
 		if (i < 2)
 		{
 			borders[i]->rotate(90, true, false, false);
-			borders[i]->setPosition(0, 0, worldSize * pow(-1, i));
+			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 		}
 		else
 		{
 			borders[i]->rotate(90, false, false, true);
-			borders[i]->setPosition(worldSize * pow(-1, i), 0, 0);
+			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
 		}
 	}
 

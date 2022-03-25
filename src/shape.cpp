@@ -51,11 +51,11 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	}
 
 }
-void Shape::draw(Shader* shader, Camera* cam, glm::mat4 projection)
+void Shape::draw(Shader* shader, Camera* cam)
 {
 	//zmena promennych v shaderu
 	shader->changeMat4(cam->view,"view");
-	shader->changeMat4(projection,"projection");
+	shader->changeMat4(cam->projection,"projection");
 	shader->changeMat4(getMatrix(), "model");
 
 	glBindVertexArray(vertex_array_object);	/*	aktivace vao	*/

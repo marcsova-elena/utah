@@ -45,7 +45,7 @@ public:
 
 	World(int worldSize);
 
-	void draw(float angle, glm::mat4 projection);
+	void draw();
 };
 
 #endif // WORLD_H

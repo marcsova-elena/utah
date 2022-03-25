@@ -12,8 +12,10 @@ using namespace std;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-float angle = 0;
 World* world;
+
+const float w_width = 1920.0f, w_height = 1080.0f;	//velikost okna
+const float render_distance = 1000.0f;	//kreslici vzdalenost
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -105,12 +107,10 @@ void init()
 
 void render(double dt)
 {
-	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
-	world->cam->cameraMatrices();
+	/* použití matic - view a projection */
+	world->cam->cameraMatrices(w_width, w_height);
 
-	angle += 2 * dt; // jak rychle se točí světlo
-	world->draw(angle, projection); //kresli celej svět
+	world->draw(); //kresli celej svět
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);
@@ -119,7 +119,7 @@ void render(double dt)
 
 int main()
 {
-	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
+	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 

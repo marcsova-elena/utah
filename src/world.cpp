@@ -84,7 +84,7 @@ World::World(int worldSize) //vytvoř objekty
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
 	}
 }
-void World::draw(float angle, glm::mat4 projection)
+void World::draw()
 {
 	/*skybox*/
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
@@ -94,7 +94,7 @@ void World::draw(float angle, glm::mat4 projection)
 	cubemap_shader->use();
 
 	sky_texture->bind();
-	skybox->draw(cubemap_shader, cam, projection);
+	skybox->draw(cubemap_shader, cam);
 
 	glDepthMask(GL_TRUE);	//zapnuti z-bufferu
 	cam->view = cam_view_bak;
@@ -104,7 +104,6 @@ void World::draw(float angle, glm::mat4 projection)
 	brick_texture->bind();	//vykreslovani brick texturou
 
 	/*kreslení box*/
-	lightShader->changeFloat(angle,"angle");
 	lightShader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
 	lightShader->changeVec3({0, 0.5, 0.5},"material.ambient");
 	lightShader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
@@ -117,11 +116,11 @@ void World::draw(float angle, glm::mat4 projection)
 	for (int i = 0; i < POCETBOXU; i++)
 	{
 		lightShader->changeMat4(box[i]->getMatrix(), "model");
-		box[i]->draw(lightShader, cam, projection);
+		box[i]->draw(lightShader, cam);
 	}
 
 	//tank
-	tank->draw(lightShader, cam, projection);
+	tank->draw(lightShader, cam);
 
 	/*  pyramida */
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
@@ -131,7 +130,7 @@ void World::draw(float angle, glm::mat4 projection)
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
 		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
-		pyramid[i]->draw(lightShader, cam, projection);
+		pyramid[i]->draw(lightShader, cam);
 	}
 
 	/* ground */
@@ -140,7 +139,7 @@ void World::draw(float angle, glm::mat4 projection)
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
-	ground->draw(lightShader, cam, projection);
+	ground->draw(lightShader, cam);
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
 
@@ -153,7 +152,7 @@ void World::draw(float angle, glm::mat4 projection)
 		else
 			lightShader->changeVec2({50, 1},"uv_resize"); //zmen uv souradnice zeme
 
-		borders[i]->draw(lightShader, cam, projection);
+		borders[i]->draw(lightShader, cam);
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme

@@ -9,6 +9,7 @@ World::World(int worldSize) //vytvoř objekty
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
+	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	cam = new Camera(0, 5, 0);
@@ -144,7 +145,7 @@ void World::draw()
 
 
 	/* borders */
-	brick_texture->bind();
+	wall_texture->bind();
 	for (int i = 0; i < 4; i++)
 	{
 		if (i < 2)

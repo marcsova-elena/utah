@@ -37,6 +37,7 @@ public:
 
 	Cubemap* sky_texture;
 	Texture* ground_texture;
+	Texture* wall_texture;
 	Texture* brick_texture;
 	Texture* border_texture;
 

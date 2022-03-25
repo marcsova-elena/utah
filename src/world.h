@@ -4,12 +4,10 @@
 #include "box.h"
 #include "pyramid.h"
 #include "shader.h"
-#include "camera.h"
+#include "camera.h"	//<glm/glm.hpp> //<glm/ext.hpp>
 #include "group.h"
 #include "quad.h"
 #include "texture.h"
-#include <glm/glm.hpp>
-#include <glm/ext.hpp>
 #include "cubemap.h"
 
 #define POCETBOXU 50
@@ -35,6 +33,8 @@ public:
 
 	Box* skybox;
 
+	Camera* cam;
+
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* brick_texture;
@@ -45,7 +45,7 @@ public:
 
 	World(int worldSize);
 
-	void draw(float angle, Camera *cam, glm::mat4 projection);
+	void draw(float angle, glm::mat4 projection);
 };
 
 #endif // WORLD_H

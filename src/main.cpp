@@ -1,25 +1,19 @@
 #include <iostream>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
-#include <glm/glm.hpp>
-#include <glm/ext.hpp>
 #include <math.h>
 
 #include "utils.h"
-#include "pyramid.h"
 #include "sphere.h"
-#include "world.h"
-#include "texture.h"
+#include "world.h"	//pyramid.h //texture.h //<glm/glm.hpp> //<glm/ext.hpp>
 
 using namespace std;
 
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-Camera cam(490, 5, 490);
 float angle = 0;
-World *world;
-Texture* textura;
+World* world;
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -33,7 +27,7 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 		keep_running = false;
 	}
 
-	cam.keyboardInput(window, key, action);
+	world->cam->keyboardInput(window, key, action);
 }
 
 void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int mods)
@@ -43,7 +37,7 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-	cam.mouseInput(window, xpos, ypos);
+	world->cam->mouseInput(window, xpos, ypos);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -102,12 +96,6 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 void init()
 {
-	/* Background color */
-	glClearColor(0.515, 0.887, 0.961, 1); //sky blue
-
-	//glLineWidth(3);
-	//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
 	/* Zapneme Z-buffer */
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
@@ -119,10 +107,10 @@ void render(double dt)
 {
 	/* Projekční matice promítne perspektivně na obrazovku, aby krychle blízko se zdála větší. */
 	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
-	cam.cameraMatrices();
+	world->cam->cameraMatrices();
 
 	angle += 2 * dt; // jak rychle se točí světlo
-	world->draw(angle, &cam, projection); //kresli celej svět
+	world->draw(angle, projection); //kresli celej svět
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);
@@ -134,7 +122,6 @@ int main()
 	if(!createWindow(1280, 720, "Utah", true, true)) return -1;
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-
 
 	init();
 
@@ -168,7 +155,7 @@ int main()
 			max_delta = delta;
 
 		//camera update
-		cam.cameraUpdate(delta);
+		world->cam->cameraUpdate(delta);
 
 		// write out FPS
 		if(total_time > 3.0)
@@ -196,7 +183,5 @@ int main()
 /*todo : v kamere v projection matrixu je fixed window size
 		: destruktovat shadery a kryhlicky
 		zhezcit shape classu
-		misto voidu v shape shape
 		zhezcit main
-		shader nastovani zhezcit v mainu
 */

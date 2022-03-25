@@ -73,7 +73,8 @@ void Camera::mouseInput(GLFWwindow *window, double xpos, double ypos)
 
 	direction = {cos(mx)*cos(my), sin(my), sin(mx)*cos(my)};    //kalkulace toho, kam se kamera kouka podle mysi
 }
-void Camera::cameraMatrices()
+void Camera::cameraMatrices(const int w_width, const int w_height)
 {
 	view = glm::lookAt(position, position + direction, up);
+	projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1375.0f);
 }

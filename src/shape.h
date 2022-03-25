@@ -23,7 +23,7 @@ public:
 	Shape();
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
-	virtual void draw(Shader *shader, Camera *cam, glm::mat4 projection);
+	virtual void draw(Shader *shader, Camera *cam);
 
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);

@@ -18,7 +18,7 @@ public:
 	glm::vec3 position;    //pozice kamery
 	glm::vec3 up = {0, 1, 0};   //kde je nahore
 	glm::mat4 view;
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1000.0f);
+	glm::mat4 projection;
 private:
 	GLdouble oldTime;   //cas od minuleho framu
 	GLdouble dt;    //deltatime
@@ -31,7 +31,7 @@ public:
 
 	void keyboardInput(GLFWwindow* window, int key, int action);    //input z klavesnice
 	void mouseInput(GLFWwindow* window, double xpos, double ypos);  //input z mysi
-	void cameraMatrices();  //matice spojene s kamerou, takze view a projection
+	void cameraMatrices(const int w_width, const int w_height);  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
 
 

@@ -15,7 +15,7 @@ public:
 	Group();
 
 	void add(Shape* shape);
-	void draw(Shader *shader, Camera *cam, glm::mat4 projection);
+	void draw(Shader *shader, Camera *cam);
 };
 
 #endif // GROUP_H

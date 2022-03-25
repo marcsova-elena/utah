@@ -21,8 +21,4 @@ void main()
 	normal = mat3(transpose(inverse(model))) * normal_in;
 
 	uv = uv_in;
-
-
-
-
 }

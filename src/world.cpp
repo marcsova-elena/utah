@@ -11,6 +11,8 @@ World::World(int worldSize) //vytvoř objekty
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
+	cam = new Camera(0, 5, 0);
+
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
@@ -82,7 +84,7 @@ World::World(int worldSize) //vytvoř objekty
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
 	}
 }
-void World::draw(float angle, Camera* cam, glm::mat4 projection)
+void World::draw(float angle, glm::mat4 projection)
 {
 	/*skybox*/
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
@@ -99,7 +101,7 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 
 	//lightShader CAST
 	lightShader->use();
-	brick_texture->bind();
+	brick_texture->bind();	//vykreslovani brick texturou
 
 	/*kreslení box*/
 	lightShader->changeFloat(angle,"angle");
@@ -155,6 +157,4 @@ void World::draw(float angle, Camera* cam, glm::mat4 projection)
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
-
-
 }

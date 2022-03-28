@@ -1,14 +1,13 @@
 #ifndef WORLD_H
 #define WORLD_H
 #include <list>
-#include "box.h"
 #include "pyramid.h"
 #include "shader.h"
 #include "camera.h"	//<glm/glm.hpp> //<glm/ext.hpp>
-#include "group.h"
 #include "quad.h"
 #include "texture.h"
 #include "cubemap.h"
+#include "player.h"	//box.h group.h
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -24,13 +23,6 @@ public:
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
 
-	//tank
-	Group* tank;
-	Group* turret;
-	Box* tank_head;
-	Box* tank_body;
-	Box* tank_cannon;
-
 	Box* skybox;
 
 	Camera* cam;
@@ -44,9 +36,12 @@ public:
 	Shader* lightShader;
 	Shader* cubemap_shader;
 
+	Player* player;
+
 	World(int worldSize);
 
 	void draw();
+	void update(double delta);
 };
 
 #endif // WORLD_H

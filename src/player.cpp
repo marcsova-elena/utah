@@ -1,0 +1,62 @@
+#include "player.h"
+
+Player::Player()
+{
+	tank = new Group();
+	turret = new Group();
+	tank_head = new Box();
+	tank_body = new Box();
+	tank_barrel = new Box();
+	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
+	tank_body->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
+	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
+	tank->add(tank_body);
+	turret->add(tank_head);
+	turret->add(tank_barrel);
+	tank->add(turret);
+	tank->setPosition(0, 0, 0)->setScale(1);
+}
+Player::~Player()
+{
+	//delete tank;
+	//todo: zeptat se tomase jak se deletuje spravne list
+}
+void Player::draw(Shader* shader, Camera* cam)
+{
+	tank->draw(shader, cam);
+}
+void Player::movement(double dt)
+{
+	/* wsad movement */
+	if(w) pos.z += speed*dt;
+	if(s) pos.z -= speed*dt;
+	if(a) pos.x += speed*dt;
+	if(d) pos.x -= speed*dt;
+
+	tank->setPosition(pos);
+}
+void Player::keyboardInput(int key, int action)
+{
+	//wsad - pohyb
+	if(key == GLFW_KEY_W && action == GLFW_PRESS) w = true;
+	if(key == GLFW_KEY_W && action == GLFW_RELEASE) w = false;
+
+	if(key == GLFW_KEY_S && action == GLFW_PRESS) s = true;
+	if(key == GLFW_KEY_S && action == GLFW_RELEASE) s = false;
+
+	if(key == GLFW_KEY_A && action == GLFW_PRESS) a = true;
+	if(key == GLFW_KEY_A && action == GLFW_RELEASE) a = false;
+
+	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
+	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
+}
+void Player::mouseInput(GLFWwindow *window, double mx)
+{
+	/* ziskani velikosti okna */
+	int width;
+	glfwGetWindowSize(window, &width, NULL);
+
+	mx = -mx;
+	mx = (mx - width) * turret_speed;  //pohnuti od stredu obrazovky
+	turret->rotate(0, 0, mx);
+}

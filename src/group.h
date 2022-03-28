@@ -13,6 +13,7 @@ public:
 	virtual bool isGroup() {return true;}
 
 	Group();
+	~Group();
 
 	void add(Shape* shape);
 	void draw(Shader *shader, Camera *cam);

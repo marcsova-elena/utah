@@ -16,6 +16,7 @@ void Camera::cameraUpdate(double dt)
 	if(s) position -= direction*cam_speed*dt;
 	if(a) position -= glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
 	if(d) position += glm::normalize(glm::cross(direction, up)) * cam_speed*dt;
+
 	//rychlovani shiftem
 	if(shift)
 	{
@@ -25,6 +26,7 @@ void Camera::cameraUpdate(double dt)
 	{
 		cam_speed = speedSave;
 	}
+
 	//nahoru a dolu spacem a ctrl
 	if(space)
 	{
@@ -35,7 +37,7 @@ void Camera::cameraUpdate(double dt)
 		position -= up*cam_speed*dt;
 	}
 }
-void Camera::keyboardInput(GLFWwindow* window, int key, int action)
+void Camera::keyboardInput(int key, int action)
 {
 	//wsad - pohyb
 	if(key == GLFW_KEY_W && action == GLFW_PRESS) w = true;
@@ -61,11 +63,14 @@ void Camera::keyboardInput(GLFWwindow* window, int key, int action)
 	if(key == GLFW_KEY_LEFT_CONTROL && action == GLFW_PRESS) ctrl = true;
 	if(key == GLFW_KEY_LEFT_CONTROL && action == GLFW_RELEASE) ctrl = false;
 }
-void Camera::mouseInput(GLFWwindow *window, double xpos, double ypos)
+void Camera::mouseInput(GLFWwindow* window, double mx, double my, double dt)
 {
-	double mx = xpos, my = -ypos;  //mouse position x and y
-	mx = (mx - 640) * sensitivity;  //da se od stredu obrazovky
-	my = (my - 360) * sensitivity;
+	int w_width, w_height;
+	glfwGetWindowSize(window, &w_width, &w_height);
+
+	my = -my;
+	mx = (mx - w_width) * sensitivity;  //da se od stredu obrazovky
+	my = (my - w_height) * sensitivity;
 
 	//limitace otoceni kamery nahoru, aby se ti nazatocila hlava
 	if(my >= 1.45) my = 1.45;

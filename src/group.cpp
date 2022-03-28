@@ -4,6 +4,10 @@ Group::Group() : Shape()
 {
 
 }
+Group::~Group()
+{
+
+}
 void Group::add(Shape *shape)
 {
 	shape->parent = this;

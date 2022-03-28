@@ -14,6 +14,8 @@ World::World(int worldSize) //vytvoř objekty
 
 	cam = new Camera(0, 5, 0);
 
+	player = new Player();
+
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
@@ -34,21 +36,6 @@ World::World(int worldSize) //vytvoř objekty
 			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
 		}
 	}
-
-	//tank
-	tank = new Group();
-	turret = new Group();
-	tank_head = new Box();
-	tank_body = new Box();
-	tank_cannon = new Box();
-	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
-	tank_cannon->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
-	tank->add(tank_body);
-	turret->add(tank_head);
-	turret->add(tank_cannon);
-	tank->add(turret);
-	tank->setPosition(0, 0, 0)->setScale(1);
 
 	//skybox
 	skybox = new Box();
@@ -121,7 +108,7 @@ void World::draw()
 	}
 
 	//tank
-	tank->draw(lightShader, cam);
+	player->draw(lightShader, cam);
 
 	/*  pyramida */
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
@@ -157,4 +144,12 @@ void World::draw()
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
+}
+void World::update(double delta)
+{
+	/* update camera */
+	cam->cameraUpdate(delta);
+
+	/* tank/player movement */
+	player->movement(delta);
 }

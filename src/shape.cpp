@@ -66,9 +66,10 @@ void Shape::draw(Shader* shader, Camera* cam)
 }
 Shape* Shape::rotate(GLfloat roll, GLfloat pitch, GLfloat yaw) //otoč; roll = x, pitch = y, yaw = z - otoč každou osu jak chceš
 {
-	this->roll = roll;
-	this->pitch = pitch;
-	this->yaw = yaw;
+	/* ehm hosi, trosku se tu neco nepovedlo */
+	this->roll = pitch;
+	this->pitch = yaw;
+	this->yaw = roll;
 	return this;
 }
 

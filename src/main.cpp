@@ -17,6 +17,8 @@ World* world;
 const float w_width = 1920.0f, w_height = 1080.0f;	//velikost okna
 const float render_distance = 1000.0f;	//kreslici vzdalenost
 
+double delta = 0;
+
 void glfw_error_callback(int error, const char * description)
 {
 	cout << "GLFW error " << error << ": " << description << endl;
@@ -24,12 +26,22 @@ void glfw_error_callback(int error, const char * description)
 
 void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, int mods)
 {
+	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
 		keep_running = false;
 	}
 
-	world->cam->keyboardInput(window, key, action);
+	/*zmena freecamu*/
+	if(key == GLFW_KEY_V && action == GLFW_PRESS)
+	{
+		if(world->cam->freecam) world->cam->freecam = false;
+		else world->cam->freecam = true;
+	}
+	if(world->cam->freecam)
+		world->cam->keyboardInput(key, action);
+	else
+		world->player->keyboardInput(key, action);
 }
 
 void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int mods)
@@ -39,7 +51,10 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-	world->cam->mouseInput(window, xpos, ypos);
+	if(world->cam->freecam)
+		world->cam->mouseInput(window, xpos, ypos, delta);
+	else
+		world->player->mouseInput(window, xpos);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -128,7 +143,6 @@ int main()
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	/* Hlavní smyčka */
-	double delta = 0;
 	double old_time = glfwGetTime();
 	double total_time = 0;
 	int ticks = 0;
@@ -154,8 +168,7 @@ int main()
 		if(delta > max_delta)
 			max_delta = delta;
 
-		//camera update
-		world->cam->cameraUpdate(delta);
+		world->update(delta);
 
 		// write out FPS
 		if(total_time > 3.0)
@@ -184,4 +197,5 @@ int main()
 		: destruktovat shadery a kryhlicky
 		zhezcit shape classu
 		zhezcit main
+		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
 */

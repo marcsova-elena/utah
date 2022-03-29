@@ -3,10 +3,10 @@
 World::World(int size) //vytvoř objekty
 {
 	worldSize = size;
+
 	//shadery
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
-
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
@@ -14,7 +14,6 @@ World::World(int size) //vytvoř objekty
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	cam = new Camera(0, 5, 0);
-
 	player = new Player();
 
 	/* arena */
@@ -89,6 +88,7 @@ World::World(int size) //vytvoř objekty
 		}
 	}
 }
+
 World::~World()
 {
 	for(auto i : box)	delete i;
@@ -136,7 +136,7 @@ void World::draw()
 	lightShader->changeVec3({0, 0.5, 0.5},"material.diffuse");
 	lightShader->changeVec3({1, 1, 1},"light.specular");
 	lightShader->changeVec3({0, 0.95, 0.95},"material.specular");
-	lightShader->changeVec3(glm::vec3(0, 25, 0),"light.position");
+	lightShader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	lightShader->changeVec3(cam->position,"viewPos");
 
 	for (int i = 0; i < POCETBOXU; i++)

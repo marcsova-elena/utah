@@ -41,6 +41,7 @@ public:
 	int worldSize;
 
 	World(int size);
+	~World();
 
 	void draw();
 	void update(double delta);

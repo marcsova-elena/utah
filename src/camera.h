@@ -35,7 +35,6 @@ public:
 	void cameraMatrices(const int w_width, const int w_height);  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
 
-
 };
 
 #endif // CAMERA_H

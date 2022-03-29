@@ -8,6 +8,8 @@ Camera::Camera(GLfloat x, GLfloat y, GLfloat z)
 	w = false, s = false, a = false, d = false;
 	shift = false, space = false, ctrl = false;
 	speedSave = cam_speed;
+
+	w = false, s = false, a = false, d = false;
 }
 void Camera::cameraUpdate(double dt)
 {

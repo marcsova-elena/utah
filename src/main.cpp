@@ -54,7 +54,7 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 	if(world->cam->freecam)
 		world->cam->mouseInput(window, xpos, ypos, delta);
 	else
-		world->player->mouseInput(window, xpos);
+		world->player->mouseInput(window, xpos, delta);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -186,6 +186,7 @@ int main()
 	glfwDestroyWindow(glfw_window);
 
 	glfw_window = NULL;
+	delete world;
 
 	glfwTerminate();
 
@@ -193,9 +194,8 @@ int main()
 	return 0;
 }
 
-/*todo : v kamere v projection matrixu je fixed window size
-		: destruktovat shadery a kryhlicky
-		zhezcit shape classu
+/*todo :
+ * 		zhezcit shape classu	-tak nejak done
 		zhezcit main
 		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
 */

@@ -8,7 +8,8 @@
 
 using namespace std;
 
-Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPathToFile){
+Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPathToFile)
+{
 
 	char * vertex = readFileIntoString(vertexShaderPathToFile); //nacteni shaderu ze souboru
 
@@ -41,7 +42,8 @@ Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPa
 
 }
 
-char * Shader::readFileIntoString(const char * path){
+char * Shader::readFileIntoString(const char * path)
+{
 	FILE *file = fopen(path,"rb");
 	char * buffer;
 	int size;
@@ -69,7 +71,8 @@ char * Shader::readFileIntoString(const char * path){
 	return buffer;
 }
 
-GLuint Shader::errorMessage(GLuint shader, const char * message){
+GLuint Shader::errorMessage(GLuint shader, const char * message)
+{
 	int len;
 	char msg[1024];
 	glGetShaderInfoLog(shader, 1024, &len, msg);
@@ -79,7 +82,8 @@ GLuint Shader::errorMessage(GLuint shader, const char * message){
 	return -1;
 }
 
-GLuint Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const char *src){
+GLuint Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const char *src)
+{
 	int res;
 
 	GLuint shader  = glCreateShader(GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER);
@@ -98,26 +102,31 @@ GLuint Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const ch
 	return  shader;
 }
 
-void Shader::changeMat4(glm::mat4 model, char* name){ //pred zmenou uniform promenne zavolat shader use
+void Shader::changeMat4(glm::mat4 model, char* name)	//pred zmenou uniform promenne zavolat shader use
+{
 	GLint loc = glGetUniformLocation(shader_program, name); //najde promennou name
 	glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
 }
 
-void Shader::changeVec3(glm::vec3 vec, char* name){ //zmen uniform promennou vec3
+void Shader::changeVec3(glm::vec3 vec, char* name)//zmen uniform promennou vec3
+{
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform3f(loc, vec.x, vec.y, vec.z);
 }
 
-void Shader::changeFloat(float model, char * name){ //zmen uniform promennou float
+void Shader::changeFloat(float model, char * name)	 //zmen uniform promennou float
+{
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform1f(loc, model);
 }
 
-void Shader::changeVec2(glm::vec2 vec, char * name){
+void Shader::changeVec2(glm::vec2 vec, char * name)
+{
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform2f(loc, vec.x, vec.y);
 }
 
-void Shader::use(){
+void Shader::use()
+{
 	glUseProgram(shader_program);
 }

@@ -31,6 +31,7 @@ public:
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
+	void cameraFollow(Camera* cam);
 
 private:
 	bool w, s, a, d;

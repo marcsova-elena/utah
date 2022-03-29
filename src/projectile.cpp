@@ -23,8 +23,8 @@ bool Projectile::draw(Shader* shader, Camera* cam)
 {
 	static const int world_size = 500; //az se bude menit velikost areny, promennou nacist z externiho souboru
 
-	if(abs(pos.x) > world_size //strela vyletela z areny
-	|| abs(pos.y) > world_size)
+	if(fabs(pos.x) > world_size //strela vyletela z areny
+	|| fabs(pos.y) > world_size)
 	{
 		delete projectile;
 		return true;

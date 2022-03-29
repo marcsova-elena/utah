@@ -4,7 +4,8 @@
 #include "math.h"
 
 
-Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos){
+Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos)
+{
 	pos = starting_pos;
 	shot_direct = shot_direction;
 
@@ -18,7 +19,8 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos){
 /*
  * Pokud vrati true, byla smazana strela.
  */
-bool Projectile::draw(Shader* shader, Camera* cam){
+bool Projectile::draw(Shader* shader, Camera* cam)
+{
 	static const int world_size = 500; //az se bude menit velikost areny, promennou nacist z externiho souboru
 
 	if(abs(pos.x) > world_size //strela vyletela z areny
@@ -33,7 +35,8 @@ bool Projectile::draw(Shader* shader, Camera* cam){
 	return false;
 }
 
-void Projectile::move(){
+void Projectile::move()
+{
 	/*
 	 * Tady urcite bude nejaka super husta fyzika pohybu strely.
 	 * Zatim jen prachobycejne nasobeni smeru a rychlosti.

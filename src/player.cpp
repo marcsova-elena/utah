@@ -8,14 +8,13 @@ Player::Player()
 	tank_body = new Box();
 	tank_barrel = new Box();
 	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
+	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
 	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
 	turret->add(tank_barrel);
 	tank->add(turret);
-	tank->setPosition(0, 0, 0)->setScale(1);
-
+	tank->setPosition(0, 0, 0);
 	w = false, s = false, a = false, d = false;
 }
 Player::~Player()

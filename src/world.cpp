@@ -19,7 +19,7 @@ World::World(int size) //vytvoř objekty
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
-	ground->rotate(90, true, false, false);
+	ground->rotate(90, false, true, false);
 	ground->setScale(worldSize, 0, worldSize);
 
 	for (int i = 0; i < 4; i++)
@@ -28,7 +28,7 @@ World::World(int size) //vytvoř objekty
 		borders[i]->setScale(worldSize, 10, worldSize);
 		if (i < 2)
 		{
-			borders[i]->rotate(90, false, true, false);
+			borders[i]->rotate(90, false, false, true);
 			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
 		}
 		else
@@ -43,7 +43,7 @@ World::World(int size) //vytvoř objekty
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		int radius = (rand() % 20) + 3; //velikost objektu
+		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
 		if (positionX + radius > worldSize) positionX = worldSize - (rand() % 4 * radius + radius);
 		if (positionX - radius < -1 * worldSize) positionX = -1 * worldSize + (rand() % 4 * radius + radius);
@@ -60,14 +60,14 @@ World::World(int size) //vytvoř objekty
 		if(rotateChance > 2)
 		{
 			int angle = rand() % 360;
-			box[i]->rotate(float(angle), false, true, false);
+			box[i]->rotate(float(angle), false, false, true);
 		}
 	}
 
 	/* vytvoř pyramidy */
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		int radius = rand() % 20 + 3; //velikost objektu
+		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
 		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
 		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
@@ -84,7 +84,7 @@ World::World(int size) //vytvoř objekty
 		if(rotateChance > 2)
 		{
 			int angle = rand() % 360;
-			pyramid[i]->rotate(float(angle), false, true, false);
+			pyramid[i]->rotate(float(angle), false, false, true);
 		}
 	}
 }

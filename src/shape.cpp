@@ -67,9 +67,9 @@ void Shape::draw(Shader* shader, Camera* cam)
 Shape* Shape::rotate(GLfloat roll, GLfloat pitch, GLfloat yaw) //otoč; roll = x, pitch = y, yaw = z - otoč každou osu jak chceš
 {
 	/* ehm hosi, trosku se tu neco nepovedlo */
-	this->roll = pitch;
-	this->pitch = yaw;
-	this->yaw = roll;
+	this->roll = roll;
+	this->pitch = pitch;
+	this->yaw = yaw;
 	return this;
 }
 
@@ -125,9 +125,9 @@ glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak up
 	model = glm::translate(model, position); //umístění na x, y, z
 	model = glm::scale(model, scale); //zvětšení ve všech rozměrech
 
-	model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
-	model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
-	model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
+	model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
+	model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
+	model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
 
 	return parent? parent->getMatrix() * model : model;
 }

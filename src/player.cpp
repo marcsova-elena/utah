@@ -61,3 +61,7 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 	mx = (mx - width) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->rotate(0, 0, mx);
 }
+void Player::cameraFollow(Camera *cam)
+{
+
+}

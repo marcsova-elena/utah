@@ -15,6 +15,8 @@ Player::Player()
 	turret->add(tank_barrel);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0)->setScale(1);
+
+	w = false, s = false, a = false, d = false;
 }
 Player::~Player()
 {

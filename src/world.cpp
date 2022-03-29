@@ -72,6 +72,27 @@ World::World(int worldSize) //vytvoř objekty
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
 	}
 }
+World::~World()
+{
+	for(auto i : box)	delete i;
+	for(auto i : pyramid)	delete i;
+	for(auto i : borders)	delete i;
+
+	delete skybox;
+	delete ground;
+	delete cam;
+
+	delete sky_texture;
+	delete ground_texture;
+	delete wall_texture;
+	delete brick_texture;
+	delete border_texture;
+
+	delete lightShader;
+	delete cubemap_shader;
+
+	delete player;
+}
 void World::draw()
 {
 	/*skybox*/

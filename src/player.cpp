@@ -21,7 +21,6 @@ Player::Player()
 Player::~Player()
 {
 	delete tank;
-	//todo: zeptat se tomase jak se deletuje spravne list
 }
 void Player::draw(Shader* shader, Camera* cam)
 {

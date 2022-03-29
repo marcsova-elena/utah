@@ -39,6 +39,7 @@ public:
 	Player* player;
 
 	World(int worldSize);
+	~World();
 
 	void draw();
 	void update(double delta);

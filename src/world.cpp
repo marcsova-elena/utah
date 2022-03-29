@@ -32,9 +32,7 @@ World::World(int size) //vytvoř objekty
 			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
 		}
 		else
-		{
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
-		}
 	}
 
 	//skybox
@@ -89,27 +87,6 @@ World::World(int size) //vytvoř objekty
 	}
 }
 
-World::~World()
-{
-	for(auto i : box)	delete i;
-	for(auto i : pyramid)	delete i;
-	for(auto i : borders)	delete i;
-
-	delete skybox;
-	delete ground;
-	delete cam;
-
-	delete sky_texture;
-	delete ground_texture;
-	delete wall_texture;
-	delete brick_texture;
-	delete border_texture;
-
-	delete lightShader;
-	delete cubemap_shader;
-
-	delete player;
-}
 void World::draw()
 {
 	/*skybox*/
@@ -179,6 +156,7 @@ void World::draw()
 	}
 	lightShader->changeVec2({1, 1},"uv_resize");
 }
+
 void World::update(double delta)
 {
 	/* update camera */
@@ -186,4 +164,26 @@ void World::update(double delta)
 
 	/* tank/player movement */
 	player->movement(delta);
+}
+
+World::~World()
+{
+	for(auto i : box)	delete i;
+	for(auto i : pyramid)	delete i;
+	for(auto i : borders)	delete i;
+
+	delete skybox;
+	delete ground;
+	delete cam;
+
+	delete sky_texture;
+	delete ground_texture;
+	delete wall_texture;
+	delete brick_texture;
+	delete border_texture;
+
+	delete lightShader;
+	delete cubemap_shader;
+
+	delete player;
 }

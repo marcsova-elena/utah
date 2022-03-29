@@ -27,6 +27,7 @@ public:
 
 	Camera* cam;
 
+
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* wall_texture;
@@ -37,8 +38,10 @@ public:
 	Shader* cubemap_shader;
 
 	Player* player;
+	int worldSize;
 
-	World(int worldSize);
+	World(int size);
+	~World();
 
 	void draw();
 	void update(double delta);

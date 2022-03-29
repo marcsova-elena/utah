@@ -8,18 +8,18 @@ Player::Player()
 	tank_body = new Box();
 	tank_barrel = new Box();
 	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0, 0)->setScale(3, 1.5, 4);
+	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
 	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
 	turret->add(tank_barrel);
 	tank->add(turret);
-	tank->setPosition(0, 0, 0)->setScale(1);
+	tank->setPosition(0, 0, 0);
+	w = false, s = false, a = false, d = false;
 }
 Player::~Player()
 {
 	delete tank;
-	//todo: zeptat se tomase jak se deletuje spravne list
 }
 void Player::draw(Shader* shader, Camera* cam)
 {
@@ -50,7 +50,7 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
 }
-void Player::mouseInput(GLFWwindow *window, double mx)
+void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 {
 	/* ziskani velikosti okna */
 	int width;
@@ -59,4 +59,8 @@ void Player::mouseInput(GLFWwindow *window, double mx)
 	mx = -mx;
 	mx = (mx - width) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->rotate(0, 0, mx);
+}
+void Player::cameraFollow(Camera *cam)
+{
+
 }

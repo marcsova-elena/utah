@@ -1,11 +1,12 @@
 #include "world.h"
 
-World::World(int worldSize) //vytvoř objekty
+World::World(int size) //vytvoř objekty
 {
+	worldSize = size;
+
 	//shadery
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
-
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
@@ -13,12 +14,12 @@ World::World(int worldSize) //vytvoř objekty
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	cam = new Camera(0, 5, 0);
-
 	player = new Player();
 
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
+	ground->rotate(90, false, true, false);
 	ground->setScale(worldSize, 0, worldSize);
 
 	for (int i = 0; i < 4; i++)
@@ -27,14 +28,11 @@ World::World(int worldSize) //vytvoř objekty
 		borders[i]->setScale(worldSize, 10, worldSize);
 		if (i < 2)
 		{
-			borders[i]->rotate(90, true, false, false);
-			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
-		}
-		else
-		{
 			borders[i]->rotate(90, false, false, true);
 			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
 		}
+		else
+			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 	}
 
 	//skybox
@@ -43,7 +41,7 @@ World::World(int worldSize) //vytvoř objekty
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		int radius = rand() % 30; //velikost objektu
+		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
 		if (positionX + radius > worldSize) positionX = worldSize - (rand() % 4 * radius + radius);
 		if (positionX - radius < -1 * worldSize) positionX = -1 * worldSize + (rand() % 4 * radius + radius);
@@ -54,12 +52,20 @@ World::World(int worldSize) //vytvoř objekty
 
 		box[i] = new Box();
 		box[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
+
+		//nahodne otoceni nekterych kostek
+		int rotateChance = rand() % 10;
+		if(rotateChance > 2)
+		{
+			int angle = rand() % 360;
+			box[i]->rotate(float(angle), false, false, true);
+		}
 	}
 
 	/* vytvoř pyramidy */
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		int radius = rand() % 20; //velikost objektu
+		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
 		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
 		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
@@ -70,8 +76,17 @@ World::World(int worldSize) //vytvoř objekty
 
 		pyramid[i] = new Pyramid();
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
+
+		//nahodne otoceni nekterych kostek
+		int rotateChance = rand() % 10;
+		if(rotateChance > 2)
+		{
+			int angle = rand() % 360;
+			pyramid[i]->rotate(float(angle), false, false, true);
+		}
 	}
 }
+
 void World::draw()
 {
 	/*skybox*/
@@ -98,7 +113,7 @@ void World::draw()
 	lightShader->changeVec3({0, 0.5, 0.5},"material.diffuse");
 	lightShader->changeVec3({1, 1, 1},"light.specular");
 	lightShader->changeVec3({0, 0.95, 0.95},"material.specular");
-	lightShader->changeVec3(glm::vec3(0, 25, 0),"light.position");
+	lightShader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	lightShader->changeVec3(cam->position,"viewPos");
 
 	for (int i = 0; i < POCETBOXU; i++)
@@ -133,18 +148,15 @@ void World::draw()
 
 	/* borders */
 	wall_texture->bind();
+	lightShader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice zeme
 	for (int i = 0; i < 4; i++)
 	{
-		if (i < 2)
-			lightShader->changeVec2({1, 50},"uv_resize"); //zmen uv souradnice zeme
-		else
-			lightShader->changeVec2({50, 1},"uv_resize"); //zmen uv souradnice zeme
-
 		borders[i]->draw(lightShader, cam);
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
-	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
+	lightShader->changeVec2({1, 1},"uv_resize");
 }
+
 void World::update(double delta)
 {
 	/* update camera */
@@ -152,4 +164,26 @@ void World::update(double delta)
 
 	/* tank/player movement */
 	player->movement(delta);
+}
+
+World::~World()
+{
+	for(auto i : box)	delete i;
+	for(auto i : pyramid)	delete i;
+	for(auto i : borders)	delete i;
+
+	delete skybox;
+	delete ground;
+	delete cam;
+
+	delete sky_texture;
+	delete ground_texture;
+	delete wall_texture;
+	delete brick_texture;
+	delete border_texture;
+
+	delete lightShader;
+	delete cubemap_shader;
+
+	delete player;
 }

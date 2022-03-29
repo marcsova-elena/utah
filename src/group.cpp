@@ -6,7 +6,7 @@ Group::Group() : Shape()
 }
 Group::~Group()
 {
-
+	for(auto i : shapes) delete i;
 }
 void Group::add(Shape *shape)
 {

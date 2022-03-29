@@ -51,7 +51,7 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
 }
-void Player::mouseInput(GLFWwindow *window, double mx)
+void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 {
 	/* ziskani velikosti okna */
 	int width;

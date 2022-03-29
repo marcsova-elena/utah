@@ -25,6 +25,7 @@ public:
 	void movement(double dt);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt);
+	void cameraFollow(Camera* cam);
 private:
 	bool w, s, a, d;
 };

@@ -1,7 +1,8 @@
 #include "world.h"
 
-World::World(int worldSize) //vytvoř objekty
+World::World(int size) //vytvoř objekty
 {
+	worldSize = size;
 	//shadery
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
@@ -19,6 +20,7 @@ World::World(int worldSize) //vytvoř objekty
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
+	ground->rotate(90, true, false, false);
 	ground->setScale(worldSize, 0, worldSize);
 
 	for (int i = 0; i < 4; i++)
@@ -27,13 +29,12 @@ World::World(int worldSize) //vytvoř objekty
 		borders[i]->setScale(worldSize, 10, worldSize);
 		if (i < 2)
 		{
-			borders[i]->rotate(90, true, false, false);
-			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
+			borders[i]->rotate(90, false, true, false);
+			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
 		}
 		else
 		{
-			borders[i]->rotate(90, false, false, true);
-			borders[i]->setPosition(worldSize * pow(-1, i), 10, 0);
+			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 		}
 	}
 
@@ -170,17 +171,13 @@ void World::draw()
 
 	/* borders */
 	wall_texture->bind();
+	lightShader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice zeme
 	for (int i = 0; i < 4; i++)
 	{
-		if (i < 2)
-			lightShader->changeVec2({1, 50},"uv_resize"); //zmen uv souradnice zeme
-		else
-			lightShader->changeVec2({50, 1},"uv_resize"); //zmen uv souradnice zeme
-
 		borders[i]->draw(lightShader, cam);
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
-	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
+	lightShader->changeVec2({1, 1},"uv_resize");
 }
 void World::update(double delta)
 {

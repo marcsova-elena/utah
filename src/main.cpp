@@ -186,6 +186,7 @@ int main()
 	glfwDestroyWindow(glfw_window);
 
 	glfw_window = NULL;
+	delete world;
 
 	glfwTerminate();
 

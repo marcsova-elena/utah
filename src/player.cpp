@@ -29,7 +29,7 @@ void Player::draw(Shader* shader, Camera* cam)
 	for(auto s = shots.begin(); s != shots.end(); s++)
 	{
 		if((*s)->draw(shader,cam)){ //vrati true, kdyz strela vyletne mimo svet
-			shots.erase(s);
+			s = shots.erase(s);
 		}
 	}
 }

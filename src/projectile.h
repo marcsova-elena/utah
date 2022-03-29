@@ -10,7 +10,7 @@ private:
 	Shape *projectile;
 	glm::vec3 shot_direct;
 	glm::vec3 pos;
-	float shot_speed = 400;
+	float shot_speed = 3;
 public:
 	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos);
 	bool draw(Shader* shader, Camera* cam);

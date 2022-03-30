@@ -1,11 +1,16 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <list>
 #include "group.h"
 #include "box.h"
+#include "projectile.h"
 
 class Player
 {
+
+private:
+	std::list<Projectile*> shots;
 public:
 	Player();
 	~Player();
@@ -25,7 +30,9 @@ public:
 	void movement(double dt);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt);
+	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void cameraFollow(Camera* cam);
+
 private:
 	bool w, s, a, d;
 };

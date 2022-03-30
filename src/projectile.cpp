@@ -8,11 +8,14 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos)
 {
 	pos = starting_pos;
 	shot_direct = shot_direction;
+	projectile = new Sphere; //new Box
+
+	projectile->setPosition(pos)->setScale(0.25);
 
 	//idea - z externiho souboru se nacte, jestli chce hrac pouzivat hranate nebo kulate strely
 	//stejne tak se nacte ze souboru velikost areny, coz bude nastavitelne
 
-	projectile = new Box;
+
 }
 
 
@@ -23,15 +26,16 @@ bool Projectile::draw(Shader* shader, Camera* cam)
 {
 	static const int world_size = 500; //az se bude menit velikost areny, promennou nacist z externiho souboru
 
-	if(abs(pos.x) > world_size //strela vyletela z areny
-	|| abs(pos.y) > world_size)
+	move();
+
+	if(fabs(pos.x) > world_size //strela vyletela z areny
+	|| fabs(pos.z) > world_size)
 	{
 		delete projectile;
 		return true;
 	}
-
-	move();
 	projectile->draw(shader, cam);
+
 	return false;
 }
 

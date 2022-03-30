@@ -26,6 +26,15 @@ void glfw_error_callback(int error, const char * description)
 
 void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, int mods)
 {
+
+	if(key == GLFW_KEY_G && action == GLFW_PRESS){
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	}
+	if(key == GLFW_KEY_I && action == GLFW_PRESS){
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	}
+
+
 	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
@@ -46,7 +55,7 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 
 void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int mods)
 {
-
+	world->player->mouseClick(window, button, action, mods);
 }
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
@@ -88,6 +97,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	glfwSetKeyCallback(glfw_window, glfw_key_callback);
 	glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
 	glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
+
 
 	glfwMakeContextCurrent(glfw_window);
 

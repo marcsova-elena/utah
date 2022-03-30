@@ -71,8 +71,14 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE){
-		shots.push_back(new Projectile({1,1,0},tank->position)); //strely budou letat jednim smerem
+		shots.push_back(new Projectile({
+											sin(glm::radians(turret->yaw)),
+											0,
+											cos(glm::radians(turret->yaw))
+									   },
+											tank_barrel->position));
 	}
+	//todo: strely neletaji z tank_barrel->position spravne. Objevuji se nekde kolem tanku.
 }
 
 void Player::cameraFollow(Camera *cam)

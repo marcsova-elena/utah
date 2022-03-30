@@ -11,7 +11,7 @@
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
-
+#define POCETTRAVY 20
 
 class World
 {
@@ -20,6 +20,8 @@ public:
 	Quad *ground;
 	Quad *borders[4];
 
+	Quad *grass[POCETTRAVY];
+
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
 
@@ -27,15 +29,16 @@ public:
 
 	Camera* cam;
 
-
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* wall_texture;
 	Texture* brick_texture;
 	Texture* border_texture;
+	Texture* grass_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;
+	Shader* png_shader;
 
 	Player* player;
 	int worldSize;

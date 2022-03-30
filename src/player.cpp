@@ -1,4 +1,5 @@
 #include "player.h"
+#include "projectile.h"
 
 Player::Player()
 {
@@ -24,6 +25,13 @@ Player::~Player()
 void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
+
+	for(auto s = shots.begin(); s != shots.end(); s++)
+	{
+		if((*s)->draw(shader,cam)){ //vrati true, kdyz strela vyletne mimo svet
+			s = shots.erase(s);
+		}
+	}
 }
 void Player::movement(double dt)
 {
@@ -60,6 +68,19 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 	mx = (mx - width) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->rotate(0, 0, mx);
 }
+
+void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
+	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE){
+		shots.push_back(new Projectile({
+											sin(glm::radians(turret->yaw)),
+											0,
+											cos(glm::radians(turret->yaw))
+									   },
+											tank_barrel->position));
+	}
+	//todo: strely neletaji z tank_barrel->position spravne. Objevuji se nekde kolem tanku.
+}
+
 void Player::cameraFollow(Camera *cam)
 {
 

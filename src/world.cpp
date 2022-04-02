@@ -166,14 +166,6 @@ void World::draw()
 	ground->draw(lightShader, cam);
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
-	//trava
-	grass_texture->bind();
-	png_shader->use();
-	for(int i = 0;i < POCETTRAVY;i++)
-	{
-		grass[i]->draw(png_shader, cam);
-	}
-
 	/* borders */
 	wall_texture->bind();
 	lightShader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice zeme
@@ -183,6 +175,14 @@ void World::draw()
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize");
+
+	/* grass */
+	grass_texture->bind();
+	png_shader->use();
+	for(int i = 0;i < POCETTRAVY;i++)
+	{
+		grass[i]->draw(png_shader, cam);
+	}
 }
 
 void World::update(double delta)

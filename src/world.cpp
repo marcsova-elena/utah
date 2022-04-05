@@ -39,10 +39,11 @@ World::World(int size) //vytvoř objekty
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 	}
 
-	//trava
+	//grass
 	for(int i = 0;i < POCETTRAVY;i++)
 	{
 		grass[i] = new Quad();
+		grass[i]->setScale(3);
 
 		int radius = grass[i]->scale.x;
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
@@ -62,6 +63,7 @@ World::World(int size) //vytvoř objekty
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
+		int height = rand() % 2 * 10 + 10;
 		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
 		if (positionX + radius > worldSize) positionX = worldSize - (rand() % 4 * radius + radius);
@@ -72,7 +74,7 @@ World::World(int size) //vytvoř objekty
 		if (positionZ - radius < -worldSize) positionZ = -worldSize + (rand() % 4 * radius + radius);
 
 		box[i] = new Box();
-		box[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
+		box[i]->setScale(radius, height, radius)->setPosition(positionX, height, positionZ);
 
 		//nahodne otoceni nekterych kostek
 		int rotateChance = rand() % 10;

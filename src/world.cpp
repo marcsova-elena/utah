@@ -39,23 +39,28 @@ World::World(int size) //vytvoř objekty
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 	}
 
-	//grass
-	for(int i = 0; i < POCETTRAVY;i++)
+	/* vytvoř trávu*/
+	float radius[POCETTRSU];
+	float positionX[POCETTRSU];
+	float positionZ[POCETTRSU];
+
+	for(int j = 0; j < POCETTRSU; j++)
 	{
-		grass[i] = new Quad();
-		grass[i]->setScale(rand() % 3 + 3);
-		grass[i]->rotate(rand() % 180, false, false, true);
+		radius[j] = rand() % 3 + 3;
+		positionX[j] = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionX[j] + radius[j] > worldSize) positionX[j] = worldSize - 2 * rand() % 5 * radius[j];
+		if (positionX[j] - radius[j] < -worldSize) positionX[j] = -worldSize + 2 * rand() % 5 * radius[j];
 
-		int radius = grass[i]->scale.x;
-		int positionX = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
-		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
-
-		int positionZ = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionZ + radius > worldSize) positionZ = worldSize - (rand() % 4 * radius + radius);
-		if (positionZ - radius < -worldSize) positionZ = -worldSize + (rand() % 4 * radius + radius);
-
-		grass[i]->setPosition(positionX, radius, positionZ);
+		positionZ[j] = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionZ[j] + radius[j] > worldSize) positionZ[j] = worldSize - 2 * (rand() % 4 * radius[j] + radius[j]);
+		if (positionZ[j] - radius[j] < -worldSize) positionZ[j] = -worldSize + 2 * (rand() % 4 * radius[j] + radius[j]);
+		for(int i = 0; i < POCETTRAVYVTRSU; i++)
+		{
+			grass[j][i] = new Quad();
+			grass[j][i]->setScale(radius[j]);
+			grass[j][i]->setPosition(positionX[j] + (rand() % 100 - 50) / 40.0, radius[j], positionZ[j] + (rand() % 100 - 50) / 40.0);
+			grass[j][i]->rotate(rand() % 360, false, false, true);
+		}
 	}
 
 	//skybox
@@ -184,10 +189,9 @@ void World::draw()
 	png_shader->use();
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	for(int i = 0;i < POCETTRAVY;i++)
-	{
-		grass[i]->draw(png_shader, cam);
-	}
+	for (int j = 0; j < POCETTRSU; j++)
+		for(int i = 0; i < POCETTRAVYVTRSU; i++)
+			grass[j][i]->draw(png_shader, cam);
 	glDisable(GL_BLEND);
 }
 

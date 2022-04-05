@@ -33,15 +33,17 @@ void Player::draw(Shader* shader, Camera* cam)
 		}
 	}
 }
-void Player::movement(double dt)
+void Player::movement(double dt, Camera *followingCam)
 {
 	/* wsad movement */
 	if(w) pos.z += speed*dt;
 	if(s) pos.z -= speed*dt;
 	if(a) pos.x += speed*dt;
 	if(d) pos.x -= speed*dt;
+	jump();
 
 	tank->setPosition(pos);
+	followingCam->playerFollow(this);
 }
 void Player::keyboardInput(int key, int action)
 {
@@ -57,8 +59,13 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
+	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS){
+		jmp = true;
+		velocity = {0,2,0};
+	}
+
 }
-void Player::mouseInput(GLFWwindow *window, double mx, double dt)
+void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *followingCam)
 {
 	/* ziskani velikosti okna */
 	int width;
@@ -67,6 +74,7 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 	mx = -mx;
 	mx = (mx - width) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->rotate(0, 0, mx);
+	followingCam->playerFollow(this);
 }
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
@@ -81,7 +89,12 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	//todo: strely neletaji z tank_barrel->position spravne. Objevuji se nekde kolem tanku.
 }
 
-void Player::cameraFollow(Camera *cam)
-{
+void Player::jump(){
+	static const glm::vec3 g = {0,0.05,0};
 
+	if(!jmp && pos.y < 0) return; //neni zadny skok
+	jmp = false;
+
+	pos += velocity;
+	velocity -= g;
 }

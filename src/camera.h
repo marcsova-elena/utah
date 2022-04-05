@@ -8,11 +8,12 @@
 
 #include "utils.h"
 
+class Player;
 class Camera
 {
 public:
-	GLfloat cam_speed = 50;    //rychlost kamery
-	GLfloat cam_runSpeed = 100;    //rychlost pri behu
+	GLfloat cam_speed = 100;    //rychlost kamery
+	GLfloat cam_runSpeed = 400;    //rychlost pri behu
 	GLfloat sensitivity = 0.0025;   //sensitivita mysi	//0.0025
 	glm::vec3 direction = {0, 0, -1};   //cil kam kamera miri
 	glm::vec3 position;    //pozice kamery
@@ -34,7 +35,7 @@ public:
 	void mouseInput(GLFWwindow* window, double mx, double my, double dt);  //input z mysi
 	void cameraMatrices(const int w_width, const int w_height);  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
-
+	void playerFollow(Player *tank);
 };
 
 #endif // CAMERA_H

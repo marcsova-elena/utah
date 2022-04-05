@@ -63,7 +63,7 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 	if(world->cam->freecam)
 		world->cam->mouseInput(window, xpos, ypos, delta);
 	else
-		world->player->mouseInput(window, xpos, delta);
+		world->player->mouseInput(window, xpos, delta, world->cam);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)

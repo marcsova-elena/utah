@@ -7,10 +7,14 @@ World::World(int size) //vytvoř objekty
 	//shadery
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
+	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
+
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
+	grass_texture = new Texture("data/grass.png", GL_CLAMP_TO_EDGE);
+
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	cam = new Camera(0, 5, 0);
@@ -35,12 +39,37 @@ World::World(int size) //vytvoř objekty
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 	}
 
+	/* vytvoř trávu*/
+	int radius[POCETTRSU];
+	float positionX[POCETTRSU];
+	float positionZ[POCETTRSU];
+
+	for(int j = 0; j < POCETTRSU; j++)
+	{
+		radius[j] = rand() % 3 + 3;
+		positionX[j] = rand() % worldSize * pow(-1, rand() % 2); //random generuj do rozpětí celého pole
+		if (positionX[j] + 2 * radius[j] > worldSize) positionX[j] = worldSize - 2 * radius[j] - rand() % (2 * radius[j]);
+		if (positionX[j] - 2 * radius[j] < -worldSize) positionX[j] = -worldSize + 2 * radius[j] + rand() % (2 * radius[j]);
+
+		positionZ[j] = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionZ[j] + 2 * radius[j] > worldSize) positionZ[j] = worldSize - 2 * radius[j] - rand() % (2 * radius[j]);
+		if (positionZ[j] - 2 * radius[j] < -worldSize) positionZ[j] = -worldSize + 2 * radius[j] + rand() % (2 * radius[j]);
+		for(int i = 0; i < POCETTRAVYVTRSU; i++)
+		{
+			grass[j][i] = new Quad();
+			grass[j][i]->setScale(radius[j]);
+			grass[j][i]->setPosition(positionX[j] + (rand() % (2 * radius[j]) - radius[j]), radius[j], positionZ[j] + (rand() % (2 * radius[j]) - radius[j]));
+			grass[j][i]->rotate(rand() % 360, false, false, true);
+		}
+	}
+
 	//skybox
 	skybox = new Box();
 
 	/* vytvoř budovy */
-	for (int i = 0; i < POCETBOXU; i++)
+	for (int i = 0; i < POCETBOXU; i++)										//předělat výpočet
 	{
+		int height = rand() % 2 * 10 + 10;
 		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
 		if (positionX + radius > worldSize) positionX = worldSize - (rand() % 4 * radius + radius);
@@ -51,7 +80,7 @@ World::World(int size) //vytvoř objekty
 		if (positionZ - radius < -worldSize) positionZ = -worldSize + (rand() % 4 * radius + radius);
 
 		box[i] = new Box();
-		box[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
+		box[i]->setScale(radius, height, radius)->setPosition(positionX, height, positionZ);
 
 		//nahodne otoceni nekterych kostek
 		int rotateChance = rand() % 10;
@@ -67,12 +96,12 @@ World::World(int size) //vytvoř objekty
 	{
 		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
-		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
+		if (positionX + sqrt(radius * radius * 5 / 4) > worldSize) positionX = worldSize - (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
+		if (positionX - sqrt(radius * radius * 5 / 4) < -worldSize) positionX = -worldSize + (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
 
 		int positionZ = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionZ + radius > worldSize) positionZ = worldSize - rand() % 5 * radius;
-		if (positionZ - radius < -worldSize) positionZ = -worldSize + rand() % 5 * radius;
+		if (positionZ + sqrt(radius * radius * 5 / 4) > worldSize) positionZ = worldSize - (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
+		if (positionZ - sqrt(radius * radius * 5 / 4) < -worldSize) positionZ = -worldSize + (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
 
 		pyramid[i] = new Pyramid();
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
@@ -145,7 +174,6 @@ void World::draw()
 	ground->draw(lightShader, cam);
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
-
 	/* borders */
 	wall_texture->bind();
 	lightShader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice zeme
@@ -155,15 +183,26 @@ void World::draw()
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize");
+
+	/* grass */
+	grass_texture->bind();
+	png_shader->use();
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	for (int j = 0; j < POCETTRSU; j++)
+		for(int i = 0; i < POCETTRAVYVTRSU; i++)
+			grass[j][i]->draw(png_shader, cam);
+	glDisable(GL_BLEND);
 }
 
 void World::update(double delta)
 {
 	/* update camera */
-	cam->cameraUpdate(delta);
-
+	if(cam->freecam)
+		cam->cameraUpdate(delta);
+	else
 	/* tank/player movement */
-	player->movement(delta);
+		player->movement(delta, cam);
 }
 
 World::~World()
@@ -171,6 +210,9 @@ World::~World()
 	for(auto i : box)	delete i;
 	for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
+	for (int j = 0; j < POCETTRSU; j++)
+		for(int i = 0; i < POCETTRAVYVTRSU; i++)
+			delete grass[j][i];
 
 	delete skybox;
 	delete ground;
@@ -184,6 +226,7 @@ World::~World()
 
 	delete lightShader;
 	delete cubemap_shader;
+	delete png_shader;
 
 	delete player;
 }

@@ -9,14 +9,10 @@
 #include "cubemap.h"
 #include "player.h"	//box.h group.h
 
-//#define POCETBOXU 50
-//#define POCETPYRAMID 20
-//#define POCETTRAVYVTRSU 10
-//#define POCETTRSU 200
-#define POCETBOXU 0
-#define POCETPYRAMID 200
-#define POCETTRAVYVTRSU 0
-#define POCETTRSU 0
+#define POCETBOXU 50
+#define POCETPYRAMID 20
+#define POCETTRAVYVTRSU 10
+#define POCETTRSU 200
 
 class World
 {

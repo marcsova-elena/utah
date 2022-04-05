@@ -1,6 +1,6 @@
 #include "texture.h"
 
-Texture::Texture(const char* pathToFile)
+Texture::Texture(const char* pathToFile, GLint reuse)
 {
 	glGenTextures(1, &texture);
 
@@ -8,8 +8,8 @@ Texture::Texture(const char* pathToFile)
 	glBindTexture(GL_TEXTURE_2D, texture);
 
 	//jen dva smery
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, reuse);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, reuse);
 
 	/* Nastavíme filtr, který vyhledává pixely v textuře. Můžeme ho nastavit zvlášť při pohledu z dálky a z blízka. */
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);

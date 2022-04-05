@@ -9,7 +9,7 @@ class Texture
 public:
 	unsigned int texture;
 
-	Texture(const char *pathToFile);
+	Texture(const char *pathToFile, GLint reuse = GL_REPEAT);
 
 	void bind();
 };

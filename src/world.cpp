@@ -40,25 +40,25 @@ World::World(int size) //vytvoř objekty
 	}
 
 	/* vytvoř trávu*/
-	float radius[POCETTRSU];
+	int radius[POCETTRSU];
 	float positionX[POCETTRSU];
 	float positionZ[POCETTRSU];
 
 	for(int j = 0; j < POCETTRSU; j++)
 	{
 		radius[j] = rand() % 3 + 3;
-		positionX[j] = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionX[j] + radius[j] > worldSize) positionX[j] = worldSize - 2 * rand() % 5 * radius[j];
-		if (positionX[j] - radius[j] < -worldSize) positionX[j] = -worldSize + 2 * rand() % 5 * radius[j];
+		positionX[j] = rand() % worldSize * pow(-1, rand() % 2); //random generuj do rozpětí celého pole
+		if (positionX[j] + 2 * radius[j] > worldSize) positionX[j] = worldSize - 2 * radius[j] - rand() % (2 * radius[j]);
+		if (positionX[j] - 2 * radius[j] < -worldSize) positionX[j] = -worldSize + 2 * radius[j] + rand() % (2 * radius[j]);
 
 		positionZ[j] = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionZ[j] + radius[j] > worldSize) positionZ[j] = worldSize - 2 * (rand() % 4 * radius[j] + radius[j]);
-		if (positionZ[j] - radius[j] < -worldSize) positionZ[j] = -worldSize + 2 * (rand() % 4 * radius[j] + radius[j]);
+		if (positionZ[j] + 2 * radius[j] > worldSize) positionZ[j] = worldSize - 2 * radius[j] - rand() % (2 * radius[j]);
+		if (positionZ[j] - 2 * radius[j] < -worldSize) positionZ[j] = -worldSize + 2 * radius[j] + rand() % (2 * radius[j]);
 		for(int i = 0; i < POCETTRAVYVTRSU; i++)
 		{
 			grass[j][i] = new Quad();
 			grass[j][i]->setScale(radius[j]);
-			grass[j][i]->setPosition(positionX[j] + (rand() % 100 - 50) / 40.0, radius[j], positionZ[j] + (rand() % 100 - 50) / 40.0);
+			grass[j][i]->setPosition(positionX[j] + (rand() % (2 * radius[j]) - radius[j]), radius[j], positionZ[j] + (rand() % (2 * radius[j]) - radius[j]));
 			grass[j][i]->rotate(rand() % 360, false, false, true);
 		}
 	}
@@ -67,7 +67,7 @@ World::World(int size) //vytvoř objekty
 	skybox = new Box();
 
 	/* vytvoř budovy */
-	for (int i = 0; i < POCETBOXU; i++)
+	for (int i = 0; i < POCETBOXU; i++)										//předělat výpočet
 	{
 		int height = rand() % 2 * 10 + 10;
 		int radius = (rand() % 10) + 10; //velikost objektu
@@ -96,12 +96,12 @@ World::World(int size) //vytvoř objekty
 	{
 		int radius = (rand() % 10) + 10; //velikost objektu
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
-		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
+		if (positionX + sqrt(radius * radius * 5 / 4) > worldSize) positionX = worldSize - (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
+		if (positionX - sqrt(radius * radius * 5 / 4) < -worldSize) positionX = -worldSize + (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
 
 		int positionZ = rand() % worldSize * pow(-1, rand() % 2);
-		if (positionZ + radius > worldSize) positionZ = worldSize - rand() % 5 * radius;
-		if (positionZ - radius < -worldSize) positionZ = -worldSize + rand() % 5 * radius;
+		if (positionZ + sqrt(radius * radius * 5 / 4) > worldSize) positionZ = worldSize - (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
+		if (positionZ - sqrt(radius * radius * 5 / 4) < -worldSize) positionZ = -worldSize + (2 * sqrt(radius * radius * 5 / 4) + rand() % radius);
 
 		pyramid[i] = new Pyramid();
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
@@ -210,7 +210,9 @@ World::~World()
 	for(auto i : box)	delete i;
 	for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
-	for(auto i : grass) delete i;
+	for (int j = 0; j < POCETTRSU; j++)
+		for(int i = 0; i < POCETTRAVYVTRSU; i++)
+			delete grass[j][i];
 
 	delete skybox;
 	delete ground;

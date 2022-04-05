@@ -59,7 +59,7 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
 }
-void Player::mouseInput(GLFWwindow *window, double mx, double dt)
+void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *followingCam)
 {
 	/* ziskani velikosti okna */
 	int width;
@@ -68,6 +68,7 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt)
 	mx = -mx;
 	mx = (mx - width) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->rotate(0, 0, mx);
+	followingCam->playerFollow(this);
 }
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){

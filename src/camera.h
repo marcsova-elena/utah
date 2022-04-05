@@ -12,7 +12,7 @@ class Player;
 class Camera
 {
 public:
-	GLfloat cam_speed = 5;    //rychlost kamery
+	GLfloat cam_speed = 10;    //rychlost kamery
 	GLfloat cam_runSpeed = 100;    //rychlost pri behu
 	GLfloat sensitivity = 0.0025;   //sensitivita mysi	//0.0025
 	glm::vec3 direction = {0, 0, -1};   //cil kam kamera miri

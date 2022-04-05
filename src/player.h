@@ -23,14 +23,18 @@ public:
 
 	glm::vec3 pos;
 	glm::vec3 dir;
+	glm::vec3 velocity = {0,2,0};
 	float speed = 20;
 	float turret_speed = 0.04;	//0.04
+	bool jmp = false;
+
 
 	void draw(Shader *shader, Camera *cam);
 	void movement(double dt, Camera *followingCam);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
+	void jump();
 
 private:
 	bool w, s, a, d;

@@ -7,10 +7,14 @@ World::World(int size) //vytvoř objekty
 	//shadery
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
+	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
+
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
+	grass_texture = new Texture("data/grass.png");
+
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	cam = new Camera(0, 5, 0);
@@ -33,6 +37,23 @@ World::World(int size) //vytvoř objekty
 		}
 		else
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
+	}
+
+	//trava
+	for(int i = 0;i < POCETTRAVY;i++)
+	{
+		grass[i] = new Quad();
+
+		int radius = grass[i]->scale.x;
+		int positionX = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionX + radius > worldSize) positionX = worldSize - rand() % 5 * radius;
+		if (positionX - radius < -worldSize) positionX = -worldSize + rand() % 5 * radius;
+
+		int positionZ = rand() % worldSize * pow(-1, rand() % 2);
+		if (positionZ + radius > worldSize) positionZ = worldSize - (rand() % 4 * radius + radius);
+		if (positionZ - radius < -worldSize) positionZ = -worldSize + (rand() % 4 * radius + radius);
+
+		grass[i]->setPosition(positionX, radius, positionZ);
 	}
 
 	//skybox
@@ -145,7 +166,6 @@ void World::draw()
 	ground->draw(lightShader, cam);
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
-
 	/* borders */
 	wall_texture->bind();
 	lightShader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice zeme
@@ -155,6 +175,14 @@ void World::draw()
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize");
+
+	/* grass */
+	grass_texture->bind();
+	png_shader->use();
+	for(int i = 0;i < POCETTRAVY;i++)
+	{
+		grass[i]->draw(png_shader, cam);
+	}
 }
 
 void World::update(double delta)
@@ -171,6 +199,7 @@ World::~World()
 	for(auto i : box)	delete i;
 	for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
+	for(auto i : grass) delete i;
 
 	delete skybox;
 	delete ground;
@@ -184,6 +213,7 @@ World::~World()
 
 	delete lightShader;
 	delete cubemap_shader;
+	delete png_shader;
 
 	delete player;
 }

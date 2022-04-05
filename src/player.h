@@ -29,7 +29,7 @@ public:
 	void draw(Shader *shader, Camera *cam);
 	void movement(double dt, Camera *followingCam);
 	void keyboardInput(int key, int action);
-	void mouseInput(GLFWwindow* window, double mx, double dt);
+	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 
 private:

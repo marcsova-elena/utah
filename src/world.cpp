@@ -202,7 +202,7 @@ void World::update(double delta)
 		cam->cameraUpdate(delta);
 	else
 	/* tank/player movement */
-		player->movement(delta,cam);
+		player->movement(delta, cam);
 }
 
 World::~World()
@@ -210,7 +210,7 @@ World::~World()
 	for(auto i : box)	delete i;
 	for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
-	for(auto i : grass) delete i;
+	//for(auto i : grass) delete i;	//todo properly delete grass
 
 	delete skybox;
 	delete ground;

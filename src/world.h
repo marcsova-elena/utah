@@ -11,7 +11,7 @@
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
-#define POCETTRAVY 100
+#define POCETTRAVY 2000
 
 class World
 {

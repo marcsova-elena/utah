@@ -23,7 +23,7 @@ public:
 
 	glm::vec3 pos;
 	glm::vec3 dir;
-	glm::vec3 velocity = {0,2,0};
+	glm::vec3 velocity = {0,0,0};
 	float speed = 20;
 	float turret_speed = 0.04;	//0.04
 	bool jmp = false;

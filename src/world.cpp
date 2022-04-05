@@ -202,7 +202,7 @@ void World::update(double delta)
 		cam->cameraUpdate(delta);
 	else
 	/* tank/player movement */
-		player->movement(delta,cam);
+		player->movement(delta, cam);
 }
 
 World::~World()

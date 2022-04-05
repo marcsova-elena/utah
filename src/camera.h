@@ -8,6 +8,7 @@
 
 #include "utils.h"
 
+class Player;
 class Camera
 {
 public:
@@ -34,7 +35,7 @@ public:
 	void mouseInput(GLFWwindow* window, double mx, double my, double dt);  //input z mysi
 	void cameraMatrices(const int w_width, const int w_height);  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
-
+	void playerFollow(Player *tank);
 };
 
 #endif // CAMERA_H

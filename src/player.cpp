@@ -33,7 +33,7 @@ void Player::draw(Shader* shader, Camera* cam)
 		}
 	}
 }
-void Player::movement(double dt)
+void Player::movement(double dt, Camera *followingCam)
 {
 	/* wsad movement */
 	if(w) pos.z += speed*dt;
@@ -42,6 +42,7 @@ void Player::movement(double dt)
 	if(d) pos.x -= speed*dt;
 
 	tank->setPosition(pos);
+	followingCam->playerFollow(this);
 }
 void Player::keyboardInput(int key, int action)
 {
@@ -73,9 +74,4 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE){
 		shots.push_back(new Projectile({1,1,0},tank->position)); //strely budou letat jednim smerem
 	}
-}
-
-void Player::cameraFollow(Camera *cam)
-{
-
 }

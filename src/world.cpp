@@ -194,10 +194,11 @@ void World::draw()
 void World::update(double delta)
 {
 	/* update camera */
-	cam->cameraUpdate(delta);
-
+	if(cam->freecam)
+		cam->cameraUpdate(delta);
+	else
 	/* tank/player movement */
-	player->movement(delta);
+		player->movement(delta,cam);
 }
 
 World::~World()

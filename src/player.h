@@ -22,16 +22,15 @@ public:
 	Box* tank_barrel;
 
 	glm::vec3 pos;
-	float angle = 0;
+	glm::vec3 dir;
 	float speed = 20;
 	float turret_speed = 0.04;	//0.04
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt);
+	void movement(double dt, Camera *followingCam);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
-	void cameraFollow(Camera* cam);
 
 private:
 	bool w, s, a, d;

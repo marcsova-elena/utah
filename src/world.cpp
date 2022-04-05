@@ -40,10 +40,11 @@ World::World(int size) //vytvoř objekty
 	}
 
 	//grass
-	for(int i = 0;i < POCETTRAVY;i++)
+	for(int i = 0; i < POCETTRAVY;i++)
 	{
 		grass[i] = new Quad();
-		grass[i]->setScale(3);
+		grass[i]->setScale(rand() % 3 + 3);
+		grass[i]->rotate(rand() % 180, false, false, true);
 
 		int radius = grass[i]->scale.x;
 		int positionX = rand() % worldSize * pow(-1, rand() % 2);
@@ -181,10 +182,13 @@ void World::draw()
 	/* grass */
 	grass_texture->bind();
 	png_shader->use();
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	for(int i = 0;i < POCETTRAVY;i++)
 	{
 		grass[i]->draw(png_shader, cam);
 	}
+	glDisable(GL_BLEND);
 }
 
 void World::update(double delta)

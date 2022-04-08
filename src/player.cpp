@@ -79,14 +79,15 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE){
+
+		glm::vec3 shift = {0, tank_barrel->position.y, 0};
 		shots.push_back(new Projectile({
 											sin(glm::radians(turret->yaw)),
 											0,
 											cos(glm::radians(turret->yaw))
 									   },
-											tank_barrel->position));
+											tank->position + shift)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
 	}
-	//todo: strely neletaji z tank_barrel->position spravne. Objevuji se nekde kolem tanku.
 }
 
 void Player::jump(){

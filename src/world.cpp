@@ -66,8 +66,8 @@ World::World(int size) //vytvoř objekty
 	{
 		int height = rand() % 3 * 5 + 10;
 		int radius = (rand() % 10) + 10; //velikost objektu (pouze souřadnice x a z)
-		int positionX = (rand() % worldSize - sqrt(radius * radius * 2)) * pow(-1, rand() % 2);
-		int positionZ = (rand() % worldSize - sqrt(radius * radius * 2)) * pow(-1, rand() % 2);
+		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 
 		box[i] = new Box();
 		box[i]->setScale(radius, height, radius)->setPosition(positionX, height, positionZ);
@@ -85,8 +85,9 @@ World::World(int size) //vytvoř objekty
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
 		int radius = (rand() % 10) + 10; //velikost objektu
-		int positionX = (rand() % worldSize - sqrt(radius * radius * 2)) * pow(-1, rand() % 2);
-		int positionZ = (rand() % worldSize - sqrt(radius * radius * 2)) * pow(-1, rand() % 2);
+		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+
 		pyramid[i] = new Pyramid();
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
 

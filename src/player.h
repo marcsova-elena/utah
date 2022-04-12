@@ -26,6 +26,7 @@ public:
 	glm::vec3 velocity = {0,0,0};
 	float speed = 20;
 	float turret_speed = 0.04;	//0.04
+	float tank_body_return_speed = 0.01;
 	bool jmp = false;
 
 
@@ -35,6 +36,7 @@ public:
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void jump();
+	void follow_turret();
 
 private:
 	bool w, s, a, d;

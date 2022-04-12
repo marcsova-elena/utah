@@ -24,9 +24,11 @@ public:
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw(Shader *shader, Camera *cam);
+	void drawInstanced(Shader* shader, Camera* cam, int instances);
 
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
+	Shape* deltaRotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* setPosition(GLfloat x, GLfloat y, GLfloat z);
 	Shape* setPosition(glm::vec3 position);
 	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);

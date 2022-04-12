@@ -51,6 +51,20 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	}
 
 }
+
+void Shape::drawInstanced(Shader* shader, Camera* cam, int instances){
+	//zmena promennych v shaderu
+	shader->changeMat4(cam->view,"view");
+	shader->changeMat4(cam->projection,"projection");
+	shader->changeMat4(getMatrix(), "model");
+
+	glBindVertexArray(vertex_array_object);	/*	aktivace vao	*/
+
+	glDrawElementsInstanced(GL_TRIANGLES, numShape, GL_UNSIGNED_INT, 0, instances);
+
+	glBindVertexArray(0);	//deaktivace
+}
+
 void Shape::draw(Shader* shader, Camera* cam)
 {
 	//zmena promennych v shaderu
@@ -78,6 +92,13 @@ Shape* Shape::rotate(GLfloat angle, bool roll, bool pitch, bool yaw) //otoč pou
 	if (roll) this->roll = angle;
 	if (pitch) this->pitch = angle;
 	if (yaw) this->yaw = angle;
+	return this;
+}
+
+Shape *Shape::deltaRotate(GLfloat delta_roll, GLfloat delta_pitch, GLfloat delta_yaw){
+	this->roll += delta_roll;
+	this->pitch += delta_pitch;
+	this->yaw += delta_yaw;
 	return this;
 }
 

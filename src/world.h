@@ -11,8 +11,6 @@
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
-#define POCETTRAVYVTRSU 10
-#define POCETTRSU 200
 
 class World
 {
@@ -21,7 +19,7 @@ public:
 	Quad *ground;
 	Quad *borders[4];
 
-	Quad *grass[POCETTRSU][POCETTRAVYVTRSU];
+	Quad *grass;
 
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];

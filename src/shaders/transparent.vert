@@ -35,3 +35,18 @@ void main()
 
 	uv = uv_in;
 }
+
+
+/*int cislo_trsu = gl_InstanceID / travy_v_trsu;
+
+float alpha = rand(gl_InstanceID) * 6.28;
+
+mat4 rotate = mat4(cos(alpha), 0, -sin(alpha), 0,
+					0,1, 0, 0,
+					sin(alpha), 0, cos(alpha), 0,
+					0, 0, 0, 1);
+
+vec3 dislocation = vec3( rand(cislo_trsu) * 1000 - 500 + rand(gl_InstanceID) - 0.5 , 1 , rand(cislo_trsu % 1000) * 1000 - 500 + rand(gl_InstanceID) - 0.5);
+
+gl_Position = projection * view * rotate * model * vec4(pos_in + dislocation, 1.0);
+*/

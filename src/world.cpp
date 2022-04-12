@@ -39,21 +39,6 @@ World::World(int size) //vytvoř objekty
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 	}
 
-
-//	for(int j = 0; j < POCETTRSU; j++)
-//	{
-//		radius[j] = rand() % 3 + 3;
-//		positionX[j] = (rand() % worldSize - 2 * radius[j])* pow(-1, rand() % 2);
-//		positionZ[j] = (rand() % worldSize - 2 * radius[j])* pow(-1, rand() % 2);
-//		for(int i = 0; i < POCETTRAVYVTRSU; i++)
-//		{
-//			grass[j][i] = new Quad();
-//			grass[j][i]->setScale(radius[j]);
-//			grass[j][i]->setPosition(positionX[j] + (rand() % (2 * radius[j]) - radius[j]), radius[j], positionZ[j] + (rand() % (2 * radius[j]) - radius[j]));
-//			grass[j][i]->rotate(rand() % 360, false, false, true);
-//		}
-//	}
-
 	grass = new Quad();
 
 	//skybox

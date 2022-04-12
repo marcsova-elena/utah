@@ -9,8 +9,8 @@ uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 
-int pocet_trsu = 100;
-int travy_v_trsu = 20;
+const int pocet_trsu = 100;
+const int travy_v_trsu = 20;
 
 out vec3 normal;
 out vec2 uv;
@@ -22,10 +22,9 @@ float rand(float n)
 
 void main()
 {
-    int trs = gl_InstanceID % pocet_trsu;
-	int cislo_travy = gl_InstanceID % travy_v_trsu;
-	float alpha = rand(gl_InstanceID);
-	vec3 dislocation = vec3(rand(gl_InstanceID / 1000.0) * 1000 - 500, 1 , rand(gl_InstanceID % 1000) * 1000 - 500);
+    float alpha = rand(gl_InstanceID);
+	vec3 dislocation = vec3(rand(gl_InstanceID / 20 / 1000.0) * 1000 - 500 + rand(gl_InstanceID  / 1000.0) * 5 - 2.5, 1 ,
+	                        rand(gl_InstanceID / 20 % 1000) * 1000 - 500 + rand(gl_InstanceID % 1000) * 5 - 2.5);
 	mat4 rotate = mat4(cos(alpha), 0, -sin(alpha), 0,
 	                   0, 1, 0, 0,
 					   sin(alpha), 0, cos(alpha), 0,

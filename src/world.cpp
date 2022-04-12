@@ -155,12 +155,8 @@ void World::draw()
 	/* grass */
 	grass_texture->bind();
 	png_shader->use();
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	grass->drawInstanced(png_shader, cam, 10000);
-
-	glDisable(GL_BLEND);
+	png_shader->changeInt(worldSize, "worldSize");
+	grass->drawInstanced(png_shader, cam, POCETTRSU);
 }
 
 void World::update(double delta)

@@ -41,10 +41,12 @@ void Player::movement(double dt, Camera *followingCam)
 	if(a) pos.x += speed*dt;
 	if(d) pos.x -= speed*dt;
 	jump();
+	follow_turret();
 
 	tank->setPosition(pos);
 	followingCam->playerFollow(this);
 }
+
 void Player::keyboardInput(int key, int action)
 {
 	//wsad - pohyb
@@ -65,6 +67,7 @@ void Player::keyboardInput(int key, int action)
 	}
 
 }
+
 void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *followingCam)
 {
 	/* ziskani velikosti okna */
@@ -99,3 +102,11 @@ void Player::jump(){
 	pos += velocity;
 	velocity -= g;
 }
+
+void Player::follow_turret(){
+	static const glm::vec3 g = {0,0.05,0};
+
+
+	tank_body->deltaRotate(0,0,turret->yaw - tank_body->yaw);
+}
+

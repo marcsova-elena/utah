@@ -107,6 +107,6 @@ void Player::follow_turret(){
 	static const glm::vec3 g = {0,0.05,0};
 
 
-	tank_body->deltaRotate(0,0,turret->yaw - tank_body->yaw);
+	//tank_body->deltaRotate(0,0,turret->yaw - tank_body->yaw);
 }
 

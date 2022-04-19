@@ -14,12 +14,23 @@ float collisionSize(OBB obj1, OBB obj2, glm::vec3 projectedAxis)	//jak moc jsou 
 }
 bool areColliding(OBB obj1, OBB obj2)
 {
-	for(int i = 0;i < 3;i++)
-		if(collisionSize(obj1, obj2, obj1.axis[i]) < 0 || collisionSize(obj1, obj2, obj2.axis[i]) < 0)
-			return false;
-	for(int i = 0;i < 3;i++)
-		for(int j = 0;j < 3;j++)
-			if(collisionSize(obj1, obj2, glm::cross(obj1.axis[i], obj2.axis[j])) < 0)
-				return false;
+	//to do: predelat pole os na 3 samotny osy
+	if(collisionSize(obj1, obj2, obj1.axis[0]) < 0 ||
+		collisionSize(obj1, obj2, obj1.axis[1]) < 0 ||
+		collisionSize(obj1, obj2, obj1.axis[2]) < 0 ||
+		collisionSize(obj1, obj2, obj2.axis[0]) < 0 ||
+		collisionSize(obj1, obj2, obj2.axis[1]) < 0 ||
+		collisionSize(obj1, obj2, obj2.axis[2]) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[0], obj2.axis[0])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[0], obj2.axis[1])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[0], obj2.axis[2])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[1], obj2.axis[0])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[1], obj2.axis[1])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[1], obj2.axis[2])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[2], obj2.axis[0])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[2], obj2.axis[1])) < 0 ||
+		collisionSize(obj1, obj2, glm::cross(obj1.axis[2], obj2.axis[2])) < 0)
+		return false;
+
 	return true;
 }

@@ -14,7 +14,7 @@ endif
 
 COMPILER = g++
 LINKER = g++
-MODULES = src src_utils src/shapes src/shaders
+MODULES = src src_utils src/shapes src/shaders src/functions
 SOURCE_DIR = .
 TEMP_DIR = tmp
 TARGET = opengl

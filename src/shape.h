@@ -9,6 +9,13 @@
 #include "shader.h"
 #include "camera.h"
 
+struct OBB
+{
+	glm::vec3 pos;
+	glm::vec3 size;
+	glm::vec3 axis[3];
+};
+
 class Shape
 {
 public:
@@ -34,6 +41,7 @@ public:
 	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
 	Shape* setScale(glm::vec3 scale);
 	Shape* setScale(GLfloat size);
+	OBB* getOBB(bool isInGroup = false);
 
 	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);
 

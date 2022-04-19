@@ -11,7 +11,7 @@
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
-#define POCETTRSU 10000
+#define POCETTRSU 80000
 
 class World
 {

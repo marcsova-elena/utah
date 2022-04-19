@@ -1,7 +1,7 @@
 #include "sat.h"
 #include <math.h>
 
-float collisionSize(OBB obj1, OBB obj2, glm::vec3 projectedAxis)	//jak moc jsou v sobe na danou osu
+float collisionSize(const OBB* obj1, const OBB* obj2, glm::vec3 projectedAxis)	//jak moc jsou v sobe na danou osu
 {
 	float objproj = fabs(glm::dot(obj1.size.x * obj1.axis[0], projectedAxis)) +
 					fabs(glm::dot(obj1.size.y * obj1.axis[1], projectedAxis)) +
@@ -11,7 +11,7 @@ float collisionSize(OBB obj1, OBB obj2, glm::vec3 projectedAxis)	//jak moc jsou 
 	float projLenght = glm::dot(obj1.pos - obj2.pos, projectedAxis);
 	return objproj - projLenght;
 }
-bool areColliding(OBB obj1, OBB obj2)
+bool areColliding(const OBB* obj1, const OBB* obj2)	//todo misto pole x y z
 {
 	for(int i = 0;i < 3;i++)
 		if(collisionSize(obj1, obj2, obj1.axis[i]) < 0 || collisionSize(obj1, obj2, obj2.axis[i]) < 0)

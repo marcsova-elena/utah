@@ -40,7 +40,7 @@ void Player::movement(double dt, Camera *followingCam)
 	if(s) pos.z -= speed*dt;
 	if(a) pos.x += speed*dt;
 	if(d) pos.x -= speed*dt;
-	jump();
+	jump(dt);
 	follow_turret();
 
 	tank->setPosition(pos);
@@ -93,14 +93,14 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	}
 }
 
-void Player::jump(){
-	static const glm::vec3 g = {0,0.05,0};
+void Player::jump(double dt){
+	static const glm::vec3 g = {0,5,0};	//{0,0.05,0}
 
 	if(!jmp && pos.y < 0) return; //neni zadny skok
 	jmp = false;
 
 	pos += velocity;
-	velocity -= g;
+	velocity -= g*dt;
 }
 
 void Player::follow_turret(){

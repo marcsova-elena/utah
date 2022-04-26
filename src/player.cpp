@@ -37,10 +37,36 @@ void Player::draw(Shader* shader, Camera* cam)
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box* box[])
 {
 	/* wsad movement */
+<<<<<<< HEAD
 	if(w) pos.z += speed*dt;
 	if(s) pos.z -= speed*dt;
 	if(a) pos.x += speed*dt;
 	if(d) pos.x -= speed*dt;
+=======
+	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
+	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
+
+	if(w){
+		pos.x += speed_x;
+		pos.z += speed_y;
+	}
+	if(s){
+		pos.x -= speed_x;
+		pos.z -= speed_y;
+	}
+
+	static const float side_speed = 0.4;
+	speed_x *=-1;
+
+	if(a && (w ^ s)){
+		pos.x += speed_y*side_speed;
+		pos.z += speed_x*side_speed;
+	}
+	if(d && (w ^ s)){
+		pos.x -= speed_y*side_speed;
+		pos.z -= speed_x*side_speed;
+	}
+>>>>>>> a3c435716c6cb775786ebff691ef6c3956fa5bcb
 
 	jump(dt);
 	tank->setPosition(pos);
@@ -126,10 +152,14 @@ void Player::jump(double dt){
 void Player::follow_turret(){
 	static const glm::vec3 g = {0,0.05,0};
 
-	double rot = turret->yaw - tank_body->yaw;
+	float ty = int(turret->yaw)%360;
+	float by = int(tank_body->yaw)%360;
+
+
+	double rot = ty - by;
 
 	if(abs(rot) > 1)
-		rot = 1 * (turret->yaw - tank_body->yaw < 0? -1:1);
+		rot = 1 * (ty - by < 0? -1:1);
 
 
 	//tank_body->deltaRotate(0,0,rot);

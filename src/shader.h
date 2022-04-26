@@ -16,6 +16,7 @@ public:
 	Shader(const char * vertexPath,const char * fragmentPath);
 
 	void changeFloat(float model, char * name);
+	void changeInt(int model, char * name);
 	void changeMat4(glm::mat4 model, char * name);
 	void changeVec3(glm::vec3 model, char * name);
 	void changeVec2(glm::vec2 model, char * name);

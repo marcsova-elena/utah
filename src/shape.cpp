@@ -139,6 +139,26 @@ Shape* Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi 
 	this->b = b;
 	return this;
 }
+OBB Shape::getOBB(bool isInGroup)	//ziskani informaci k naslednemu vypocitani kolize
+{
+	OBB obb;
+	glm::mat4 mat4 = getMatrix();
+	obb.pos = mat4 * glm::vec4(0, 0, 0, 1);
+	glm::mat3 size = glm::mat3(mat4);
+	obb.axis[0] = {1, 0, 0};
+	obb.axis[1] = {0, 1, 0};
+	obb.axis[2] = {0, 0, 1};
+	for(int i = 0;i < 3;i++)
+		obb.axis[i] = glm::normalize(size * obb.axis[i]);
+	if(isInGroup)
+	{
+		obb.size.x = glm::length(size[0]);
+		obb.size.y = glm::length(size[1]);
+		obb.size.z = glm::length(size[2]);
+	}
+	else obb.size = scale;
+	return obb;
+}
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací
 {
 	glm::mat4 model = glm::mat4();

@@ -119,7 +119,11 @@ void Shader::changeFloat(float model, char * name)	 //zmen uniform promennou flo
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform1f(loc, model);
 }
-
+void Shader::changeInt(int model, char *name)
+{
+	GLint loc = glGetUniformLocation(shader_program, name);
+	glUniform1i(loc, model);
+}
 void Shader::changeVec2(glm::vec2 vec, char * name)
 {
 	GLint loc = glGetUniformLocation(shader_program, name);

@@ -145,11 +145,11 @@ OBB Shape::getOBB(bool isInGroup)	//ziskani informaci k naslednemu vypocitani ko
 	glm::mat4 mat4 = getMatrix();
 	obb.pos = mat4 * glm::vec4(0, 0, 0, 1);
 	glm::mat3 size = glm::mat3(mat4);
-	obb.axis[0] = {1, 0, 0};
-	obb.axis[1] = {0, 1, 0};
-	obb.axis[2] = {0, 0, 1};
-	for(int i = 0;i < 3;i++)
-		obb.axis[i] = glm::normalize(size * obb.axis[i]);
+
+	obb.axisX = glm::normalize(size * glm::vec3{1, 0, 0});
+	obb.axisY = glm::normalize(size * glm::vec3{0, 1, 0});
+	obb.axisZ = glm::normalize(size * glm::vec3{0, 0, 1});
+
 	if(isInGroup)
 	{
 		obb.size.x = glm::length(size[0]);

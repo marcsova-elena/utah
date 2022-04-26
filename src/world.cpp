@@ -168,8 +168,10 @@ void World::update(double delta)
 	else
 	/* tank/player movement */
 		player->movement(delta, cam);
-	/*for(int i = 0;i < POCETBOXU;i++)
-		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))*/
+
+//	for(int i = 0;i < POCETBOXU;i++)
+//		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))
+//			printf("kolize");
 }
 
 World::~World()

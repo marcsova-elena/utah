@@ -13,7 +13,7 @@ struct OBB
 {
 	glm::vec3 pos;
 	glm::vec3 size;
-	glm::vec3 axis[3];
+	glm::vec3 axisX, axisY, axisZ;
 };
 
 class Shape

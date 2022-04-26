@@ -39,19 +39,22 @@ glm::vec3 collisionAxis(const OBB& obj1, const OBB& obj2)	//musi byt nejdrive zk
 	float cs;	//ulozim collision size abych nemusela pocitat vyckrat
 	glm::vec3 collidedAxis;
 	glm::vec3 distance = obj2.pos - obj1.pos;
-	if((cs = collisionSize(distance, obj1, obj2, obj1.axisX)) < aMin && cs > 0)
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisX)) > 0 && cs < aMin)
 	{
 		aMin = cs;
+		printf("1\n");
 		collidedAxis = glm::dot(distance, obj1.axisX) ? -obj1.axisX : obj1.axisX;
 	}
-	if((cs = collisionSize(distance, obj1, obj2, obj1.axisY)) < aMin && cs > 0)
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisY)) > 0 && cs < aMin)
 	{
 		aMin = cs;
+		printf("2\n");
 		collidedAxis = glm::dot(distance, obj1.axisY) ? -obj1.axisY : obj1.axisY;
 	}
-	if((cs = collisionSize(distance, obj1, obj2, obj1.axisZ)) < aMin && cs > 0)
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisZ)) > 0 && cs < aMin)
 	{
 		aMin = cs;
+		printf("3\n");
 		collidedAxis = glm::dot(distance, obj1.axisZ) ? -obj1.axisZ : obj1.axisZ;
 	}
 	return collidedAxis * aMin;

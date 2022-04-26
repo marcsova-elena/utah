@@ -1,5 +1,6 @@
 #include "player.h"
 #include "projectile.h"
+#include "sat.h"
 
 Player::Player()
 {
@@ -33,17 +34,27 @@ void Player::draw(Shader* shader, Camera* cam)
 		}
 	}
 }
-void Player::movement(double dt, Camera *followingCam)
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box* box[])
 {
 	/* wsad movement */
 	if(w) pos.z += speed*dt;
 	if(s) pos.z -= speed*dt;
 	if(a) pos.x += speed*dt;
 	if(d) pos.x -= speed*dt;
-	jump(dt);
-	follow_turret();
 
+	jump(dt);
 	tank->setPosition(pos);
+
+	/* kolize */
+	for(int i = 0;i < POCETBOXU;i++)
+		if(areColliding(box[i]->getOBB(true), tank_body->getOBB(true)))
+		{
+			pos += collisionAxis(box[i]->getOBB(true), tank_body->getOBB(true));
+		}
+
+	//follow_turret();
+	tank->setPosition(pos);
+
 	followingCam->playerFollow(this);
 }
 
@@ -121,6 +132,6 @@ void Player::follow_turret(){
 		rot = 1 * (turret->yaw - tank_body->yaw < 0? -1:1);
 
 
-	tank_body->deltaRotate(0,0,rot);
+	//tank_body->deltaRotate(0,0,rot);
 }
 

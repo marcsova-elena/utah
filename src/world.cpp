@@ -1,5 +1,4 @@
 #include "world.h"
-#include "sat.h"
 
 World::World(int size) //vytvoř objekty
 {
@@ -170,14 +169,7 @@ void World::update(double delta)
 		cam->cameraUpdate(delta);
 	else
 	/* tank/player movement */
-		player->movement(delta, cam);
-
-	/* kolize */
-	for(int i = 0;i < POCETBOXU;i++)
-		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))
-		{
-			player->pos += collisionAxis(player->tank_body->getOBB(true), box[i]->getOBB(true));
-		}
+		player->movement(delta, cam, POCETBOXU, box);
 }
 
 World::~World()

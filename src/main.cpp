@@ -150,6 +150,7 @@ int main()
 
 	init();
 
+	//GRABNUTI KURZORU!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	/* Hlavní smyčka */

@@ -156,7 +156,7 @@ void World::draw()
 	/* grass */
 	grass_texture->bind();
 	png_shader->use();
-	png_shader->changeInt(worldSize, "worldSize");
+	png_shader->changeInt(worldSize - 2.5, "worldSize");
 	grass->drawInstanced(png_shader, cam, POCETTRSU);
 }
 

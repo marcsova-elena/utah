@@ -61,9 +61,12 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
+
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS){
-		jmp = true;
-		velocity = {0,2,0};
+		if(!jmp){
+			jmp = true;
+			velocity = {0,2,0};
+		}
 	}
 
 }
@@ -94,19 +97,30 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 }
 
 void Player::jump(double dt){
-	static const glm::vec3 g = {0,5,0};	//{0,0.05,0}
+	static const glm::vec3 g = {0,5,0};
 
-	if(!jmp && pos.y < 0) return; //neni zadny skok
-	jmp = false;
+	if(!jmp) return;
+
+	if(velocity.y == 0) jmp = false;
 
 	pos += velocity;
 	velocity -= g*dt;
+
+	if(pos.y < 0){
+		jmp = false;
+		pos.y = 0;
+	}
 }
 
 void Player::follow_turret(){
 	static const glm::vec3 g = {0,0.05,0};
 
+	double rot = turret->yaw - tank_body->yaw;
 
-	//tank_body->deltaRotate(0,0,turret->yaw - tank_body->yaw);
+	if(abs(rot) > 1)
+		rot = 1 * (turret->yaw - tank_body->yaw < 0? -1:1);
+
+
+	tank_body->deltaRotate(0,0,rot);
 }
 

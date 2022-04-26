@@ -35,7 +35,7 @@ public:
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
-	void jump();
+	void jump(double dt);
 	void follow_turret();
 
 private:

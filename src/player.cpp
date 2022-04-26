@@ -135,10 +135,14 @@ void Player::jump(double dt){
 void Player::follow_turret(){
 	static const glm::vec3 g = {0,0.05,0};
 
-	double rot = turret->yaw - tank_body->yaw;
+	float ty = int(turret->yaw)%360;
+	float by = int(tank_body->yaw)%360;
+
+
+	double rot = ty - by;
 
 	if(abs(rot) > 1)
-		rot = 1 * (turret->yaw - tank_body->yaw < 0? -1:1);
+		rot = 1 * (ty - by < 0? -1:1);
 
 
 	tank_body->deltaRotate(0,0,rot);

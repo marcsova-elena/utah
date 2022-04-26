@@ -36,10 +36,30 @@ void Player::draw(Shader* shader, Camera* cam)
 void Player::movement(double dt, Camera *followingCam)
 {
 	/* wsad movement */
-	if(w) pos.z += speed*dt;
-	if(s) pos.z -= speed*dt;
-	if(a) pos.x += speed*dt;
-	if(d) pos.x -= speed*dt;
+	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
+	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
+
+	if(w){
+		pos.x += speed_x;
+		pos.z += speed_y;
+	}
+	if(s){
+		pos.x -= speed_x;
+		pos.z -= speed_y;
+	}
+
+	static const float side_speed = 0.4;
+	speed_x *=-1;
+
+	if(a && (w ^ s)){
+		pos.x += speed_y*side_speed;
+		pos.z += speed_x*side_speed;
+	}
+	if(d && (w ^ s)){
+		pos.x -= speed_y*side_speed;
+		pos.z -= speed_x*side_speed;
+	}
+
 	jump(dt);
 	follow_turret();
 

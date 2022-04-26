@@ -169,9 +169,12 @@ void World::update(double delta)
 	/* tank/player movement */
 		player->movement(delta, cam);
 
-//	for(int i = 0;i < POCETBOXU;i++)
-//		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))
-//			printf("kolize");
+	/* kolize */
+	for(int i = 0;i < POCETBOXU;i++)
+		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))
+		{
+			player->pos += collisionAxis(player->tank_body->getOBB(true), box[i]->getOBB(true));
+		}
 }
 
 World::~World()

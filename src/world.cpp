@@ -15,6 +15,8 @@ World::World(int size) //vytvoř objekty
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
 	grass_texture = new Texture("data/grass.png", GL_CLAMP_TO_EDGE);
+	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
+	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -120,9 +122,6 @@ void World::draw()
 		box[i]->draw(lightShader, cam);
 	}
 
-	//tank
-	player->draw(lightShader, cam);
-
 	/*  pyramida */
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -133,6 +132,10 @@ void World::draw()
 		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
 		pyramid[i]->draw(lightShader, cam);
 	}
+
+	//tank
+	tank_texture_light->bind();
+	player->draw(lightShader, cam);
 
 	/* ground */
 	ground_texture->bind();
@@ -169,9 +172,12 @@ void World::update(double delta)
 	/* tank/player movement */
 		player->movement(delta, cam);
 
-//	for(int i = 0;i < POCETBOXU;i++)
-//		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))
-//			printf("kolize");
+	/* kolize */
+	for(int i = 0;i < POCETBOXU;i++)
+		if(areColliding(player->tank_body->getOBB(true), box[i]->getOBB(true)))
+		{
+			player->pos += collisionAxis(player->tank_body->getOBB(true), box[i]->getOBB(true));
+		}
 }
 
 World::~World()

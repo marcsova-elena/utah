@@ -35,6 +35,8 @@ public:
 	Texture* brick_texture;
 	Texture* border_texture;
 	Texture* grass_texture;
+	Texture* tank_texture_light;
+	Texture* tank_texture_dark;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;

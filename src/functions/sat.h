@@ -3,7 +3,7 @@
 
 #include "shape.h"
 
-float collisionSize(const OBB &obj1, const OBB &obj2, glm::vec3 projectedAxis);
+float collisionSize(const glm::vec3 &distance, const OBB &obj1, const OBB &obj2, glm::vec3 projectedAxis);
 bool areColliding(const OBB &obj1, const OBB &obj2);
 glm::vec3 collisionAxis(const OBB &obj1, const OBB &obj2);
 

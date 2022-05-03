@@ -36,13 +36,6 @@ void Player::draw(Shader* shader, Camera* cam)
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box* box[])
 {
-	/* wsad movement */
-<<<<<<< HEAD
-	if(w) pos.z += speed*dt;
-	if(s) pos.z -= speed*dt;
-	if(a) pos.x += speed*dt;
-	if(d) pos.x -= speed*dt;
-=======
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
 
@@ -66,10 +59,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 		pos.x -= speed_y*side_speed;
 		pos.z -= speed_x*side_speed;
 	}
->>>>>>> a3c435716c6cb775786ebff691ef6c3956fa5bcb
 
 	jump(dt);
 	tank->setPosition(pos);
+	follow_turret();
 
 	/* kolize */
 	for(int i = 0;i < POCETBOXU;i++)
@@ -78,7 +71,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 			pos += collisionAxis(box[i]->getOBB(true), tank_body->getOBB(true));
 		}
 
-	//follow_turret();
 	tank->setPosition(pos);
 
 	followingCam->playerFollow(this);
@@ -162,6 +154,6 @@ void Player::follow_turret(){
 		rot = 1 * (ty - by < 0? -1:1);
 
 
-	//tank_body->deltaRotate(0,0,rot);
+	tank_body->deltaRotate(0,0,rot);
 }
 

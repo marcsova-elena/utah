@@ -64,7 +64,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 	tank->setPosition(pos);
 	follow_turret();
 
-	/* kolize */
+	/*kolize*/
 	for(int i = 0;i < POCETBOXU;i++)
 		if(areColliding(box[i]->getOBB(true), tank_body->getOBB(true)))
 		{

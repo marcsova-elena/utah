@@ -84,6 +84,7 @@ Shape* Shape::rotate(GLfloat roll, GLfloat pitch, GLfloat yaw) //otoč; roll = x
 	this->roll = roll;
 	this->pitch = pitch;
 	this->yaw = yaw;
+	makeDirty();
 	return this;
 }
 
@@ -92,6 +93,7 @@ Shape* Shape::rotate(GLfloat angle, bool roll, bool pitch, bool yaw) //otoč pou
 	if (roll) this->roll = angle;
 	if (pitch) this->pitch = angle;
 	if (yaw) this->yaw = angle;
+	makeDirty();
 	return this;
 }
 
@@ -99,6 +101,7 @@ Shape *Shape::deltaRotate(GLfloat delta_roll, GLfloat delta_pitch, GLfloat delta
 	this->roll += delta_roll;
 	this->pitch += delta_pitch;
 	this->yaw += delta_yaw;
+	makeDirty();
 	return this;
 }
 
@@ -107,11 +110,13 @@ Shape* Shape::setPosition(GLfloat x, GLfloat y, GLfloat z) //umísti na souřadn
 	position.x = x;
 	position.y = y;
 	position.z = z;
+	makeDirty();
 	return this;
 }
 Shape* Shape::setPosition(glm::vec3 position) //dalsi moznost umisteni pres vector
 {
 	this->position = position;
+	makeDirty();
 	return this;
 }
 Shape* Shape::setScale(GLfloat sizeX, GLfloat sizeY, GLfloat sizeZ) //zvětšení - každý rozměr samostatně - možná deformace
@@ -119,17 +124,20 @@ Shape* Shape::setScale(GLfloat sizeX, GLfloat sizeY, GLfloat sizeZ) //zvětšen�
 	scale.x = sizeX;
 	scale.y = sizeY;
 	scale.z = sizeZ;
+	makeDirty();
 	return this;
 }
 Shape* Shape::setScale(glm::vec3 size)
 {
 	scale = size;
+	makeDirty();
 	return this;
 }
 
 Shape* Shape::setScale(GLfloat size) //zvětšení všech rozměrů ve stejném poměru
 {
 	scale.x = scale.y = scale.z = size;
+	makeDirty();
 	return this;
 }
 Shape* Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi glfloaty
@@ -159,16 +167,25 @@ OBB Shape::getOBB(bool isInGroup)	//ziskani informaci k naslednemu vypocitani ko
 	else obb.size = scale;
 	return obb;
 }
+
+void Shape::makeDirty(){
+	dirty = true;
+}
+
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací
 {
-	glm::mat4 model = glm::mat4();
+	if(dirty){
 
-	model = glm::translate(model, position); //umístění na x, y, z
-	model = glm::scale(model, scale); //zvětšení ve všech rozměrech
+		glm::mat4 model = glm::mat4();
 
-	model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
-	model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
-	model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
+		model = glm::translate(model, position); //umístění na x, y, z
+		model = glm::scale(model, scale); //zvětšení ve všech rozměrech
 
-	return parent? parent->getMatrix() * model : model;
+		model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
+		model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
+		model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
+
+		matrix = parent? parent->getMatrix() * model : model;
+	}
+	return matrix;
 }

@@ -179,12 +179,15 @@ glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak up
 		glm::mat4 model = glm::mat4();
 
 		model = glm::translate(model, position); //umístění na x, y, z
-		model = glm::scale(model, scale); //zvětšení ve všech rozměrech
 
 		model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
 		model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
 		model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
 
+		/*
+		 * Škálování musí být před rotací (=v kódu poslední), aby se objekt nezdeformoval.
+		 */
+		model = glm::scale(model, scale); //zvětšení ve všech rozměrech
 		matrix = parent? parent->getMatrix() * model : model;
 	}
 	return matrix;

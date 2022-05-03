@@ -26,7 +26,8 @@ World::World(int size) //vytvoř objekty
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
 	ground->rotate(90, false, true, false);
-	ground->setScale(worldSize, 0, worldSize);
+
+	ground->setScale(worldSize, worldSize, 1);
 
 	for (int i = 0; i < 4; i++)
 	{

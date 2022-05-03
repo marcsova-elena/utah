@@ -10,7 +10,7 @@ Player::Player()
 	tank_body = new Box();
 	tank_barrel = new Box();
 	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
+	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4); //3
 	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
@@ -48,21 +48,19 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 		pos.z -= speed_y;
 	}
 
-	static const float side_speed = 0.4;
-	speed_x *=-1;
-
-	if(a && (w ^ s)){
-		pos.x += speed_y*side_speed;
-		pos.z += speed_x*side_speed;
+	if(d){
+		tank_body->deltaRotate(0,0,-1);
 	}
-	if(d && (w ^ s)){
-		pos.x -= speed_y*side_speed;
-		pos.z -= speed_x*side_speed;
+
+	if(a){
+		tank_body->deltaRotate(0,0,1);
 	}
 
 	jump(dt);
+
 	tank->setPosition(pos);
-	follow_turret();
+
+	float posy = pos.y;
 
 	/*kolize*/
 	for(int i = 0;i < POCETBOXU;i++)
@@ -70,6 +68,15 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 		{
 			pos += collisionAxis(box[i]->getOBB(true), tank_body->getOBB(true));
 		}
+
+	if(state == AIR && velocity.y < 0 && posy < pos.y){
+		state = ONBOX;
+	}
+	else if(state == ONBOX && posy == pos.y){
+		velocity.y = 0;
+		state = AIR;
+	}
+
 
 	tank->setPosition(pos);
 
@@ -92,8 +99,8 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS){
-		if(!jmp){
-			jmp = true;
+		if(state != AIR){
+			state = AIR;
 			velocity = {0,2,0};
 		}
 	}
@@ -128,31 +135,27 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 void Player::jump(double dt){
 	static const glm::vec3 g = {0,5,0};
 
-	if(!jmp) return;
-
-	if(velocity.y == 0) jmp = false;
+	if(state != AIR) return;
 
 	pos += velocity;
 	velocity -= g*dt;
 
 	if(pos.y < 0){
-		jmp = false;
+		state = GROUND;
 		pos.y = 0;
+		velocity.y = 0;
 	}
 }
 
 void Player::follow_turret(){
-	static const glm::vec3 g = {0,0.05,0};
 
 	float ty = int(turret->yaw)%360;
 	float by = int(tank_body->yaw)%360;
-
 
 	double rot = ty - by;
 
 	if(abs(rot) > 1)
 		rot = 1 * (ty - by < 0? -1:1);
-
 
 	tank_body->deltaRotate(0,0,rot);
 }

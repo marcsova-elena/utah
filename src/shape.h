@@ -18,6 +18,10 @@ struct OBB
 
 class Shape
 {
+private:
+	bool dirty = true;
+	glm::mat4 matrix;
+
 public:
 	glm::vec3 position;
 	glm::vec3 scale;
@@ -27,11 +31,13 @@ public:
 	Shape* parent = NULL;
 	GLint numShape;
 
+
 	Shape();
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw(Shader *shader, Camera *cam);
 	void drawInstanced(Shader* shader, Camera* cam, int instances);
+	void makeDirty();
 
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);

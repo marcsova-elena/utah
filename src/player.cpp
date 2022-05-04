@@ -39,25 +39,25 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
 
-	if(w){
+	if(w)
+	{
 		pos.x += speed_x;
 		pos.z += speed_y;
 	}
-	if(s){
+	if(s)
+	{
 		pos.x -= speed_x;
 		pos.z -= speed_y;
 	}
-
-	if(d){
+	if(d)
 		tank_body->deltaRotate(0,0,-1);
-	}
 
-	if(a){
+	if(a)
 		tank_body->deltaRotate(0,0,1);
-	}
 
 	jump(dt);
 
+	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);
 
 	float posy = pos.y;
@@ -69,15 +69,23 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 			pos += collisionAxis(box[i]->getOBB(true), tank_body->getOBB(true));
 		}
 
-	if(state == AIR && velocity.y < 0 && posy < pos.y){
-		state = ONBOX;
-	}
-	else if(state == ONBOX && posy == pos.y){
+	/*
+	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
+	*/
+
+	//fyzika stani na telesech
+	if(inAir && velocity.y < 0 && posy < pos.y)
+	{
+		inAir = false;
 		velocity.y = 0;
-		state = AIR;
+	}
+	else if(!inAir && pos.y > 0 && posy == pos.y)
+	{
+		inAir = true;
+		velocity.y = 0;
 	}
 
-
+	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);
 
 	followingCam->playerFollow(this);
@@ -98,9 +106,11 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
 
-	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS){
-		if(state != AIR){
-			state = AIR;
+	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
+	{
+		if(!inAir)	//zabrani letani
+		{
+			inAir = true;
 			velocity = {0,2,0};
 		}
 	}
@@ -120,7 +130,8 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 }
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
-	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE){
+	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
+	{
 
 		glm::vec3 shift = {0, tank_barrel->position.y, 0};
 		shots.push_back(new Projectile({
@@ -132,17 +143,19 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	}
 }
 
-void Player::jump(double dt){
-	static const glm::vec3 g = {0,5,0};
+void Player::jump(double dt)
+{
+	static const glm::vec3 g = {0,2,0};	//5
 
-	if(state != AIR) return;
+	if(!inAir) return;
 
 	pos += velocity;
 	velocity -= g*dt;
 
-	if(pos.y < 0){
-		state = GROUND;
-		pos.y = 0;
+	if(pos.y <= 0)
+	{
+		inAir = false;
+		pos.y = 0;	//kdyby hrac propadl vrat ho nahoru
 		velocity.y = 0;
 	}
 }

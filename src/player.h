@@ -6,18 +6,12 @@
 #include "box.h"
 #include "projectile.h"
 
-enum State{
-	GROUND,
-	AIR,
-	ONBOX
-};
-
 class Player
 {
 
 private:
 	std::list<Projectile*> shots;
-	State state = GROUND;
+	bool inAir = false;
 public:
 	Player();
 	~Player();

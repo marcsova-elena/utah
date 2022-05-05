@@ -49,11 +49,18 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 		pos.x -= speed_x;
 		pos.z -= speed_y;
 	}
+
+	int rotate_dir = 1;
+
+	if(s && !w){
+		rotate_dir = -1;
+	}
+
 	if(d)
-		tank_body->deltaRotate(0,0,-1);
+		tank_body->deltaRotate(0,0,-1 * rotate_dir);
 
 	if(a)
-		tank_body->deltaRotate(0,0,1);
+		tank_body->deltaRotate(0,0,1 * rotate_dir);
 
 	jump(dt);
 

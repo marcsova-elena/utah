@@ -62,7 +62,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 	if(a)
 		tank_body->deltaRotate(0,0,1 * rotate_dir);
 
-	jump(dt);
+
 
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);
@@ -76,6 +76,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 			pos += collisionAxis(box[i]->getOBB(true), tank_body->getOBB(true));
 		}
 
+	jump(dt);
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/

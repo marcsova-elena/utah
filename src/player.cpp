@@ -41,13 +41,13 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 
 	if(w)
 	{
-		pos.x += speed_x;
-		pos.z += speed_y;
+		pos.x += speed_x*dt;
+		pos.z += speed_y*dt;
 	}
 	if(s)
 	{
-		pos.x -= speed_x;
-		pos.z -= speed_y;
+		pos.x -= speed_x*dt;
+		pos.z -= speed_y*dt;
 	}
 
 	int rotate_dir = 1;
@@ -67,7 +67,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);
 
-	float posy = pos.y;
+	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
 	/*kolize*/
 	for(int i = 0;i < POCETBOXU;i++)
@@ -80,17 +80,21 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/
 
+	//printf("InAir1 = %d ", inAir);
 	//fyzika stani na telesech
 	if(inAir && velocity.y < 0 && posy < pos.y)
 	{
 		inAir = false;
 		velocity.y = 0;
+		//printf("On building ");
 	}
 	else if(!inAir && pos.y > 0 && posy == pos.y)
 	{
 		inAir = true;
 		velocity.y = 0;
+		//printf("Off building ");
 	}
+	//printf("InAir2 = %d\n", inAir);
 
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);

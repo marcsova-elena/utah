@@ -168,7 +168,8 @@ OBB Shape::getOBB(bool isInGroup)	//ziskani informaci k naslednemu vypocitani ko
 	return obb;
 }
 
-void Shape::makeDirty(){
+void Shape::makeDirty()
+{
 	dirty = true;
 }
 

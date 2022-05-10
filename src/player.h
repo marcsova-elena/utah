@@ -25,7 +25,7 @@ public:
 	glm::vec3 pos;
 	glm::vec3 dir;
 	glm::vec3 velocity = {0,0,0};
-	float speed = 20;
+	float speed = 1000;
 	float turret_speed = 0.04;	//0.04
 	float tank_body_return_speed = 0.01;
 

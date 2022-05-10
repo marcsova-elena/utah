@@ -17,3 +17,8 @@ void Group::draw(Shader* shader, Camera* cam)
 {
 	for(auto i : shapes) i->draw(shader, cam);
 }
+void Group::makeDirty()
+{
+	Shape::makeDirty();
+	for(auto i : shapes) i->makeDirty();
+}

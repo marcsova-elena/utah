@@ -17,6 +17,7 @@ public:
 
 	void add(Shape* shape);
 	void draw(Shader *shader, Camera *cam);
+	virtual void makeDirty();
 };
 
 #endif // GROUP_H

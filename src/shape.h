@@ -15,6 +15,13 @@ struct OBB
 	glm::vec3 size;
 	glm::vec3 axisX, axisY, axisZ;
 };
+struct OBP
+{
+	glm::vec3 pos;
+	glm::vec3 size;
+	glm::vec3 axisX, axisY, axisZ;
+	glm::vec3 axisN, axisS, axisW, axisE;
+};
 
 class Shape
 {
@@ -47,7 +54,8 @@ public:
 	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
 	Shape* setScale(glm::vec3 scale);
 	Shape* setScale(GLfloat size);
-	OBB getOBB(bool isInGroup = false);
+	OBB getOBB();
+	OBP getOBP();
 
 	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);
 

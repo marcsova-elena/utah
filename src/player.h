@@ -4,6 +4,7 @@
 #include <list>
 #include "group.h"
 #include "box.h"
+#include "pyramid.h"
 #include "projectile.h"
 
 class Player
@@ -30,7 +31,7 @@ public:
 	float tank_body_return_speed = 0.01;
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, Box *box[]);
+	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box *box[], Pyramid *pyramid[]);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);

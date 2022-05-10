@@ -34,7 +34,7 @@ void Player::draw(Shader* shader, Camera* cam)
 		}
 	}
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box* box[])
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box* box[], Pyramid* pyramid[])
 {
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
@@ -71,30 +71,31 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 
 	/*kolize*/
 	for(int i = 0;i < POCETBOXU;i++)
-		if(areColliding(box[i]->getOBB(true), tank_body->getOBB(true)))
+		if(areColliding(box[i]->getOBB(), tank_body->getOBB()))
 		{
-			pos += collisionAxis(box[i]->getOBB(true), tank_body->getOBB(true));
+			pos += collisionAxis(box[i]->getOBB(), tank_body->getOBB());
+		}
+	for(int i = 0; i < POCETPYRAMID; i++)
+		if(areColliding(pyramid[i]->getOBP(), tank_body->getOBB()))
+		{
+			printf("KOLIZE\n");
 		}
 
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/
 
-	//printf("InAir1 = %d ", inAir);
 	//fyzika stani na telesech
 	if(inAir && velocity.y < 0 && posy < pos.y)
 	{
 		inAir = false;
 		velocity.y = 0;
-		//printf("On building ");
 	}
 	else if(!inAir && pos.y > 0 && posy == pos.y)
 	{
 		inAir = true;
 		velocity.y = 0;
-		//printf("Off building ");
 	}
-	//printf("InAir2 = %d\n", inAir);
 
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);

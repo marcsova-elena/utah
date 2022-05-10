@@ -170,7 +170,7 @@ void World::update(double delta)
 		cam->cameraUpdate(delta);
 	else
 	/* tank/player movement */
-		player->movement(delta, cam, POCETBOXU, box);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, box, pyramid);
 }
 
 World::~World()

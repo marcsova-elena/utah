@@ -8,6 +8,7 @@ World::World(int size) //vytvoř objekty
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
+	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/pyrShader.frag");
 
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
@@ -102,6 +103,18 @@ void World::draw()
 	glDepthMask(GL_TRUE);	//zapnuti z-bufferu
 	cam->view = cam_view_bak;
 
+	/*  pyramida */
+	pyramid_shader->use();
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	for (int i = 0; i < POCETPYRAMID; i++)
+	{
+		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
+		pyramid[i]->draw(lightShader, cam);
+	}
+
 	//lightShader CAST
 	lightShader->use();
 	brick_texture->bind();	//vykreslovani brick texturou
@@ -120,17 +133,6 @@ void World::draw()
 	{
 		lightShader->changeMat4(box[i]->getMatrix(), "model");
 		box[i]->draw(lightShader, cam);
-	}
-
-	/*  pyramida */
-	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	for (int i = 0; i < POCETPYRAMID; i++)
-	{
-		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
-		pyramid[i]->draw(lightShader, cam);
 	}
 
 	//tank
@@ -192,6 +194,7 @@ World::~World()
 	delete lightShader;
 	delete cubemap_shader;
 	delete png_shader;
+	delete pyramid_shader;
 
 	delete player;
 }

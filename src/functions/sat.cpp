@@ -66,7 +66,7 @@ glm::vec3 collisionAxis(const OBB& obj1, const OBB& obj2)	//musi byt nejdrive zk
  * PYRAMIDA X BOX
 */
 
-float collisionSize(const glm::vec3& distance, const OBP &obj1, const OBP& obj2, glm::vec3 projectedAxis)	//jak moc jsou v sobe na danou osu
+float collisionSize(const glm::vec3& distance, const OBP &obj1, const OBB& obj2, glm::vec3 projectedAxis)	//jak moc jsou v sobe na danou osu
 {
 	float objproj;
 

@@ -21,6 +21,7 @@ class Shape
 private:
 	bool dirty = true;
 	glm::mat4 matrix;
+	OBB obb;
 
 public:
 	glm::vec3 position;

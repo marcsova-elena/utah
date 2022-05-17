@@ -41,6 +41,7 @@ public:
 	Shader* lightShader;
 	Shader* cubemap_shader;
 	Shader* png_shader;
+	Shader* pyramid_shader;	//marble
 
 	Player* player;
 	int worldSize;

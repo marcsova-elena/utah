@@ -56,12 +56,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, Box*
 		rotate_dir = -1;
 	}
 
-	if(d)
-		tank_body->deltaRotate(0,0,-1 * rotate_dir);
-
-	if(a)
-		tank_body->deltaRotate(0,0,1 * rotate_dir);
-
+	if(d) tank_body->deltaRotate(0,0,-1 * rotate_dir);
+	if(a) tank_body->deltaRotate(0,0,1 * rotate_dir);
 
 
 	//update pozice - posunuti tanku ve hre
@@ -171,17 +167,3 @@ void Player::jump(double dt)
 		velocity.y = 0;
 	}
 }
-
-void Player::follow_turret(){
-
-	float ty = int(turret->yaw)%360;
-	float by = int(tank_body->yaw)%360;
-
-	double rot = ty - by;
-
-	if(abs(rot) > 1)
-		rot = 1 * (ty - by < 0? -1:1);
-
-	tank_body->deltaRotate(0,0,rot);
-}
-

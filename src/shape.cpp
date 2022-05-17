@@ -147,45 +147,7 @@ Shape* Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi 
 	this->b = b;
 	return this;
 }
-OBB Shape::getOBB()	//ziskani informaci k naslednemu vypocitani kolize
-{
-	OBB obb;
-	glm::mat4 mat4 = getMatrix();
-	obb.pos = mat4 * glm::vec4(0, 0, 0, 1);
-	glm::mat3 size = glm::mat3(mat4);
 
-	obb.axisX = glm::normalize(size * glm::vec3{1, 0, 0});
-	obb.axisY = glm::normalize(size * glm::vec3{0, 1, 0});
-	obb.axisZ = glm::normalize(size * glm::vec3{0, 0, 1});
-
-	obb.size.x = glm::length(size[0]);
-	obb.size.y = glm::length(size[1]);
-	obb.size.z = glm::length(size[2]);
-
-	return obb;
-}
-OBP Shape::getOBP()
-{
-	OBP obp;
-	glm::mat4 mat4 = getMatrix();
-	obp.pos = mat4 * glm::vec4(0, 0, 0, 1);
-	glm::mat3 size = glm::mat3(mat4);
-
-	obp.axisX = glm::normalize(size * glm::vec3{1, 0, 0});
-	obp.axisY = glm::normalize(size * glm::vec3{0, 1, 0});
-	obp.axisZ = glm::normalize(size * glm::vec3{0, 0, 1});
-
-	obp.axisN = glm::normalize(size * glm::vec3{0, 1, 1});
-	obp.axisW = glm::normalize(size * glm::vec3{-1, 1, 0});
-	obp.axisS = glm::normalize(size * glm::vec3{0, 1, -1});
-	obp.axisE = glm::normalize(size * glm::vec3{1, 1, 0});
-
-	obp.size.x = glm::length(size[0]);
-	obp.size.y = glm::length(size[1]);
-	obp.size.z = glm::length(size[2]);
-
-	return obp;
-}
 void Shape::makeDirty()
 {
 	dirty = true;

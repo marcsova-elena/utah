@@ -45,3 +45,25 @@ Pyramid::Pyramid() : Shape::Shape()
 	int atributes[] = {3, 3, 2, 3};
 	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes, sizeof(atributes));
 }
+OBP Pyramid::getOBP()
+{
+	OBP obp;
+	glm::mat4 mat4 = getMatrix();
+	obp.pos = mat4 * glm::vec4(0, 0, 0, 1);
+	glm::mat3 size = glm::mat3(mat4);
+
+	obp.axisX = glm::normalize(size * glm::vec3{1, 0, 0});
+	obp.axisY = glm::normalize(size * glm::vec3{0, 1, 0});
+	obp.axisZ = glm::normalize(size * glm::vec3{0, 0, 1});
+
+	obp.axisN = glm::normalize(size * glm::vec3{0, 1, 2});
+	obp.axisW = glm::normalize(size * glm::vec3{-2, 1, 0});
+	obp.axisS = glm::normalize(size * glm::vec3{0, 1, -2});
+	obp.axisE = glm::normalize(size * glm::vec3{2, 1, 0});
+
+	obp.size.x = glm::length(size[0]);
+	obp.size.y = glm::length(size[1]);
+	obp.size.z = glm::length(size[2]);
+
+	return obp;
+}

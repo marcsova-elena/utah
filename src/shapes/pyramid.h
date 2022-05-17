@@ -7,6 +7,7 @@ class Pyramid : public Shape
 public:
 
 	Pyramid();
+	OBP getOBP();
 };
 
 #endif // PYRAMID_H

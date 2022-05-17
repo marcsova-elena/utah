@@ -54,8 +54,6 @@ public:
 	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
 	Shape* setScale(glm::vec3 scale);
 	Shape* setScale(GLfloat size);
-	OBB getOBB();
-	OBP getOBP();
 
 	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);
 

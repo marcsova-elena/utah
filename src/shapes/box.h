@@ -13,6 +13,7 @@ class Box : public Shape
 public:
 
 	Box();
+	OBB getOBB();
 };
 
 #endif // BOX_H

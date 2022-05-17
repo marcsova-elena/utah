@@ -78,7 +78,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	for(int i = 0; i < POCETPYRAMID; i++)
 		if(areColliding(pyramid[i]->getOBP(), tank_body->getOBB()))
 		{
-			printf("KOLIZE\n");
+			pos += collisionAxis(pyramid[i]->getOBP(), tank_body->getOBB());
 		}
 
 	/*

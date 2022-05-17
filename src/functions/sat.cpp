@@ -114,26 +114,31 @@ bool areColliding(const OBP& obj1, const OBB& obj2)	//jestli existuje 3d kolize 
 
 	return true;
 }
-/*glm::vec3 collisionAxis(const OBP& obj1, const OBP& obj2)	//musi byt nejdrive zkontrolovano, jestli existuje kolize, musi byt vsechny > 0
+glm::vec3 collisionAxis(const OBP& obj1, const OBB& obj2)	//musi byt nejdrive zkontrolovano, jestli existuje kolize, musi byt vsechny > 0
 {
 	float aMin = MAXFLOAT;
 	float cs;	//ulozim collision size abych nemusela pocitat vyckrat
 	glm::vec3 collidedAxis;
 	glm::vec3 distance = obj2.pos - obj1.pos;
-	if((cs = collisionSize(distance, obj1, obj2, obj1.axisX)) > 0 && cs < aMin)
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisN)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = glm::dot(distance, obj1.axisX) < 0 ? -obj1.axisX : obj1.axisX;
+		collidedAxis = obj1.axisZ;
 	}
-	if((cs = collisionSize(distance, obj1, obj2, obj1.axisY)) > 0 && cs < aMin)
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisW)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = glm::dot(distance, obj1.axisY) < 0 ? -obj1.axisY : obj1.axisY;
+		collidedAxis = -obj1.axisX;
 	}
-	if((cs = collisionSize(distance, obj1, obj2, obj1.axisZ)) > 0 && cs < aMin)
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisS)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = glm::dot(distance, obj1.axisZ) < 0 ? -obj1.axisZ : obj1.axisZ;
+		collidedAxis = -obj1.axisZ;
+	}
+	if((cs = collisionSize(distance, obj1, obj2, obj1.axisE)) > 0 && cs < aMin)
+	{
+		aMin = cs;
+		collidedAxis = obj1.axisX;
 	}
 	return collidedAxis * aMin;
-}*/
+}

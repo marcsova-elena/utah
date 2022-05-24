@@ -8,7 +8,7 @@ World::World(int size) //vytvoř objekty
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
-	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/pyrShader.frag");
+	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
 
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");

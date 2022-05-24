@@ -135,7 +135,7 @@ void render(double dt)
 	/* použití matic - view a projection */
 	world->cam->cameraMatrices(w_width, w_height);
 
-	world->draw(dt); //kresli celej svět
+	world->draw(); //kresli celej svět
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);

@@ -106,9 +106,21 @@ void World::draw()
 
 	/* pyramidy */
 	pyramid_shader->use();
+
+	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	pyramid_shader->changeVec3({0.5, 0.5, 0.5},"light.ambient");
+	pyramid_shader->changeVec3({0.3, 0.3, 0.3},"light.diffuse");
+	pyramid_shader->changeVec3({1, 1, 1},"light.specular");
+
+	pyramid_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	pyramid_shader->changeVec3(cam->position,"viewPos");
+
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
+		pyramid_shader->changeMat4(pyramid[i]->getMatrix(), "model");
 		pyramid[i]->draw(lightShader, cam);
 	}
 

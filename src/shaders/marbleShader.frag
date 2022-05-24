@@ -2,8 +2,29 @@
 
 #define OCTAVES 6
 
+struct Material {
+vec3 ambient;
+vec3 diffuse;
+vec3 specular;
+float shininess;
+};
+
+struct Light {
+vec3 position;
+
+vec3 ambient;
+vec3 diffuse;
+vec3 specular;
+};
+
+in vec3 normal;
+in vec3 frag_pos;
 in vec2 uv;
 
+uniform vec3 viewPos;
+uniform Material material;
+uniform Light light;
+uniform vec2 uv_resize;
 out vec4 FragColor;
 
 float random(in vec2 uv)
@@ -53,7 +74,24 @@ float edge(float v, float center, float edge0, float edge1)
 
 void main()
 {
-    float v0 = edge(fbm(uv * 18.0), 0.5, 0.0, 0.2);
+    //stinovani
+	vec3 norm = normalize(normal); //normalizuj = z vektoru převeď na velikost 1
+	vec3 lightDir = normalize(light.position - frag_pos); //směr světla
+	float diff = max(dot(norm, lightDir), 0.0); //dot = skalární součin -> získám cosAlpha, max = vyberu to větší
+	vec3 diffuse = diff * light.diffuse; //
+	vec3 ambient = light.ambient; //ambientní světlo = všude stejné
+	//vec3 ambient = light.ambient * vec3(texture2D(texture_map, uv*uv_resize)); //ambientní světlo = všude stejné
+
+    vec3 reflection = reflect(-light.position, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
+	vec3 viewDir = viewPos - frag_pos;
+	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
+
+    vec3 specular = light.specular * pow(cosAlpha, 32);
+
+    vec3 result = ambient + diffuse + specular;
+
+    //marble
+	float v0 = edge(fbm(uv * 18.0), 0.5, 0.0, 0.2);
 	float v1 = smoothstep(0.5, 0.51, fbm(uv * 14.0));
 	float v2 = edge(fbm(uv * 14.0), 0.5, 0.0, 0.05);
 	float v3 = edge(fbm(uv * 14.0), 0.5, 0.0, 0.25);
@@ -64,5 +102,5 @@ void main()
 	col = mix(col, vec3(0.51), v2);
 	col -= v3 * 0.2;
 
-    FragColor = vec4(vec3(col),1.0);
+    FragColor = vec4(vec3(col),1.0) * vec4(result, 1.0);
 }

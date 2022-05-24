@@ -7,7 +7,7 @@ in vec2 uv;
 
 out vec4 FragColor;
 
-uniform float angle = 0;
+uniform float angle;
 
 float random(in vec2 uv)
 {
@@ -52,7 +52,7 @@ float fbm(in vec2 st)
 
 void main() {
     vec2 uv = gl_FragCoord.xy/200.0*3.;
-	// st += st * abs(sin(u_time*0.1)*3.0);
+	// uv += uv * abs(sin(u_time*0.1)*3.0);	//kdyztak odkomentovat
 	vec3 color = vec3(0.0);
 
     vec2 q = vec2(0.);

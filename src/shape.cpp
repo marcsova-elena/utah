@@ -148,7 +148,6 @@ Shape* Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi 
 	return this;
 }
 
-
 void Shape::makeDirty()
 {
 	dirty = true;

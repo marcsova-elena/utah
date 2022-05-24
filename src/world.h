@@ -45,11 +45,12 @@ public:
 
 	Player* player;
 	int worldSize;
+	float angle = 0;
 
 	World(int size);
 	~World();
 
-	void draw();
+	void draw(double delta);
 	void update(double delta);
 };
 

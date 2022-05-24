@@ -88,7 +88,7 @@ World::World(int size) //vytvoř objekty
 	}
 }
 
-void World::draw()
+void World::draw(double delta)
 {
 	/*skybox*/
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
@@ -105,9 +105,7 @@ void World::draw()
 
 	/*  pyramida */
 	pyramid_shader->use();
-	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+	pyramid_shader->changeFloat(angle*0.1, "angle");
 
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
@@ -120,12 +118,14 @@ void World::draw()
 	brick_texture->bind();	//vykreslovani brick texturou
 
 	/*kreslení box*/
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
 	lightShader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	lightShader->changeVec3({0, 0.5, 0.5},"material.ambient");
 	lightShader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	lightShader->changeVec3({0, 0.5, 0.5},"material.diffuse");
 	lightShader->changeVec3({1, 1, 1},"light.specular");
-	lightShader->changeVec3({0, 0.95, 0.95},"material.specular");
+
 	lightShader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	lightShader->changeVec3(cam->position,"viewPos");
 
@@ -167,6 +167,7 @@ void World::draw()
 
 void World::update(double delta)
 {
+	angle++;
 	/* update camera */
 	if(cam->freecam)
 		cam->cameraUpdate(delta);

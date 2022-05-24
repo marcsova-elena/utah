@@ -41,7 +41,8 @@ public:
 	Shader* lightShader;
 	Shader* cubemap_shader;
 	Shader* png_shader;
-	Shader* pyramid_shader;	//marble
+	Shader* portal_shader;	//marble
+	Shader* pyramid_shader;
 
 	Player* player;
 	int worldSize;
@@ -50,7 +51,7 @@ public:
 	World(int size);
 	~World();
 
-	void draw(double delta);
+	void draw();
 	void update(double delta);
 };
 

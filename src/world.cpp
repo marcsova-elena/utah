@@ -8,7 +8,8 @@ World::World(int size) //vytvoř objekty
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
-	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
+	portal_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
+	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
 
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
@@ -88,7 +89,7 @@ World::World(int size) //vytvoř objekty
 	}
 }
 
-void World::draw(double delta)
+void World::draw()
 {
 	/*skybox*/
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
@@ -103,10 +104,8 @@ void World::draw(double delta)
 	glDepthMask(GL_TRUE);	//zapnuti z-bufferu
 	cam->view = cam_view_bak;
 
-	/*  pyramida */
+	/* pyramidy */
 	pyramid_shader->use();
-	pyramid_shader->changeFloat(angle*0.1, "angle");
-
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
 		lightShader->changeMat4(pyramid[i]->getMatrix(), "model");
@@ -195,6 +194,7 @@ World::~World()
 	delete lightShader;
 	delete cubemap_shader;
 	delete png_shader;
+	delete portal_shader;
 	delete pyramid_shader;
 
 	delete player;

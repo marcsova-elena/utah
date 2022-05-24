@@ -65,7 +65,7 @@ void main() {
 
     float f = fbm(uv+r);
 
-    color = mix(vec3(0.101961,0.619608,0.666667),
+    /*color = mix(vec3(0.101961,0.619608,0.666667),
 	            vec3(0.666667,0.666667,0.498039),
 				clamp((f*f)*4.0,0.0,1.0));
 
@@ -75,7 +75,19 @@ void main() {
 
     color = mix(color,
 	            vec3(0.666667,1,1),
-				clamp(length(r.x),0.0,1.0));
+				clamp(length(r.x),0.0,1.0));*/
+	color = mix(vec3(0.845,0.196,0.792),
+	            vec3(0.625,0.101,0.596),
+				clamp((f*f)*4.0,1.208,1.0));
+
+    color = mix(color,
+	        vec3(0.475,0.090,0.440),
+			clamp(length(q),0.264,1.0));
+
+    color = mix(color,
+	        vec3(0.681,0.132,1.000),
+			clamp(length(r.x),-0.104,1.0));
+
 
     gl_FragColor = vec4((f*f*f+.6*f*f+.5*f)*color,1.);
 }

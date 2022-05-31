@@ -8,6 +8,7 @@
 #include "texture.h"
 #include "cubemap.h"
 #include "player.h"	//box.h group.h
+#include "objloader.h"
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -45,6 +46,9 @@ public:
 	Shader* pyramid_shader;
 
 	Player* player;
+
+	ObjLoader* obj;
+
 	int worldSize;
 	float angle = 0;
 

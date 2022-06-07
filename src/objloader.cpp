@@ -15,7 +15,7 @@ ObjLoader::ObjLoader(const char* path) : Shape()
 	char c;				//character na zacatku radku
 	GLfloat x, y, z;
 	GLint v, t, n;
-	int index;
+	int index = 0;
 
 	FILE *f;
 	f = fopen(path, "r");

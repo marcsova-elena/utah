@@ -24,10 +24,6 @@ World::World(int size) //vytvoř objekty
 	cam = new Camera(0, 5, 0);
 	player = new Player();
 
-	obj = new ObjLoader("data/teleport.obj");
-	obj->setPosition(10, 10, 10);
-	obj->setScale(5);
-
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
@@ -56,7 +52,7 @@ World::World(int size) //vytvoř objekty
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		int height = rand() % 3 * 5 + 10;
+		int height = rand() % 3 * 5 + 8;	//min byl 10
 		int radius = (rand() % 10) + 10; //velikost objektu (pouze souřadnice x a z)
 		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
@@ -91,6 +87,28 @@ World::World(int size) //vytvoř objekty
 			pyramid[i]->rotate(float(angle), false, false, true);
 		}
 	}
+
+	/* vytvor portaly */
+	for (int i = 0; i < POCETPORTALU; i++)
+	{
+		int radius = 25; //velikost objektu	/15
+
+		int positionX = 0 + i*10;
+		int positionZ = 0;
+		/*int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);*/
+
+		portals[i] = new ObjLoader("data/teleport.obj");
+		portals[i]->setScale(3)->setPosition(positionX, 0, positionZ);
+
+		/*//nahodne otoceni nekterych kostek
+		int rotateChance = rand() % 10;
+		if(rotateChance > 2)
+		{
+			int angle = rand() % 360;
+			portals[i]->rotate(float(angle), false, false, true);
+		}*/
+	}
 }
 
 void World::draw()
@@ -124,11 +142,8 @@ void World::draw()
 
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		pyramid_shader->changeMat4(pyramid[i]->getMatrix(), "model");
-		pyramid[i]->draw(lightShader, cam);
+		pyramid[i]->draw(pyramid_shader, cam);
 	}
-
-	obj->draw(lightShader, cam);
 
 	//lightShader CAST
 	lightShader->use();
@@ -148,8 +163,13 @@ void World::draw()
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		lightShader->changeMat4(box[i]->getMatrix(), "model");
 		box[i]->draw(lightShader, cam);
+	}
+
+	/* portaly */
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		portals[i]->draw(lightShader, cam);
 	}
 
 	//tank
@@ -198,6 +218,7 @@ World::~World()
 	for(auto i : box)	delete i;
 	for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
+	for(auto i : portals)	delete i;
 
 	delete skybox;
 	delete ground;

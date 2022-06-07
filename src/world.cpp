@@ -24,6 +24,10 @@ World::World(int size) //vytvoř objekty
 	cam = new Camera(0, 5, 0);
 	player = new Player();
 
+	obj = new ObjLoader("data/teleport.obj");
+	obj->setPosition(10, 10, 10);
+	obj->setScale(5);
+
 	/* arena */
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
@@ -123,6 +127,8 @@ void World::draw()
 		pyramid_shader->changeMat4(pyramid[i]->getMatrix(), "model");
 		pyramid[i]->draw(lightShader, cam);
 	}
+
+	obj->draw(lightShader, cam);
 
 	//lightShader CAST
 	lightShader->use();

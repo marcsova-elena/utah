@@ -209,4 +209,8 @@ int main()
  * 		zhezcit shape classu	-tak nejak done
 		zhezcit main
 		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
+
+		bug - propadnuti do zeme obcasny
+		kdyz skocim na box, tak se postupne propadam
+		procházení zdí
 */

@@ -38,7 +38,7 @@ public:
 	void jump(double dt);
 
 private:
-	bool w, s, a, d;
+	bool w, s, a, d, shift;
 };
 
 #endif // PLAYER_H

@@ -10,7 +10,7 @@ private:
 
 public:
 	Quad();
-
+	OBB getOBB();
 };
 
 #endif  //QUAD_H

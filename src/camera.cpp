@@ -91,6 +91,6 @@ void Camera::playerFollow(Player *tank){
 	glm::vec3 shift = {0,tank->tank_body->scale.y + tank->tank_head->scale.y + 3,0};
 	glm::vec3 lookat = {sin(glm::radians(tank->turret->yaw)), -0.25, cos(glm::radians(tank->turret->yaw))};
 
-	position = tank->pos + shift - 10*lookat;
+	position = tank->pos + shift - 10 * lookat;
 	direction = {lookat}; //(tank->tank_barrel->position - tank->tank_head->position)}; // + smer strely
 }

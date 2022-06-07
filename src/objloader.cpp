@@ -3,6 +3,8 @@
 
 ObjLoader::ObjLoader(const char* path) : Shape()
 {
+	printf("Loading ObjLoader: %s\n", path);
+
 	std::vector<glm::vec3> vertex;		//vrcholy
 	std::vector<glm::vec2> uv;	//uv
 	std::vector<glm::vec3> vnormal;	//normaly

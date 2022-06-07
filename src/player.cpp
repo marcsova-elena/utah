@@ -17,7 +17,7 @@ Player::Player()
 	turret->add(tank_barrel);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
-	w = false, s = false, a = false, d = false;
+	w = s = a = d = shift = false;
 }
 Player::~Player()
 {
@@ -59,8 +59,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	if(d) tank_body->deltaRotate(0,0,-1 * rotate_dir);
 	if(a) tank_body->deltaRotate(0,0,1 * rotate_dir);
 
-
-	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);
 
 	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
@@ -117,6 +115,9 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
+
+	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) shift = true;
+	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_RELEASE) shift = false;
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{

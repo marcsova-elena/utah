@@ -77,7 +77,7 @@ ObjLoader::ObjLoader(const char* path) : Shape()
 	}
 
 	int atributes[] = {3, 3, 2, 3};
-	init(vertex_array.data(), index_array.data(), sizeof(vertex_array), sizeof(index_array), atributes, sizeof(atributes));
+	init(vertex_array.data(), index_array.data(), vertex_array.size() * sizeof(float), index_array.size() * sizeof(float), atributes, sizeof(atributes));
 
 	fclose(f);
 }

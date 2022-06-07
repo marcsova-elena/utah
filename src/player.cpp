@@ -10,7 +10,7 @@ Player::Player()
 	tank_body = new Box();
 	tank_barrel = new Box();
 	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4); //3
+	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
 	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.25, 0.25, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
@@ -34,7 +34,7 @@ void Player::draw(Shader* shader, Camera* cam)
 		}
 	}
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box* box[], Pyramid* pyramid[])
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box* box[], Pyramid* pyramid[], Quad* borders[4])
 {
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
@@ -76,7 +76,12 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			pos += collisionAxis(pyramid[i]->getOBP(), tank_body->getOBB());
 			tank->setPosition(pos);
 		}
-
+	for(int i = 0; i < 4; i++)
+		if(areColliding(borders[i]->getOBB(), tank_body->getOBB()))
+		{
+			pos += collisionAxis(borders[i]->getOBB(), tank_body->getOBB());
+			tank->setPosition(pos);
+		}
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/

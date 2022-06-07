@@ -13,6 +13,7 @@
 #define POCETBOXU 50
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
+#define POCETPORTALU 50	//12
 
 class World
 {
@@ -25,6 +26,7 @@ public:
 
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
+	ObjLoader *portals[POCETPORTALU];
 
 	Box* skybox;
 
@@ -46,8 +48,6 @@ public:
 	Shader* pyramid_shader;
 
 	Player* player;
-
-	ObjLoader* obj;
 
 	int worldSize;
 	float angle = 0;

@@ -17,7 +17,7 @@ Player::Player()
 	turret->add(tank_barrel);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
-	w = false, s = false, a = false, d = false;
+	w = s = a = d = shift = false;
 }
 Player::~Player()
 {
@@ -36,6 +36,8 @@ void Player::draw(Shader* shader, Camera* cam)
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box* box[], Pyramid* pyramid[])
 {
+	if(shift) speed = 1000;
+	if(!shift) speed = 100;
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
 
@@ -61,6 +63,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 
 	//update pozice - posunuti tanku ve hre
+	jump(dt);
+
 	tank->setPosition(pos);
 
 	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
@@ -79,12 +83,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tank->setPosition(pos);
 		}
 
-	jump(dt);
-	/*
-	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
-	*/
-
-	//fyzika stani na telesech
 	if(inAir && velocity.y < 0 && posy < pos.y)
 	{
 		inAir = false;
@@ -95,9 +93,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		inAir = true;
 		velocity.y = 0;
 	}
-
-	//update pozice - posunuti tanku ve hre
-	tank->setPosition(pos);
 
 	followingCam->playerFollow(this);
 }
@@ -116,6 +111,9 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_D && action == GLFW_PRESS) d = true;
 	if(key == GLFW_KEY_D && action == GLFW_RELEASE) d = false;
+
+	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) shift = true;
+	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_RELEASE) shift = false;
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{

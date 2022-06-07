@@ -8,8 +8,10 @@
 
 using namespace std;
 
-Shader::Shader(const char * vertexShaderPathToFile,const char * fragmentShaderPathToFile)
+Shader::Shader(const char * vertexShaderPathToFile, const char * fragmentShaderPathToFile)
 {
+	printf("Loading Shader: %s\n", vertexShaderPathToFile);
+	printf("Loading Shader: %s\n", fragmentShaderPathToFile);
 
 	char * vertex = readFileIntoString(vertexShaderPathToFile); //nacteni shaderu ze souboru
 

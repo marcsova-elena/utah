@@ -2,6 +2,7 @@
 
 Cubemap::Cubemap(const char *pathToFile)
 {
+	printf("Loading Cubemap: %s\n", pathToFile);
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, texture);	//aktivace textury
 

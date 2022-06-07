@@ -79,7 +79,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tank->setPosition(pos);
 		}
 
-	jump(dt);
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/
@@ -95,6 +94,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		inAir = true;
 		velocity.y = 0;
 	}
+
+	jump(dt);
 
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);

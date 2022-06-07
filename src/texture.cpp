@@ -2,6 +2,7 @@
 
 Texture::Texture(const char* pathToFile, GLint reuse)
 {
+	printf("Loading Texture: %s\n", pathToFile);
 	glGenTextures(1, &texture);
 
 	//aktivuje texturu

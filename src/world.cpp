@@ -92,11 +92,14 @@ World::World(int size) //vytvoř objekty
 	for (int i = 0; i < POCETPORTALU; i++)
 	{
 		int radius = 25; //velikost objektu	/15
-		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
-		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+
+		int positionX = 0 + i*10;
+		int positionZ = 0;
+		/*int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);*/
 
 		portals[i] = new ObjLoader("data/teleport.obj");
-		portals[i]->setScale(radius)->setPosition(positionX, 0, positionZ);
+		portals[i]->setScale(3)->setPosition(positionX, 0, positionZ);
 
 		/*//nahodne otoceni nekterych kostek
 		int rotateChance = rand() % 10;
@@ -139,7 +142,6 @@ void World::draw()
 
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
-		pyramid_shader->changeMat4(pyramid[i]->getMatrix(), "model");
 		pyramid[i]->draw(pyramid_shader, cam);
 	}
 
@@ -161,14 +163,12 @@ void World::draw()
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		lightShader->changeMat4(box[i]->getMatrix(), "model");
 		box[i]->draw(lightShader, cam);
 	}
 
 	/* portaly */
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
-		lightShader->changeMat4(portals[i]->getMatrix(), "model");
 		portals[i]->draw(lightShader, cam);
 	}
 

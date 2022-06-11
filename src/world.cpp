@@ -117,8 +117,10 @@ World::World(int size) //vytvoř objekty
 	}
 }
 
-void World::draw()
+void World::draw(double dt)
 {
+	angle++;
+
 	/*skybox*/
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
 	cam->view = glm::mat4(glm::mat3(cam->view));	//zahod zmenu pozice kamery
@@ -202,6 +204,7 @@ void World::draw()
 		lightShader->use();
 		portal_frame[i]->draw(lightShader, cam);
 		portal_gate_shader->use();
+		portal_gate_shader->changeFloat(angle*dt, "angle");
 		portal_gate[i]->draw(portal_gate_shader, cam);
 	}
 
@@ -214,7 +217,6 @@ void World::draw()
 
 void World::update(double delta)
 {
-	angle++;
 	/* update camera */
 	if(cam->freecam)
 		cam->cameraUpdate(delta);

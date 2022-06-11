@@ -59,7 +59,7 @@ public:
 	World(int size);
 	~World();
 
-	void draw();
+	void draw(double dt);
 	void update(double delta);
 };
 

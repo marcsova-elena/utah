@@ -91,13 +91,21 @@ World::World(int size) //vytvoř objekty
 	/* vytvor portaly */
 	for (int i = 0; i < POCETPORTALU; i++)
 	{
-		int radius = 25; //velikost objektu	/15
+		int radius = 8; //velikost objektu	/15
 
 		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 
-		portals[i] = new ObjLoader("data/teleport.obj");
-		portals[i]->setScale(8)->setPosition(positionX, 0, positionZ);
+		portal_frame[i] = new ObjLoader("data/teleport.obj");
+		portal_gate[i] = new Quad();
+		portal_gate[i]->setPosition(0, radius, 0);
+		portals[i] = new Group();
+
+		portal_frame[i]->setScale(radius);
+		portal_gate[i]->setScale(radius);
+		portals[i]->add(portal_frame[i]);
+		portals[i]->add(portal_gate[i]);
+		portals[i]->setPosition(positionX, 0, positionZ);
 
 		//nahodne otoceni nekterych kostek
 		int rotateChance = rand() % 10;

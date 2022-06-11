@@ -27,7 +27,10 @@ public:
 
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
-	ObjLoader *portals[POCETPORTALU];
+
+	ObjLoader *portal_frame[POCETPORTALU];
+	Quad *portal_gate[POCETPORTALU];
+	Group *portals[POCETPORTALU];
 
 	Box* skybox;
 

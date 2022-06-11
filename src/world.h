@@ -13,7 +13,7 @@
 #define POCETBOXU 50
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
-#define POCETPORTALU 50
+#define POCETPORTALU 12
 //12
 
 class World

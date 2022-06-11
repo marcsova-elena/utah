@@ -12,7 +12,6 @@ class Player
 {
 
 private:
-	std::list<Projectile*> shots;
 	bool inAir = false;
 public:
 	Player();
@@ -23,6 +22,8 @@ public:
 	Box* tank_head;
 	Box* tank_body;
 	Box* tank_barrel;
+
+	std::list<Projectile*> shots;
 
 	glm::vec3 pos;
 	glm::vec3 dir;
@@ -36,6 +37,7 @@ public:
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
+	void bulletMovement(double dt, const int world_size);
 	void jump(double dt);
 
 private:

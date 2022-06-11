@@ -178,6 +178,12 @@ void World::draw(double dt)
 	tank_texture_light->bind();
 	player->draw(lightShader, cam);
 
+	//strely
+	for(auto s = player->shots.begin();s != player->shots.end();s++)
+	{
+		(*s)->draw(lightShader, cam);
+	}
+
 	/* ground */
 	ground_texture->bind();
 	lightShader->changeVec2({20,20},"uv_resize"); //zmen uv souradnice zeme
@@ -220,9 +226,12 @@ void World::update(double delta)
 	/* update camera */
 	if(cam->freecam)
 		cam->cameraUpdate(delta);
-	else
 	/* tank/player movement */
+	else
+	{
 		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, box, pyramid, borders);
+		player->bulletMovement(delta, worldSize);
+	}
 }
 
 World::~World()

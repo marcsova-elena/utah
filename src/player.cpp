@@ -26,13 +26,6 @@ Player::~Player()
 void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
-
-	for(auto s = shots.begin(); s != shots.end(); s++)
-	{
-		if((*s)->draw(shader,cam)){ //vrati true, kdyz strela vyletne mimo svet
-			s = shots.erase(s);
-		}
-	}
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box* box[], Pyramid* pyramid[], Quad* borders[4])
 {
@@ -182,5 +175,15 @@ void Player::jump(double dt)
 		inAir = false;
 		pos.y = 0;	//kdyby hrac propadl vrat ho nahoru
 		velocity.y = 0;
+	}
+}
+void Player::bulletMovement(double dt, const int world_size)
+{
+	for(auto s = shots.begin();s != shots.end();s++)
+	{
+		if((*s)->move(world_size))
+		{
+			s = shots.erase(s);
+		}
 	}
 }

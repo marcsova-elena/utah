@@ -17,37 +17,33 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos)
 
 
 }
-
-
-/*
- * Pokud vrati true, byla smazana strela.
- */
-bool Projectile::draw(Shader* shader, Camera* cam)
+void Projectile::draw(Shader* shader, Camera* cam)
 {
-	static const int world_size = 500; //az se bude menit velikost areny, promennou nacist z externiho souboru
-
-	move();
-
+	projectile->draw(shader, cam);
+}
+bool Projectile::outOfBoundary(const int world_size)
+{
 	if(fabs(pos.x) > world_size //strela vyletela z areny
 	|| fabs(pos.z) > world_size)
 	{
-		delete projectile;
 		return true;
 	}
-	projectile->draw(shader, cam);
-
 	return false;
 }
-
-void Projectile::move()
+bool Projectile::move(const int world_size)
 {
 	/*
 	 * Tady urcite bude nejaka super husta fyzika pohybu strely.
 	 * Zatim jen prachobycejne nasobeni smeru a rychlosti.
 	 */
 	pos += shot_speed*shot_direct;
-
 	projectile->setPosition(pos);
+	if(outOfBoundary(world_size + projectile->scale.x))	//kulka mimo svět
+	{
+		delete projectile;
+		return true;
+	}
+	return false;
 }
 
 

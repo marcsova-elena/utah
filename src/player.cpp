@@ -64,20 +64,20 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
 	/*kolize*/
-	for(int i = 0;i < POCETBOXU;i++)
+	for(int i = 0;i < POCETBOXU;i++)	//s boxy
 		if(areColliding(box[i]->getOBB(), tank_body->getOBB()))
 		{
 			pos += collisionAxis(box[i]->getOBB(), tank_body->getOBB());
 			tank->setPosition(pos);
 		}
-	for(int i = 0; i < POCETPYRAMID; i++)
+	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
 		if(areColliding(pyramid[i]->getOBP(), tank_body->getOBB()))
 		{
 			pos += collisionAxis(pyramid[i]->getOBP(), tank_body->getOBB());
 			tank->setPosition(pos);
 		}
-	for(int i = 0; i < 4; i++)
-		if(areColliding(borders[i]->getOBB(), tank_body->getOBB()))
+	for(int i = 0; i < 4; i++)	//se zdmi areny
+		if(areColliding(borders[i]->getOBB(true), tank_body->getOBB()))
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tank_body->getOBB());
 			tank->setPosition(pos);

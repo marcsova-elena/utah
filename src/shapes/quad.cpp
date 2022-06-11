@@ -19,7 +19,7 @@ Quad::Quad() : Shape()
 	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes, sizeof(atributes));
 }
 
-OBB Quad::getOBB()
+OBB Quad::getOBB(bool border)
 {
 	OBB obb;
 	glm::mat4 mat4 = getMatrix();
@@ -31,7 +31,10 @@ OBB Quad::getOBB()
 	obb.axisZ = glm::normalize(size * glm::vec3{0, 0, 1});
 
 	obb.size.x = glm::length(size[0]);
-	obb.size.y = glm::length(size[1]);
+	if(border)	//aby neslo preskocit border
+		obb.size.y = 300;
+	else
+		obb.size.y = glm::length(size[1]);
 	obb.size.z = 0;
 
 	return obb;

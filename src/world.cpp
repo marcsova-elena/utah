@@ -8,7 +8,7 @@ World::World(int size) //vytvoř objekty
 	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
-	portal_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
+	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
 
 	border_texture = new Texture("data/borders.jpe");
@@ -172,12 +172,6 @@ void World::draw()
 		box[i]->draw(lightShader, cam);
 	}
 
-	/* portaly */
-	for(int i = 0;i < POCETPORTALU;i++)
-	{
-		portals[i]->draw(lightShader, cam);
-	}
-
 	//tank
 	tank_texture_light->bind();
 	player->draw(lightShader, cam);
@@ -200,6 +194,16 @@ void World::draw()
 		lightShader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 	lightShader->changeVec2({1, 1},"uv_resize");
+
+	/* portaly */
+	brick_texture->bind();
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		lightShader->use();
+		portal_frame[i]->draw(lightShader, cam);
+		portal_gate_shader->use();
+		portal_gate[i]->draw(portal_gate_shader, cam);
+	}
 
 	/* grass */
 	grass_texture->bind();
@@ -239,7 +243,7 @@ World::~World()
 	delete lightShader;
 	delete cubemap_shader;
 	delete png_shader;
-	delete portal_shader;
+	delete portal_gate_shader;
 	delete pyramid_shader;
 
 	delete player;

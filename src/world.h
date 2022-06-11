@@ -48,7 +48,7 @@ public:
 	Shader* lightShader;
 	Shader* cubemap_shader;
 	Shader* png_shader;
-	Shader* portal_shader;	//marble
+	Shader* portal_gate_shader;
 	Shader* pyramid_shader;
 
 	Player* player;

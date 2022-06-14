@@ -18,6 +18,7 @@ World::World(int size) //vytvoř objekty
 	grass_texture = new Texture("data/grass.png", GL_CLAMP_TO_EDGE);
 	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
 	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
+	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -204,7 +205,7 @@ void World::draw(double dt)
 	lightShader->changeVec2({1, 1},"uv_resize");
 
 	/* portaly */
-	brick_texture->bind();
+	pFrame_texture->bind();
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
 		lightShader->use();
@@ -229,7 +230,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, box, pyramid, borders);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPYRAMID, box, pyramid, borders, portal_gate);
 		player->bulletMovement(delta, worldSize);
 	}
 }

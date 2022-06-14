@@ -44,6 +44,7 @@ public:
 	Texture* grass_texture;
 	Texture* tank_texture_light;
 	Texture* tank_texture_dark;
+	Texture* pFrame_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;

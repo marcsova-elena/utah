@@ -27,14 +27,14 @@ void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, Box* box[], Pyramid* pyramid[], Quad* borders[4])
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[], Pyramid* pyramid[], Quad* borders[4], Quad* portal_gate[])
 {
 	if(shift)
 	{
 		speed = 1000;
 	}
 	else
-		speed = 5000;
+		speed = 2000;
 
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
@@ -80,6 +80,13 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(borders[i]->getOBB(true), tank_body->getOBB()))
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tank_body->getOBB());
+			tank->setPosition(pos);
+		}
+	for(int i = 0; i < POCETPORTALU; i++)	//s vnitrkem portalu
+		if(areColliding(portal_gate[i]->getOBB(true), tank_body->getOBB()))
+		{
+			pos += collisionAxis(portal_gate[i]->getOBB(), tank_body->getOBB());
+			//nasledna teleportace
 			tank->setPosition(pos);
 		}
 	/*

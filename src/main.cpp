@@ -211,5 +211,5 @@ int main()
 
 		bug - propadnuti do zeme obcasny
 			skákání na boxy -> pak sletím
-		procházení hranicí
+		hrac se muze zachytit za roh hranice a portnout se skrz
 */

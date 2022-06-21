@@ -83,7 +83,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tank->setPosition(pos);
 		}
 	for(int i = 0; i < POCETPORTALU; i++)	//s vnitrkem portalu
-		if(areColliding(portal_gate[i]->getOBB(true), tank_body->getOBB()))
+		if(areColliding(portal_gate[i]->getOBB(false), tank_body->getOBB()))
 		{
 			pos += collisionAxis(portal_gate[i]->getOBB(), tank_body->getOBB());
 			//nasledna teleportace

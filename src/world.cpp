@@ -115,6 +115,8 @@ World::World(int size) //vytvoř objekty
 			int angle = rand() % 360;
 			portals[i]->rotate(float(angle), false, false, true);
 		}
+
+
 	}
 }
 

@@ -7,7 +7,6 @@ class ObjLoader : public Shape
 {
 public:
 	ObjLoader(const char *path);
-	ObjLoader* other;	//pro portaly - dalsi portal
 };
 
 #endif // OBJLOADER_H

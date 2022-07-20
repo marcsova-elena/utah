@@ -218,6 +218,7 @@ void World::draw(double dt)
 		portal_frame[i]->draw(lightShader, cam);
 		portal_gate_shader->use();
 		portal_gate_shader->changeFloat(angle, "angle");
+		portal_gate_shader->changeInt(i, "num");
 		portal_gate[i]->draw(portal_gate_shader, cam);
 	}
 

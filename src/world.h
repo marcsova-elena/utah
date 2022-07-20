@@ -14,7 +14,6 @@
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
 #define POCETPORTALU 12
-//12
 
 class World
 {
@@ -31,6 +30,7 @@ public:
 	ObjLoader *portal_frame[POCETPORTALU];
 	Quad *portal_gate[POCETPORTALU];
 	Group *portals[POCETPORTALU];
+	Group *connectedPortal[POCETPORTALU];
 
 	Box* skybox;
 

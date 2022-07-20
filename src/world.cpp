@@ -115,14 +115,18 @@ World::World(int size) //vytvoř objekty
 			int angle = rand() % 360;
 			portals[i]->rotate(float(angle), false, false, true);
 		}
-
-
+	}
+	/* parovani portalu */
+	for(int i = 0;i < POCETPORTALU; i+=2)
+	{
+		connectedPortal[i] = portals[i+1];
+		connectedPortal[i+1] = portals[i];
 	}
 }
 
 void World::draw(double dt)
 {
-	angle+=dt*6.28;
+	angle+=dt*2;	//angle+=dt*6.28;
 
 	/*skybox*/
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
@@ -232,7 +236,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPYRAMID, box, pyramid, borders, portal_gate);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPYRAMID, box, pyramid, borders, portal_gate, connectedPortal);
 		player->bulletMovement(delta, worldSize);
 	}
 }

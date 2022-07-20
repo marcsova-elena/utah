@@ -27,14 +27,15 @@ void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[], Pyramid* pyramid[], Quad* borders[4], Quad* portal_gate[])
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[],
+					  Pyramid* pyramid[], Quad* borders[4], Quad* portal_gate[], Group* connectedPortal[])
 {
 	if(shift)
 	{
 		speed = 1000;
 	}
 	else
-		speed = 2000;
+		speed = 4000;
 
 	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
 	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
@@ -85,9 +86,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	for(int i = 0; i < POCETPORTALU; i++)	//s vnitrkem portalu
 		if(areColliding(portal_gate[i]->getOBB(false), tank_body->getOBB()))
 		{
-			pos += collisionAxis(portal_gate[i]->getOBB(), tank_body->getOBB());
-			//nasledna teleportace
-			tank->setPosition(pos);
+			teleport(connectedPortal, i);
 		}
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
@@ -193,4 +192,13 @@ void Player::bulletMovement(double dt, const int world_size)
 			s = shots.erase(s);
 		}
 	}
+}
+void Player::teleport(Group* connectedPortal[], int num)
+{
+	pos = connectedPortal[num]->position;
+
+	/*zde misto tohohle bude nejaka pekna animace projeti tanku portem ci neco*/
+	pos.y += 50;
+
+	tank->setPosition(pos);
 }

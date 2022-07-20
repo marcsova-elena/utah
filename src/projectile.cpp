@@ -17,10 +17,6 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos)
 
 
 }
-void Projectile::draw(Shader* shader, Camera* cam)
-{
-	projectile->draw(shader, cam);
-}
 bool Projectile::outOfBoundary(const int world_size)
 {
 	if(fabs(pos.x) > world_size //strela vyletela z areny
@@ -45,16 +41,3 @@ bool Projectile::move(const int world_size)
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

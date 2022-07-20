@@ -184,7 +184,7 @@ void World::draw(double dt)
 	//strely
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{
-		(*s)->draw(lightShader, cam);
+		(*s)->projectile->draw(lightShader, cam);
 	}
 
 	/* ground */

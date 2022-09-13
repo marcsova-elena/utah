@@ -98,8 +98,6 @@ World::World(int size) //vytvoř objekty
 		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 
 		portals[i] = new Teleport(radius);
-		portals[i]->add(portals[i]->portal_frame);
-		portals[i]->add(portals[i]->portal_gate);
 		portals[i]->setPosition(positionX, 0, positionZ);
 
 		//nahodne otoceni nekterych kostek

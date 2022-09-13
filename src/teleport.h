@@ -12,6 +12,7 @@ public:
 	ObjLoader* portal_frame;
 	Quad* portal_gate;
 	Teleport* connectedPortal;
+	float distance(glm::vec3 pos);
 };
 
 #endif // TELEPORT_H

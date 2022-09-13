@@ -7,6 +7,7 @@
 #include "quad.h"
 #include "pyramid.h"
 #include "projectile.h"
+#include "teleport.h"
 
 class Player
 {
@@ -32,13 +33,12 @@ public:
 	float tank_body_return_speed = 0.01;
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4], Quad *portal_gate[], Group *connectedPortal[]);
+	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4], Teleport *portals[]);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void bulletMovement(double dt, const int world_size);
 	void jump(double dt);
-	void teleport(Group *connectedPortal[], int num);	//teleportuje se portalem
 
 private:
 	bool w, s, a, d, shift;

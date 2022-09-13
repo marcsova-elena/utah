@@ -97,15 +97,9 @@ World::World(int size) //vytvoř objekty
 		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 
-		portal_frame[i] = new ObjLoader("data/teleport.obj");
-		portal_gate[i] = new Quad();
-		portal_gate[i]->setPosition(0, radius, 0);
-		portals[i] = new Group();
-
-		portal_frame[i]->setScale(radius);
-		portal_gate[i]->setScale(radius);
-		portals[i]->add(portal_frame[i]);
-		portals[i]->add(portal_gate[i]);
+		portals[i] = new Teleport(radius);
+		portals[i]->add(portals[i]->portal_frame);
+		portals[i]->add(portals[i]->portal_gate);
 		portals[i]->setPosition(positionX, 0, positionZ);
 
 		//nahodne otoceni nekterych kostek
@@ -119,8 +113,8 @@ World::World(int size) //vytvoř objekty
 	/* parovani portalu */
 	for(int i = 0;i < POCETPORTALU; i+=2)
 	{
-		connectedPortal[i] = portals[i+1];
-		connectedPortal[i+1] = portals[i];
+		portals[i]->connectedPortal = portals[i+1];
+		portals[i+1]->connectedPortal = portals[i];
 	}
 }
 
@@ -214,12 +208,14 @@ void World::draw(double dt)
 	pFrame_texture->bind();
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
-		lightShader->use();
-		portal_frame[i]->draw(lightShader, cam);
+		portals[i]->portal_frame->draw(lightShader, cam);
+	}
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
 		portal_gate_shader->use();
 		portal_gate_shader->changeFloat(angle, "angle");
 		portal_gate_shader->changeInt(i, "num");
-		portal_gate[i]->draw(portal_gate_shader, cam);
+		portals[i]->portal_gate->draw(portal_gate_shader, cam);
 	}
 
 	/* grass */
@@ -237,7 +233,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPYRAMID, box, pyramid, borders, portal_gate, connectedPortal);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPYRAMID, box, pyramid, borders, portals);
 		player->bulletMovement(delta, worldSize);
 	}
 }

@@ -9,6 +9,7 @@
 #include "cubemap.h"
 #include "player.h"	//box.h group.h
 #include "objloader.h"
+#include "teleport.h"
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -26,11 +27,7 @@ public:
 
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
-
-	ObjLoader *portal_frame[POCETPORTALU];
-	Quad *portal_gate[POCETPORTALU];
-	Group *portals[POCETPORTALU];
-	Group *connectedPortal[POCETPORTALU];
+	Teleport *portals[POCETPORTALU];
 
 	Box* skybox;
 

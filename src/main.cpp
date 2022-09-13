@@ -212,4 +212,7 @@ int main()
 		bug - propadnuti do zeme obcasny
 			skákání na boxy -> pak sletím
 		hrac se muze zachytit za roh hranice a portnout se skrz
+		
+		nápad - přidat extra lichý portál, který udělá něco velice zlomislného
+		grabnuti kurzoru na tlacitko
 */

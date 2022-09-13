@@ -1,0 +1,17 @@
+#ifndef TELEPORT_H
+#define TELEPORT_H
+
+#include "objloader.h"
+#include "quad.h"
+#include "group.h"
+
+class Teleport : public Group
+{
+public:
+	Teleport(int radius);
+	ObjLoader* portal_frame;
+	Quad* portal_gate;
+	Teleport* connectedPortal;
+};
+
+#endif // TELEPORT_H

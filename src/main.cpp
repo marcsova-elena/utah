@@ -213,6 +213,6 @@ int main()
 			skákání na boxy -> pak sletím
 		hrac se muze zachytit za roh hranice a portnout se skrz
 		
-		nápad - přidat extra lichý portál, který udělá něco velice zlomislného
+		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
 		grabnuti kurzoru na tlacitko
 */

@@ -32,23 +32,23 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 {
 	if(shift)
 	{
-		speed = 1000;
+		speed = 20;
 	}
 	else
-		speed = 4000;
+		speed = 40;
 
-	double speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
-	double speed_y = speed*dt*cos(glm::radians(tank_body->yaw));
+	speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
+	speed_z = speed*dt*cos(glm::radians(tank_body->yaw));
 
 	if(w)
 	{
-		pos.x += speed_x*dt;
-		pos.z += speed_y*dt;
+		pos.x += speed_x;
+		pos.z += speed_z;
 	}
 	if(s)
 	{
-		pos.x -= speed_x*dt;
-		pos.z -= speed_y*dt;
+		pos.x -= speed_x;
+		pos.z -= speed_z;
 	}
 
 	int rotate_dir = 1;
@@ -100,6 +100,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 	jump(dt);
+
+	teleport(portals, POCETPORTALU);
 
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);
@@ -185,6 +187,24 @@ void Player::bulletMovement(double dt, const int world_size)
 		if((*s)->move(world_size))
 		{
 			s = shots.erase(s);
+		}
+	}
+}
+void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace tanku skrz portal
+{
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		glm::vec3 dist = portals[i]->position - pos;	//vzdalenost stredu portalu a stredu tanku
+
+		if((dist.x*dist.x + dist.z*dist.z) < 36)	//pythagorovka
+		{
+			float d1 = portals[i]->distance(pos);	//vzdalenost stredu tanku od primky tvorici portal
+			float d2 = portals[i]->distance(pos + glm::vec3(speed_x, 0, speed_z));	//tank po framu
+			if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je tank po posunu za portalem (z obou stran)
+			{
+				pos = portals[i]->connectedPortal->position;
+				tank_body->yaw = portals[i]->connectedPortal->yaw;
+			}
 		}
 	}
 }

@@ -92,7 +92,7 @@ World::World(int size) //vytvoř objekty
 	/* vytvor portaly */
 	for (int i = 0; i < POCETPORTALU; i++)
 	{
-		int radius = 8; //velikost objektu	/15
+		int radius = 8; //velikost objektu	//8
 
 		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
 		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
@@ -231,7 +231,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPYRAMID, box, pyramid, borders, portals);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals);
 		player->bulletMovement(delta, worldSize);
 	}
 }

@@ -16,6 +16,6 @@ float Teleport::distance(glm::vec3 pos)
 	float alpha = this->yaw / 180 * M_PI;
 	float a = -sin(alpha);
 	float b = cos(alpha);
-	float c = -a*pos.x - b*pos.z;
+	float c = -a*this->position.x - b*this->position.z;
 	return a*pos.x + b*pos.z + c;
 }

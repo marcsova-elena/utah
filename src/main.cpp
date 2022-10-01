@@ -12,6 +12,8 @@ using namespace std;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
+bool cursor_grabbed = true;
+
 World* world;
 
 const float w_width = 1920.0f, w_height = 1080.0f;	//velikost okna
@@ -27,13 +29,19 @@ void glfw_error_callback(int error, const char * description)
 void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, int mods)
 {
 
-	if(key == GLFW_KEY_G && action == GLFW_PRESS){
-		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	if(key == GLFW_KEY_G && action == GLFW_PRESS)	//grabnuti kurzoru na tlacitko
+	{
+		if(cursor_grabbed)
+		{
+			glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+			cursor_grabbed = false;
+		}
+		else
+		{
+			glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+			cursor_grabbed = true;
+		}
 	}
-	if(key == GLFW_KEY_I && action == GLFW_PRESS){
-		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-	}
-
 
 	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
@@ -149,7 +157,6 @@ int main()
 
 	init();
 
-	//GRABNUTI KURZORU!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	/* Hlavní smyčka */

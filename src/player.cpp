@@ -30,7 +30,7 @@ void Player::draw(Shader* shader, Camera* cam)
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[],
 					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[])
 {
-	if(shift)
+	if(shift)	//zpomaleni shiftem
 	{
 		speed = 20;
 	}
@@ -57,7 +57,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		rotate_dir = -1;
 	}
 
-	if(d) tank_body->deltaRotate(0,0,-1 * rotate_dir);
+	if(d) tank_body->deltaRotate(0,0,-1 * rotate_dir);	//rotace tela tanku pri stisku a ci d
 	if(a) tank_body->deltaRotate(0,0,1 * rotate_dir);
 
 	tank->setPosition(pos);

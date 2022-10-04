@@ -195,7 +195,7 @@ void Player::bulletMovement(double dt, const int world_size)
 {
 	for(auto s = shots.begin();s != shots.end();s++)
 	{
-		if((*s)->move(world_size))
+		if((*s)->move(world_size, dt))
 		{
 			s = shots.erase(s);
 		}

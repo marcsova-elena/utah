@@ -26,13 +26,13 @@ bool Projectile::outOfBoundary(const int world_size)
 	}
 	return false;
 }
-bool Projectile::move(const int world_size)
+bool Projectile::move(const int world_size, double dt)
 {
 	/*
 	 * Tady urcite bude nejaka super husta fyzika pohybu strely.
 	 * Zatim jen prachobycejne nasobeni smeru a rychlosti.
 	 */
-	pos += shot_speed*shot_direct;
+	pos += shot_speed*shot_direct*dt;
 	projectile->setPosition(pos);
 	if(outOfBoundary(world_size + projectile->scale.x))	//kulka mimo svět
 	{

@@ -25,7 +25,7 @@ Sphere::Sphere(float radius):Shape(){
 void Sphere::generate(){
 	vertexes = (RANGE - 1) * RANGE * 2 + 2; //vrcholu na kouli je RANGE * RANGE * 2, +2 jsou za oba poly koule, 8 zabira kazdy bod
 
-	vertex_array  = new GLfloat[vertexes * 8 ];
+	vertex_array  = new GLfloat[vertexes * 8];
 
 	//uchovava, kolikaty vrchol prave zapisuji
 	int vertex_index = 0;

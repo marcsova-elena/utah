@@ -64,7 +64,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
-	/*kolize*/
+	/* kolize tanku */
 	for(int i = 0;i < POCETBOXU;i++)	//s boxy
 		if(areColliding(box[i]->getOBB(), tank_body->getOBB()))
 		{
@@ -83,6 +83,17 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			pos += collisionAxis(borders[i]->getOBB(), tank_body->getOBB());
 			tank->setPosition(pos);
 		}
+
+	/* kolize střely */
+//	for(shotsS = shots.begin(); shotsS != shots.end(); shotsS++)
+//		for (int j = 0; j < POCETBOXU; j++)
+//			if(areColliding(box[j]->getOBB(), shots.getOBS())) //jak procházet list? shots[i]?
+//			{
+
+//			}
+
+
+
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/

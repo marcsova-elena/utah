@@ -15,6 +15,7 @@ private:
 
 public:
 	Sphere(float radius = 1);
+	OBS getOBS();
 
 private:
 	void addTriangle(int &index, int n_th_node);

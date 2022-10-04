@@ -22,6 +22,11 @@ struct OBP
 	glm::vec3 axisX, axisY, axisZ;
 	glm::vec3 axisN, axisS, axisW, axisE;
 };
+struct OBS
+{
+	glm::vec3 pos;
+	float radius;
+};
 
 class Shape
 {

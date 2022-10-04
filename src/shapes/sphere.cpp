@@ -103,3 +103,12 @@ void Sphere::addVert(glm::vec3 pos, int &index, const float uv_x, const float uv
 		vertex_array[index++] = i;
 }
 
+OBS Sphere::getOBS()	//ziskani informaci k naslednemu vypocitani kolize
+{
+	OBS obs;
+	glm::mat4 mat4 = getMatrix();
+	obs.pos = mat4 * glm::vec4(0, 0, 0, 1);
+	obs.radius = glm::length(mat4[0]);
+
+	return obs;
+}

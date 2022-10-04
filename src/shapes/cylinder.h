@@ -7,11 +7,10 @@
 class Cylinder: public Shape
 {
 private:
-	GLfloat *vertex_array;
-	GLint *index_array;
 	int vertexes;
 public:
-	Cylinder();
+	Cylinder(int width = 10, int height = 2);
+	void generate(int height,int width);
 };
 
 #endif // CYLINDER_H

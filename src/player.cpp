@@ -204,6 +204,7 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 			{
 				pos = portals[i]->connectedPortal->position;
 				tank_body->yaw = portals[i]->connectedPortal->yaw;
+				tank_head->yaw = portals[i]->connectedPortal->yaw;
 			}
 		}
 	}

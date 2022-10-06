@@ -25,7 +25,7 @@ public:
 	Box* tank_barrel;
 
 	std::list<Projectile*> shots;
-	std::list<Projectile*>::iterator shotsS; //zkouska zatim
+	std::list<Projectile*>::iterator it; //zkouska zatim
 
 	glm::vec3 pos;
 	glm::vec3 velocity = {0,0,0};

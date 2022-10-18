@@ -65,22 +65,35 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
 	/*kolize*/
+	OBB tankOBB = tank_body->getOBB();
 	for(int i = 0;i < POCETBOXU;i++)	//s boxy
-		if(areColliding(box[i]->getOBB(), tank_body->getOBB()))
+		if(areColliding(box[i]->getOBB(), tankOBB))
 		{
-			pos += collisionAxis(box[i]->getOBB(), tank_body->getOBB());
+			pos += collisionAxis(box[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
 		}
 	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
-		if(areColliding(pyramid[i]->getOBP(), tank_body->getOBB()))
+		if(areColliding(pyramid[i]->getOBP(), tankOBB))
 		{
-			pos += collisionAxis(pyramid[i]->getOBP(), tank_body->getOBB());
+			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
 			tank->setPosition(pos);
 		}
-	for(int i = 0; i < 4; i++)	//se zdmi areny
-		if(areColliding(borders[i]->getOBB(true), tank_body->getOBB()))
+	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
+	{
+		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
+		for(int j = 0;j < 3;j++)
 		{
-			pos += collisionAxis(borders[i]->getOBB(), tank_body->getOBB());
+			if(areColliding(portalOBB[j], tankOBB))
+			{
+				pos += collisionAxis(portalOBB[j], tankOBB);
+				tank->setPosition(pos);
+			}
+		}
+	}
+	for(int i = 0; i < 4; i++)	//se zdmi areny
+		if(areColliding(borders[i]->getOBB(true), tankOBB))
+		{
+			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
 		}
 	/*
@@ -202,9 +215,9 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 			float d2 = portals[i]->distance(pos + glm::vec3(speed_x, 0, speed_z));	//tank po framu
 			if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je tank po posunu za portalem (z obou stran)
 			{
+
 				pos = portals[i]->connectedPortal->position;
-				tank_body->yaw = portals[i]->connectedPortal->yaw;
-				tank_head->yaw = portals[i]->connectedPortal->yaw;
+				tank->rotate(0, 0, portals[i]->connectedPortal->yaw);
 			}
 		}
 	}

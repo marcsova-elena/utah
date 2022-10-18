@@ -231,8 +231,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals);
-		player->bulletMovement(delta, worldSize);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, worldSize);
 	}
 }
 

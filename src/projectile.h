@@ -1,18 +1,18 @@
 #ifndef PROJECTILE_H
 #define PROJECTILE_H
-#include "shape.h"
+#include "sphere.h"
 #include <GL/glew.h>
 #include <glm/ext.hpp>
 
 class Projectile
 {
-private:
+public:
+	float shot_speed = 75;
 	glm::vec3 shot_direct;
 	glm::vec3 pos;
-	float shot_speed = 75;
-public:
-	Shape *projectile;
+	Sphere *projectile;
 	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos);
+
 	bool move(const int world_size, double dt);
 	bool outOfBoundary(const int world_size);
 };

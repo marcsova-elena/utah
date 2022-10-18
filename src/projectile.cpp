@@ -1,5 +1,4 @@
 #include "projectile.h"
-#include "sphere.h"
 #include "box.h"
 #include "math.h"
 
@@ -41,3 +40,5 @@ bool Projectile::move(const int world_size, double dt)
 	}
 	return false;
 }
+
+

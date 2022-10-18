@@ -88,13 +88,13 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	//projectile nemá getOBS; asi by měl dědit od od sphere, aby to tam bylo automaticky i s pos atd.
 
-	for(it = shots.begin(); it != shots.end(); it++)
-		for (int j = 0; j < POCETBOXU; j++)
-			if(areColliding(box[j]->getOBB(), (*it)->getOBS())) //jak procházet list? shots[i]?
-			{
-				pos += collisionAxis(box[j]->getOBB(), (*it)->getOBS());
-				(*it)->pos = pos;
-			}
+//	for(it = shots.begin(); it != shots.end(); it++)
+//		for (int j = 0; j < POCETBOXU; j++)
+//			if(areColliding(box[j]->getOBB(), (*it)->getOBS())) //jak procházet list? shots[i]?
+//			{
+//				pos += collisionAxis(box[j]->getOBB(), (*it)->getOBS());
+//				(*it)->pos = pos;
+//			}
 
 
 

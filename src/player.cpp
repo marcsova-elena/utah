@@ -66,18 +66,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	/*kolize*/
 	OBB tankOBB = tank_body->getOBB();
-	for(int i = 0;i < POCETBOXU;i++)	//s boxy
-		if(areColliding(box[i]->getOBB(), tankOBB))
-		{
-			pos += collisionAxis(box[i]->getOBB(), tankOBB);
-			tank->setPosition(pos);
-		}
-	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
-		if(areColliding(pyramid[i]->getOBP(), tankOBB))
-		{
-			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
-			tank->setPosition(pos);
-		}
 	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
 	{
 		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
@@ -90,6 +78,22 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			}
 		}
 	}
+
+	teleport(portals, POCETPORTALU);	//teleportace skrz portal
+
+	for(int i = 0;i < POCETBOXU;i++)	//s boxy
+		if(areColliding(box[i]->getOBB(), tankOBB))
+		{
+			pos += collisionAxis(box[i]->getOBB(), tankOBB);
+			tank->setPosition(pos);
+		}
+	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
+		if(areColliding(pyramid[i]->getOBP(), tankOBB))
+		{
+			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
+			tank->setPosition(pos);
+		}
+
 	for(int i = 0; i < 4; i++)	//se zdmi areny
 		if(areColliding(borders[i]->getOBB(true), tankOBB))
 		{
@@ -113,8 +117,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 	jump(dt);
-
-	teleport(portals, POCETPORTALU);
 
 	//update pozice - posunuti tanku ve hre
 	tank->setPosition(pos);

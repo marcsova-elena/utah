@@ -217,7 +217,8 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 			{
 
 				pos = portals[i]->connectedPortal->position;
-				tank->rotate(0, 0, portals[i]->connectedPortal->yaw);
+				tank_body->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+				turret->rotate(turret->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
 			}
 		}
 	}

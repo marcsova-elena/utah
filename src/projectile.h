@@ -7,7 +7,7 @@
 class Projectile
 {
 public:
-	float shot_speed = 75;
+	float shot_speed = 25;
 	glm::vec3 shot_direct;
 	glm::vec3 pos;
 	Sphere *projectile;

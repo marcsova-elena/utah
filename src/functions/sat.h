@@ -18,4 +18,9 @@ float collisionSize(const glm::vec3 &distance, const OBB& box, const OBS& sphere
 bool areColliding(const OBB &box, const OBS &sphere);
 glm::vec3 collisionAxis(const OBB &box, const OBS &sphere);
 
+//PYRAMIDA X KOULE
+float collisionSize(const glm::vec3 &distance, const OBP& pyramid, const OBS& sphere, glm::vec3 projectedAxis);
+bool areColliding(const OBP &pyramid, const OBS &sphere);
+glm::vec3 collisionAxis(const OBP &pyramid, const OBS &sphere);
+
 #endif // SAT_H

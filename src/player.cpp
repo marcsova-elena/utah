@@ -84,20 +84,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tank->setPosition(pos);
 		}
 
-	/* kolize střel s boxy */
-	for(it = shots.begin(); it != shots.end(); it++)
-		for (int i = 0; i < POCETBOXU; i++)
-			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBS()))
-			{
-				//znič kouli
-				delete (*it)->projectile;
-
-
-				//odrážej střely (k použití při nějaké vlajce
-				//(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
-			}
-
-
 	/*
 	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
 	*/
@@ -122,10 +108,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	tank->setPosition(pos);
 
 	followingCam->playerFollow(this);
-
-
-	//hýbej střely
-	bulletMovement(dt, world_size);
 
 }
 
@@ -200,15 +182,54 @@ void Player::jump(double dt)
 		velocity.y = 0;
 	}
 }
-void Player::bulletMovement(double dt, const int world_size)
+
+//double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box* box[],
+//					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], const int world_size
+
+//jak se maj chovat kulky před teleportem a hranicí?
+void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], const int world_size)
 {
-	for(auto s = shots.begin();s != shots.end();s++)
+	/* samostatnej pohyb */
+	for(it = shots.begin(); it != shots.end(); it++)
 	{
-		if((*s)->move(world_size, dt))
-		{
-			s = shots.erase(s);
-		}
+		(*it)->move(world_size, dt);
+
+//		if((*it)->move(world_size, dt))
+//		{
+//			it = shots.erase(it);
+//		}
 	}
+
+	/* kolize střel s boxy */
+	for (int i = 0; i < POCETBOXU; i++)
+		for (it = shots.begin(); it != shots.end(); it++)
+			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBS()))
+			{
+				/* znič střelu */
+//				delete *it;
+//				it = shots.erase(it);
+//				it--;
+
+				/* odrážej střely (k použití při nějaké vlajce */
+				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
+			}
+
+	/* kolize střel s pyramidami */     //nefunguje - asi špatný osy (nelítá to nahoru, občas to zarohem zahne)
+//	for (int i = 0; i < POCETPYRAMID; i++)
+//		for (it = shots.begin(); it != shots.end(); it++)
+//			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBS()))
+//			{
+//				/* znič střelu */
+////				delete *it;
+////				it = shots.erase(it);
+////				it--;
+
+//				/* odrážej střely (k použití při nějaké vlajce */
+//				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
+//			}
+
+
+
 }
 void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace tanku skrz portal
 {

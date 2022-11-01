@@ -5,6 +5,8 @@
 #include "quad.h"
 #include "group.h"
 
+#include <array>
+
 class Teleport : public Group
 {
 public:
@@ -13,6 +15,7 @@ public:
 	Quad* portal_gate;
 	Teleport* connectedPortal;
 	float distance(glm::vec3 pos);
+	std::array<OBB, 3> getOBB();
 };
 
 #endif // TELEPORT_H

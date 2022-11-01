@@ -31,16 +31,17 @@ public:
 	glm::vec3 pos;
 	glm::vec3 velocity = {0,0,0};
 	float speed_x, speed_z;	//o kolik se posune tank na x a z
-	float speed;	//cosnt
+	float speed;	//const
 	float turret_speed = 0.04;	//0.04
 	float tank_body_return_speed = 0.01;
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4], Teleport *portals[]);
+	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4],
+		Teleport *portals[], const int world_size);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
-	void bulletMovement(double dt, const int world_size);
+	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], const int world_size);
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);
 

@@ -112,3 +112,4 @@ OBS Sphere::getOBS()	//ziskani informaci k naslednemu vypocitani kolize
 
 	return obs;
 }
+

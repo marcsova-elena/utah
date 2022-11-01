@@ -1,5 +1,4 @@
 #include "projectile.h"
-#include "sphere.h"
 #include "box.h"
 #include "math.h"
 
@@ -32,12 +31,16 @@ bool Projectile::move(const int world_size, double dt)
 	 * Tady urcite bude nejaka super husta fyzika pohybu strely.
 	 * Zatim jen prachobycejne nasobeni smeru a rychlosti.
 	 */
-	pos += shot_speed*shot_direct*dt;
+	pos += shot_speed * shot_direct * dt;
 	projectile->setPosition(pos);
-	if(outOfBoundary(world_size + projectile->scale.x))	//kulka mimo svět
-	{
-		delete projectile;
-		return true;
-	}
+
+	/* možná hodit do player->bulletMovementu, at' můžu měnit, co se s tím dělá */
+//	if(outOfBoundary(world_size + projectile->scale.x))	//kulka mimo svět
+//	{
+//		delete projectile;
+//		return true;
+//	}
 	return false;
 }
+
+

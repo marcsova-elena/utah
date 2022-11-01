@@ -146,8 +146,8 @@ glm::vec3 collisionAxis(const OBP& pyramid, const OBB& box)	//musí být vybrán
 }
 
 /*
-* BOX X KOULE
-*/
+ * BOX X KOULE
+ */
 
 float collisionSize(const glm::vec3& distance, const OBB &box, const OBS &sphere, glm::vec3 projectedAxis)	//jak moc jsou v sobe na danou osu
 {
@@ -192,6 +192,77 @@ glm::vec3 collisionAxis(const OBB& box, const OBS& sphere)	//musí být vybrána
 	{
 		aMin = cs;
 		collidedAxis = glm::dot(distance, box.axisZ) < 0 ? -box.axisZ : box.axisZ;
+	}
+	return collidedAxis * aMin;
+}
+
+
+/*
+ * PYRAMIDA X KOULE
+ */
+
+
+float collisionSize(const glm::vec3& distance, const OBP &pyramid, const OBS& sphere, glm::vec3 projectedAxis)	//jak moc jsou v sobe na danou osu
+{
+	float objproj;
+
+	glm::vec3 dist = sphere.pos - pyramid.pos;
+
+	float x = glm::dot(pyramid.size.x * pyramid.axisX, projectedAxis);
+	float y = glm::dot(pyramid.size.y * pyramid.axisY, projectedAxis);
+	float z = glm::dot(pyramid.size.z * pyramid.axisZ, projectedAxis);
+
+	if(glm::dot(dist, projectedAxis) > 0)
+		objproj = fabs(fmax(-y -x -z, fmax(-y -x + z , fmax(-y + x - z, fmax(y, -y + x + z)))));
+	else
+		objproj = fabs(fmin(-y -x -z, fmin(-y -x + z , fmin(-y + x - z, fmin(y, -y + x + z)))));
+
+	objproj += fabs(sphere.radius);
+
+	float projLenght = fabs(glm::dot(distance, projectedAxis));
+	return objproj - projLenght;
+}
+bool areColliding(const OBP& pyramid, const OBS& sphere)	//jestli existuje 3d kolize mezi objekty
+{
+	glm::vec3 distance = sphere.pos - pyramid.pos;	//aby se nepocitalo nekolikrat
+	if(collisionSize(distance, pyramid, sphere, pyramid.axisN) < 0 ||
+		collisionSize(distance, pyramid, sphere, pyramid.axisS) < 0 ||
+		collisionSize(distance, pyramid, sphere, pyramid.axisW) < 0 ||
+		collisionSize(distance, pyramid, sphere, pyramid.axisE) < 0 ||
+		collisionSize(distance, pyramid, sphere, distance) < 0 ||
+		collisionSize(distance, pyramid, sphere, glm::cross(distance, pyramid.axisN)) < 0 ||
+		collisionSize(distance, pyramid, sphere, glm::cross(distance, pyramid.axisS)) < 0 ||
+		collisionSize(distance, pyramid, sphere, glm::cross(distance, pyramid.axisW)) < 0 ||
+		collisionSize(distance, pyramid, sphere, glm::cross(distance, pyramid.axisE)) < 0)
+		return false;
+
+	return true;
+}
+glm::vec3 collisionAxis(const OBP& pyramid, const OBS& sphere)	//musí být vybrána osa s nejmenší vzdáleností (nejprve musí být nějaká kolize -> areColliding)
+{
+	float aMin = MAXFLOAT;
+	float cs;	//ulozim collision size abych nemusela pocitat vickrat
+	glm::vec3 collidedAxis;
+	glm::vec3 distance = sphere.pos - pyramid.pos;
+	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisN)) > 0 && cs < aMin)
+	{
+		aMin = cs;
+		collidedAxis = pyramid.axisZ;
+	}
+	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisW)) > 0 && cs < aMin)
+	{
+		aMin = cs;
+		collidedAxis = -pyramid.axisX;
+	}
+	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisS)) > 0 && cs < aMin)
+	{
+		aMin = cs;
+		collidedAxis = -pyramid.axisZ;
+	}
+	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisE)) > 0 && cs < aMin)
+	{
+		aMin = cs;
+		collidedAxis = pyramid.axisX;
 	}
 	return collidedAxis * aMin;
 }

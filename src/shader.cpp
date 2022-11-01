@@ -131,7 +131,18 @@ void Shader::changeVec2(glm::vec2 vec, char * name)
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform2f(loc, vec.x, vec.y);
 }
-
+void Shader::texture(Texture *texture, char* name)
+{
+	texture->bind();
+	GLint loc = glGetUniformLocation(shader_program, name);
+	glUniform1i(loc, texture->pUnit - GL_TEXTURE0);
+}
+void Shader::texture(Cubemap *cubemap, char *name)
+{
+	cubemap->bind();
+	GLint loc = glGetUniformLocation(shader_program, name);
+	glUniform1i(loc, cubemap->pUnit - GL_TEXTURE0);
+}
 void Shader::use()
 {
 	glUseProgram(shader_program);

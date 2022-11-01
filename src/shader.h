@@ -3,6 +3,8 @@
 #include <GL/glew.h>
 #include <glm/glm.hpp>
 #include <stdio.h>
+#include "texture.h"
+#include "cubemap.h"
 
 class Shader
 {
@@ -20,6 +22,8 @@ public:
 	void changeMat4(glm::mat4 model, char * name);
 	void changeVec3(glm::vec3 model, char * name);
 	void changeVec2(glm::vec2 model, char * name);
+	void texture(Texture* texture, char *name);
+	void texture(Cubemap* cubemap, char *name);
 	void use();
 };
 

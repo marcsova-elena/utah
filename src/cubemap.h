@@ -8,8 +8,8 @@ class Cubemap
 {
 public:
 	unsigned int texture;
-
-	Cubemap(const char *pathToFile);
+	GLenum pUnit;
+	Cubemap(const char *pathToFile, GLenum pUnit = GL_TEXTURE0);
 
 	void bind();
 };

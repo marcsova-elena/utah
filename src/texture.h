@@ -6,10 +6,11 @@
 
 class Texture
 {
-public:
+private:
 	unsigned int texture;
-
-	Texture(const char *pathToFile, GLint reuse = GL_REPEAT);
+public:
+	GLenum pUnit;
+	Texture(const char *pathToFile, GLenum pUnit = GL_TEXTURE0, GLint reuse = GL_REPEAT);
 
 	void bind();
 };

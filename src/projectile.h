@@ -9,7 +9,7 @@ class Projectile
 private:
 	glm::vec3 shot_direct;
 	glm::vec3 pos;
-	float shot_speed = 75;
+	float shot_speed = 150;
 public:
 	Shape *projectile;
 	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos);

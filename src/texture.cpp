@@ -1,11 +1,13 @@
 #include "texture.h"
 
-Texture::Texture(const char* pathToFile, GLint reuse)
+Texture::Texture(const char* pathToFile, GLenum pUnit, GLint reuse)
 {
 	printf("Loading Texture: %s\n", pathToFile);
 	glGenTextures(1, &texture);
 
 	//aktivuje texturu
+	glActiveTexture(pUnit);
+	this->pUnit = pUnit;
 	glBindTexture(GL_TEXTURE_2D, texture);
 
 	//jen dva smery
@@ -29,7 +31,7 @@ Texture::Texture(const char* pathToFile, GLint reuse)
 	}
 
 	/* Nahrajeme obrázek do textury v grafické kartě a vygenerujeme mipmapy. */
-	glTexImage2D(GL_TEXTURE_2D, 0, nrChannels == 4 ? GL_RGBA : GL_RGB, width, height, 0, nrChannels == 4 ? GL_RGBA : GL_RGB, GL_UNSIGNED_BYTE, data);
+	glTexImage2D(GL_TEXTURE_2D, 0, nrChannels == 3 ? GL_RGB : (nrChannels == 4 ? GL_RGBA : GL_RED), width, height, 0, nrChannels == 3 ? GL_RGB : (nrChannels == 4 ? GL_RGBA : GL_RED), GL_UNSIGNED_BYTE, data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 8.0f);
 	stbi_image_free(data);
@@ -38,5 +40,6 @@ Texture::Texture(const char* pathToFile, GLint reuse)
 //aktivovani textury
 void Texture::bind()
 {
+	glActiveTexture(pUnit);
 	glBindTexture(GL_TEXTURE_2D, texture);
 }

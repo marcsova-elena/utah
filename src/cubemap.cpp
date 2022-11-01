@@ -1,9 +1,11 @@
 #include "cubemap.h"
 
-Cubemap::Cubemap(const char *pathToFile)
+Cubemap::Cubemap(const char *pathToFile, GLenum pUnit)
 {
 	printf("Loading Cubemap: %s\n", pathToFile);
 	glGenTextures(1, &texture);
+	glActiveTexture(pUnit);
+	this->pUnit = pUnit;
 	glBindTexture(GL_TEXTURE_CUBE_MAP, texture);	//aktivace textury
 
 	//pro vsechny dimenze
@@ -37,5 +39,6 @@ Cubemap::Cubemap(const char *pathToFile)
 
 void Cubemap::bind()
 {
+	glActiveTexture(pUnit);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, texture);
 }

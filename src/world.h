@@ -42,12 +42,14 @@ public:
 	Texture* tank_texture_light;
 	Texture* tank_texture_dark;
 	Texture* pFrame_texture;
+	Texture* moss_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;
 	Shader* png_shader;
 	Shader* portal_gate_shader;
 	Shader* pyramid_shader;
+	Shader* moss_shader;
 
 	Player* player;
 

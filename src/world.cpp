@@ -10,6 +10,7 @@ World::World(int size) //vytvoř objekty
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
 	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
+	moss_shader = new Shader("src/shaders/shading.vert", "src/shaders/mossShader.frag");
 
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
@@ -19,6 +20,7 @@ World::World(int size) //vytvoř objekty
 	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
 	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
 	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
+	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -152,11 +154,19 @@ void World::draw(double dt)
 		pyramid[i]->draw(pyramid_shader, cam);
 	}
 
+	moss_shader->use();
+	moss_shader->texture(brick_texture, "bricktex");
+	moss_shader->texture(moss_texture, "mosstex");
+
+	for (int i = 0; i < POCETBOXU; i++)
+	{
+		box[i]->draw(moss_shader, cam);
+	}
+
 	//lightShader CAST
 	lightShader->use();
-	brick_texture->bind();	//vykreslovani brick texturou
+	//brick_texture->bind();	//vykreslovani brick texturou
 
-	/*kreslení box*/
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
 	lightShader->changeVec3({0.937, 0.729, 0.035},"material.specular");
@@ -168,13 +178,8 @@ void World::draw(double dt)
 	lightShader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	lightShader->changeVec3(cam->position,"viewPos");
 
-	for (int i = 0; i < POCETBOXU; i++)
-	{
-		box[i]->draw(lightShader, cam);
-	}
-
 	//tank
-	tank_texture_light->bind();
+	lightShader->texture(tank_texture_light, "texture_map");
 	player->draw(lightShader, cam);
 
 	//strely
@@ -184,7 +189,7 @@ void World::draw(double dt)
 	}
 
 	/* ground */
-	ground_texture->bind();
+	lightShader->texture(ground_texture, "texture_map");
 	lightShader->changeVec2({20,20},"uv_resize"); //zmen uv souradnice zeme
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
@@ -193,7 +198,7 @@ void World::draw(double dt)
 	lightShader->changeVec2({1, 1},"uv_resize"); //zmen uv souradnice zeme
 
 	/* borders */
-	wall_texture->bind();
+	lightShader->texture(wall_texture, "texture_map");
 	lightShader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice zeme
 	for (int i = 0; i < 4; i++)
 	{
@@ -203,7 +208,7 @@ void World::draw(double dt)
 	lightShader->changeVec2({1, 1},"uv_resize");
 
 	/* portaly */
-	pFrame_texture->bind();
+	lightShader->texture(pFrame_texture, "texture_map");
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
 		portals[i]->portal_frame->draw(lightShader, cam);
@@ -217,8 +222,8 @@ void World::draw(double dt)
 	}
 
 	/* grass */
-	grass_texture->bind();
 	png_shader->use();
+	png_shader->texture(grass_texture, "diffuse_map");
 	png_shader->changeInt(worldSize - 4, "worldSize");
 	grass->drawInstanced(png_shader, cam, POCETTRSU);
 }
@@ -252,12 +257,14 @@ World::~World()
 	delete wall_texture;
 	delete brick_texture;
 	delete border_texture;
+	delete moss_texture;
 
 	delete lightShader;
 	delete cubemap_shader;
 	delete png_shader;
 	delete portal_gate_shader;
 	delete pyramid_shader;
+	delete moss_shader;
 
 	delete player;
 }

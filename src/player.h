@@ -14,6 +14,7 @@ class Player
 
 private:
 	bool inAir = false;
+	double deltaTurret = 0;
 public:
 	Player();
 	~Player();

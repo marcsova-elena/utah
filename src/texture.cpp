@@ -31,7 +31,8 @@ Texture::Texture(const char* pathToFile, GLenum pUnit, GLint reuse)
 	}
 
 	/* Nahrajeme obrázek do textury v grafické kartě a vygenerujeme mipmapy. */
-	glTexImage2D(GL_TEXTURE_2D, 0, nrChannels == 3 ? GL_RGB : (nrChannels == 4 ? GL_RGBA : GL_RED), width, height, 0, nrChannels == 3 ? GL_RGB : (nrChannels == 4 ? GL_RGBA : GL_RED), GL_UNSIGNED_BYTE, data);
+	int format = nrChannels == 4 ? GL_RGBA : (nrChannels == 3 ? GL_RGB : GL_RED);
+	glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 8.0f);
 	stbi_image_free(data);

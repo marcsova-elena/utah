@@ -46,6 +46,7 @@ public:
 	Texture* pFrame_texture;
 	Texture* moss_texture;
 	Texture* box_texture;
+	Texture* boxBorder_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;

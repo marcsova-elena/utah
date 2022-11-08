@@ -49,13 +49,14 @@ void main()
 	vec4 brickColor, mossColor, resultColor;
 	brickColor = texture(bricktex, uv);
 	mossColor = texture(mosstex, uv);
-	if(normal.g > 0 && normal.g < 2)
-	    resultColor = brickColor;
-	else if(mossColor.r < 0.7)
-	    resultColor = brickColor;
+
+	if((normal.g > 0 && normal.g < 2) || mossColor.r < 0.1) /* když je málo mechu */
+		resultColor = brickColor;
 	else
 	{
-	    resultColor = mossColor * vec4(0, 0.2, 0, 1);	//0, 0.2, 0, 1
+		float gb = 2;
+		resultColor = brickColor - mossColor * vec4(0.75/gb, 0.5/gb, 0.75/gb, 1);
 	}
-	FragColor = resultColor * vec4(result, 1.0);
+
+    FragColor = resultColor * vec4(result, 1.0);
 }

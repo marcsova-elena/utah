@@ -31,6 +31,8 @@ public:
 
 	Box* skybox;
 
+	Box* krabice;
+
 	Camera* cam;
 
 	Cubemap* sky_texture;
@@ -43,6 +45,7 @@ public:
 	Texture* tank_texture_dark;
 	Texture* pFrame_texture;
 	Texture* moss_texture;
+	Texture* box_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;
@@ -50,6 +53,7 @@ public:
 	Shader* portal_gate_shader;
 	Shader* pyramid_shader;
 	Shader* moss_shader;
+	Shader* box_shader;
 
 	Player* player;
 

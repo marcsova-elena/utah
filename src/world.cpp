@@ -11,6 +11,7 @@ World::World(int size) //vytvoř objekty
 	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
 	moss_shader = new Shader("src/shaders/shading.vert", "src/shaders/mossShader.frag");
+	box_shader = new Shader("src/shaders/shading.vert", "src/shaders/boxShader.frag");
 
 	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
@@ -21,6 +22,7 @@ World::World(int size) //vytvoř objekty
 	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
 	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
 	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
+	box_texture = new Texture("data/container2.png");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -51,6 +53,11 @@ World::World(int size) //vytvoř objekty
 
 	//skybox
 	skybox = new Box();
+
+	//krabice
+	krabice = new Box();
+	krabice->setScale(10);
+	krabice->setPosition(0, krabice->scale.y, 0);
 
 	/* vytvoř budovy */
 	for (int i = 0; i < POCETBOXU; i++)
@@ -226,6 +233,24 @@ void World::draw(double dt)
 	png_shader->texture(grass_texture, "diffuse_map");
 	png_shader->changeInt(worldSize - 4, "worldSize");
 	grass->drawInstanced(png_shader, cam, POCETTRSU);
+
+
+	//krabice
+	box_shader->use();
+	box_shader->texture(box_texture, "texture_map");
+	box_shader->changeVec2({1, 1},"uv_resize");
+	box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	box_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	box_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	box_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	box_shader->changeVec3({1, 1, 1},"light.specular");
+
+	box_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	box_shader->changeVec3(cam->position,"viewPos");
+	krabice->draw(box_shader, cam);
+
 }
 
 void World::update(double delta)

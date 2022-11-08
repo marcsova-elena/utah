@@ -23,6 +23,7 @@ World::World(int size) //vytvoř objekty
 	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
 	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
 	box_texture = new Texture("data/container2.png");
+	boxBorder_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -250,6 +251,7 @@ void World::draw(double dt)
 	//krabice
 	box_shader->use();
 	box_shader->texture(box_texture, "texture_map");
+	box_shader->texture(boxBorder_texture, "border_map");
 	box_shader->changeVec2({1, 1},"uv_resize");
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -257,7 +259,7 @@ void World::draw(double dt)
 
 	box_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
 	box_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	box_shader->changeVec3({1, 1, 1},"light.specular");
+	box_shader->changeVec3({10, 10, 10},"light.specular");
 
 	box_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	box_shader->changeVec3(cam->position,"viewPos");

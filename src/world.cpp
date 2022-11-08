@@ -142,7 +142,7 @@ void World::draw(double dt)
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
 
-	pyramid_shader->changeVec3({0.5, 0.5, 0.5},"light.ambient");
+	pyramid_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
 	pyramid_shader->changeVec3({0.3, 0.3, 0.3},"light.diffuse");
 	pyramid_shader->changeVec3({1, 1, 1},"light.specular");
 
@@ -155,8 +155,20 @@ void World::draw(double dt)
 	}
 
 	moss_shader->use();
+
 	moss_shader->texture(brick_texture, "bricktex");
 	moss_shader->texture(moss_texture, "mosstex");
+
+	moss_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	moss_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	moss_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	moss_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
+	moss_shader->changeVec3({0.4, 0.4, 0.4},"light.diffuse");
+	moss_shader->changeVec3({1, 1, 1},"light.specular");
+
+	moss_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	moss_shader->changeVec3(cam->position,"viewPos");
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
@@ -268,3 +280,18 @@ World::~World()
 
 	delete player;
 }
+/*
+	moss_shader->changeVec3({1, 1, 1},"material.ambient");
+	moss_shader->changeVec3({1, 1, 1},"material.diffuse");
+	moss_shader->changeVec3({1, 1, 1},"material.specular");
+
+	moss_shader->changeVec3({2, 2, 2},"light.ambient");
+	moss_shader->changeVec3({2.7, 2.7, 2.7},"light.diffuse");
+	moss_shader->changeVec3({1, 1, 1},"light.specular");
+
+	moss_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	moss_shader->changeVec3(cam->position,"viewPos");
+
+	moss_shader->texture(brick_texture, "bricktex");
+	moss_shader->texture(moss_texture, "mosstex");
+*/

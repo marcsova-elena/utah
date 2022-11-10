@@ -34,7 +34,6 @@ World::World(int size) //vytvoř objekty
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
 	ground->rotate(90, false, true, false);
-
 	ground->setScale(worldSize, worldSize, 1);
 
 	for (int i = 0; i < 4; i++)
@@ -50,23 +49,23 @@ World::World(int size) //vytvoř objekty
 			borders[i]->setPosition(0, 10, worldSize * pow(-1, i));
 	}
 
+	//tráva
 	grass = new Quad();
 
 	//skybox
 	skybox = new Box();
 
-	//krabice
-	krabice = new Box();
-	krabice->setScale(10);
-	krabice->setPosition(0, krabice->scale.y, 0);
 
-	/* vytvoř budovy */
+	emptyDistance = 50; //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
+
+	/* vytvoř budovy (boxy) */
 	for (int i = 0; i < POCETBOXU; i++)
 	{
 		int height = rand() % 3 * 5 + 8;	//min byl 10
 		int radius = (rand() % 10) + 10; //velikost objektu (pouze souřadnice x a z)
-		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
-		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int worldSizeRad = worldSize - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+		int positionX = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
+		int positionZ = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 
 		box[i] = new Box();
 		box[i]->setScale(radius, height, radius)->setPosition(positionX, height, positionZ);
@@ -84,8 +83,9 @@ World::World(int size) //vytvoř objekty
 	for (int i = 0; i < POCETPYRAMID; i++)
 	{
 		int radius = (rand() % 10) + 10; //velikost objektu
-		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
-		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int worldSizeRad = worldSize - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+		int positionX = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
+		int positionZ = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 
 		pyramid[i] = new Pyramid();
 		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
@@ -103,9 +103,9 @@ World::World(int size) //vytvoř objekty
 	for (int i = 0; i < POCETPORTALU; i++)
 	{
 		int radius = 8; //velikost objektu	//8
-
-		int positionX = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
-		int positionZ = (rand() % worldSize - sqrt(2) * radius) * pow(-1, rand() % 2);
+		int worldSizeRad = worldSize - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+		int positionX = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
+		int positionZ = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 
 		portals[i] = new Teleport(radius);
 		portals[i]->setPosition(positionX, 0, positionZ);
@@ -119,11 +119,18 @@ World::World(int size) //vytvoř objekty
 		}
 	}
 	/* parovani portalu */
-	for(int i = 0;i < POCETPORTALU; i+=2)
+	for(int i = 0; i < POCETPORTALU; i += 2)
 	{
-		portals[i]->connectedPortal = portals[i+1];
+		portals[i]->connectedPortal = portals[i + 1];
 		portals[i+1]->connectedPortal = portals[i];
 	}
+
+
+	//krabice
+	krabice = new Box();
+	krabice->setScale(10); //10
+	krabice->setPosition(krabice->scale.x * 2, krabice->scale.y, 0);
+
 }
 
 void World::draw(double dt)
@@ -297,6 +304,8 @@ World::~World()
 	delete brick_texture;
 	delete border_texture;
 	delete moss_texture;
+	delete box_texture;
+	delete boxBorder_texture;
 
 	delete lightShader;
 	delete cubemap_shader;
@@ -304,6 +313,7 @@ World::~World()
 	delete portal_gate_shader;
 	delete pyramid_shader;
 	delete moss_shader;
+	delete box_shader;
 
 	delete player;
 }

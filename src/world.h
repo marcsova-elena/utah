@@ -58,7 +58,7 @@ public:
 
 	Player* player;
 
-	int worldSize;
+	int worldSize, emptyDistance;
 	float angle = 0;
 
 	World(int size);

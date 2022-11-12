@@ -27,7 +27,7 @@ uniform vec2 uv_resize;
 out vec4 FragColor;
 
 uniform sampler2D texture_map;
-uniform sampler2D border_map;
+uniform sampler2D metal_map;
 
 void main()
 {
@@ -41,10 +41,8 @@ void main()
 	vec3 viewDir = viewPos - frag_pos;
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
-	vec3 borderColor = vec3(texture(border_map, uv));
-	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, 32) * borderColor;
-
-
+	vec3 metalColor = vec3(texture(metal_map, uv));
+	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, 32) * metalColor;
 
 	vec3 result = ambient + diffuse + specular;
 

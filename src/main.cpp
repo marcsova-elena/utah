@@ -212,8 +212,9 @@ int main()
 }
 
 /*todo :
- * 		zhezcit shape classu	-tak nejak done
-		zhezcit main
+ * 		zmenšovací okno hry? jako to má Tom
+ *
+ *
 		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
 
 		bug - propadnuti do zeme obcasny
@@ -221,5 +222,4 @@ int main()
 		hrac se muze zachytit za roh hranice a portnout se skrz
 		
 		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
-		grabnuti kurzoru na tlacitko
 */

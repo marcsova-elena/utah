@@ -38,15 +38,18 @@ public:
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* wall_texture;
+	Texture* wallMetal_texture;
 	Texture* brick_texture;
 	Texture* border_texture;
 	Texture* grass_texture;
 	Texture* tank_texture_light;
 	Texture* tank_texture_dark;
+	Texture* tank_texture_light_metal;
+	Texture* tank_texture_dark_metal;
 	Texture* pFrame_texture;
 	Texture* moss_texture;
 	Texture* box_texture;
-	Texture* boxBorder_texture;
+	Texture* boxMetal_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;

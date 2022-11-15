@@ -230,7 +230,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
 			}
 
-	/* kolize střel s pyramidami */     //nefunguje - asi špatný osy (nelítá to nahoru, občas to zarohem zahne)
+	/* kolize střel s pyramidami */
 	for (int i = 0; i < POCETPYRAMID; i++)
 		for (it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBS()))
@@ -244,6 +244,14 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
 			}
 
+	/* pokud střela vyletí hodně vysoko -> znič střelu */
+	for (it = shots.begin(); it != shots.end(); it++)
+		if((*it)->projectile->position.y > 50)
+		{
+				delete *it;
+				it = shots.erase(it);
+				it--;
+		}
 
 
 }

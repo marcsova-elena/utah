@@ -21,21 +21,22 @@ float collisionSize(const glm::vec3& distance, const OBB &obj1, const OBB& obj2,
 bool areColliding(const OBB& obj1, const OBB& obj2)	//jestli existuje 3d kolize mezi objekty
 {
 	glm::vec3 distance = obj2.pos - obj1.pos;	//aby se nepocitalo nekolikrat
-	if(collisionSize(distance, obj1, obj2, obj1.axisX) < 0 ||
-		collisionSize(distance, obj1, obj2, obj1.axisY) < 0 ||
-		collisionSize(distance, obj1, obj2, obj1.axisZ) < 0 ||
-		collisionSize(distance, obj1, obj2, obj2.axisX) < 0 ||
-		collisionSize(distance, obj1, obj2, obj2.axisY) < 0 ||
-		collisionSize(distance, obj1, obj2, obj2.axisZ) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisX, obj2.axisX)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisX, obj2.axisY)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisX, obj2.axisZ)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisY, obj2.axisX)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisY, obj2.axisY)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisY, obj2.axisZ)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisZ, obj2.axisX)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisZ, obj2.axisY)) < 0 ||
-		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisZ, obj2.axisZ)) < 0)
+	const float k = 0;
+	if(collisionSize(distance, obj1, obj2, obj1.axisX) < k ||
+		collisionSize(distance, obj1, obj2, obj1.axisY) < k ||
+		collisionSize(distance, obj1, obj2, obj1.axisZ) < k ||
+		collisionSize(distance, obj1, obj2, obj2.axisX) < k ||
+		collisionSize(distance, obj1, obj2, obj2.axisY) < k ||
+		collisionSize(distance, obj1, obj2, obj2.axisZ) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisX, obj2.axisX)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisX, obj2.axisY)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisX, obj2.axisZ)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisY, obj2.axisX)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisY, obj2.axisY)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisY, obj2.axisZ)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisZ, obj2.axisX)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisZ, obj2.axisY)) < k ||
+		collisionSize(distance, obj1, obj2, glm::cross(obj1.axisZ, obj2.axisZ)) < k )
 		return false;
 
 	return true;
@@ -92,26 +93,28 @@ float collisionSize(const glm::vec3& distance, const OBP &pyramid, const OBB& bo
 }
 bool areColliding(const OBP& pyramid, const OBB& box)	//jestli existuje 3d kolize mezi objekty
 {
+
+	const float k = 0.1;
 	glm::vec3 distance = box.pos - pyramid.pos;	//aby se nepocitalo nekolikrat
-	if(collisionSize(distance, pyramid, box, pyramid.axisN) < 0 ||
-		collisionSize(distance, pyramid, box, pyramid.axisW) < 0 ||
-		collisionSize(distance, pyramid, box, pyramid.axisS) < 0 ||
-		collisionSize(distance, pyramid, box, pyramid.axisE) < 0 ||
-		collisionSize(distance, pyramid, box, box.axisX) < 0 ||
-		collisionSize(distance, pyramid, box, box.axisY) < 0 ||
-		collisionSize(distance, pyramid, box, box.axisZ) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisN, box.axisX)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisN, box.axisY)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisN, box.axisZ)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisW, box.axisX)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisW, box.axisY)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisW, box.axisZ)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisS, box.axisX)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisS, box.axisY)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisS, box.axisZ)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisE, box.axisX)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisE, box.axisY)) < 0 ||
-		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisE, box.axisZ)) < 0)
+	if(collisionSize(distance, pyramid, box, pyramid.axisN) < k ||
+		collisionSize(distance, pyramid, box, pyramid.axisW) < k ||
+		collisionSize(distance, pyramid, box, pyramid.axisS) < k ||
+		collisionSize(distance, pyramid, box, pyramid.axisE) < k ||
+		collisionSize(distance, pyramid, box, box.axisX) < k ||
+		collisionSize(distance, pyramid, box, box.axisY) < k ||
+		collisionSize(distance, pyramid, box, box.axisZ) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisN, box.axisX)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisN, box.axisY)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisN, box.axisZ)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisW, box.axisX)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisW, box.axisY)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisW, box.axisZ)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisS, box.axisX)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisS, box.axisY)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisS, box.axisZ)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisE, box.axisX)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisE, box.axisY)) < k ||
+		collisionSize(distance, pyramid, box, glm::cross(pyramid.axisE, box.axisZ)) < k)
 		return false;
 
 	return true;

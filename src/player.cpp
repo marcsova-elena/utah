@@ -64,7 +64,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
-	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
 	/*kolize*/
 	OBB tankOBB = tank_body->getOBB();
@@ -86,7 +85,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	old_pos = pos;
 	for(int i = 0;i < POCETBOXU;i++){	//s boxy
-	for(int i = 0;i < POCETBOXU;i++)	//s boxy
 		if(areColliding(box[i]->getOBB(), tankOBB))
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);

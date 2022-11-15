@@ -15,6 +15,7 @@ class Player
 private:
 	bool inAir = false;
 	double deltaTurret = 0;
+	int bottom = 0;
 public:
 	Player();
 	~Player();
@@ -29,6 +30,7 @@ public:
 	std::list<Projectile*>::iterator it; //zkouska zatim
 
 	glm::vec3 pos;
+	glm::vec3 old_pos;
 	glm::vec3 velocity = {0,0,0};
 	float speed_x, speed_z;	//o kolik se posune tank na x a z
 	float speed;	//const

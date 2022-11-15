@@ -156,6 +156,7 @@ void Shape::makeDirty()
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací
 {
 	if(dirty){
+		dirty = false;
 
 		glm::mat4 model = glm::mat4();
 

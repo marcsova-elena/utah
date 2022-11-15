@@ -8,6 +8,7 @@
 #include "pyramid.h"
 #include "projectile.h"
 #include "teleport.h"
+#include "objloader.h"
 
 class Player
 {
@@ -21,9 +22,15 @@ public:
 
 	Group* tank;
 	Group* turret;
-	Box* tank_head;
-	Box* tank_body;
-	Box* tank_barrel;
+	ObjLoader* tank_head;
+	ObjLoader* tank_body;
+	Box* tank_collision_box;
+	//Box* tank_head;
+	//Box* tank_body;
+
+	Group* tankBlend;
+	ObjLoader *tankBodyBlend;
+	ObjLoader *tankHeadBlend;
 
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim

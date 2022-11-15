@@ -4,20 +4,43 @@
 
 Player::Player()
 {
+//	tank = new Group();
+//	turret = new Group(); //horní část (= hlava + hlaveň)
+//	tank_head = new Box(); //hlava
+//	tank_body = new Box(); //tělo - spodní kolize
+//	tank_barrel = new Box(); //hlaveň
+//	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
+//	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
+//	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
+//	tank->add(tank_body);
+//	turret->add(tank_head);
+//	turret->add(tank_barrel);
+//	tank->add(turret);
+//	tank->setPosition(0, 0, 0);
+//	w = s = a = d = shift = false;
+
+
 	tank = new Group();
-	turret = new Group();
-	tank_head = new Box();
-	tank_body = new Box();
-	tank_barrel = new Box();
-	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
-	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
+	turret = new Group(); //horní část (= hlava + hlaveň)
+	tank_head = new ObjLoader("data/blender/tank_vez.obj"); //hlava
+	tank_body = new ObjLoader("data/blender/tank_pasy2.obj"); //tělo - spodní kolize
+	tank_collision_box = new Box();
+	tank_collision_box->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
+
+	tank_head->setPosition(tank_body->position.x / 2, 0, 0);
 	tank->add(tank_body);
 	turret->add(tank_head);
-	turret->add(tank_barrel);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
 	w = s = a = d = shift = false;
+
+
+//	tankBodyBlend = new ObjLoader("data/blender/tank_pasy.obj");
+//	tankHeadBlend = new ObjLoader("data/blender/tank_vez.obj");
+//	tankBlend = new Group();
+
+
+
 }
 Player::~Player()
 {
@@ -65,7 +88,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
 	/*kolize*/
-	OBB tankOBB = tank_body->getOBB();
+	OBB tankOBB = tank_collision_box->getOBB();
 	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
 	{
 		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
@@ -172,7 +195,7 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
 
-		glm::vec3 shift = {0, tank_barrel->position.y, 0};
+		glm::vec3 shift = {0, tank_head->position.y, 0};
 		shots.push_back(new Projectile({
 											sin(glm::radians(turret->yaw)),
 											0,

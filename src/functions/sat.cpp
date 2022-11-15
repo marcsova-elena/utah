@@ -16,7 +16,7 @@ float collisionSize(const glm::vec3& distance, const OBB &obj1, const OBB& obj2,
 					fabs(glm::dot(obj2.size.y * obj2.axisY, projectedAxis)) +
 					fabs(glm::dot(obj2.size.z * obj2.axisZ, projectedAxis));
 	float projLenght = fabs(glm::dot(distance, projectedAxis));
-	return objproj - projLenght;
+	return  - projLenght + objproj;
 }
 bool areColliding(const OBB& obj1, const OBB& obj2)	//jestli existuje 3d kolize mezi objekty
 {

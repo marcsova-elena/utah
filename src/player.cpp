@@ -172,7 +172,11 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
 
-		glm::vec3 shift = {0, tank_barrel->position.y, 0};
+		glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y, cos(glm::radians(turret->yaw))};
+
+		shift.x *= tank_barrel->scale.z*2 + tank_head->scale.z;
+		shift.z *= tank_barrel->scale.z*2 + tank_head->scale.z;
+
 		shots.push_back(new Projectile({
 											sin(glm::radians(turret->yaw)),
 											0,
@@ -203,17 +207,29 @@ void Player::jump(double dt)
 //					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], const int world_size
 
 //jak se maj chovat kulky před teleportem a hranicí?
-void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], const int world_size)
+void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Teleport* portals[],const int world_size)
 {
 	/* samostatnej pohyb */
 	for(it = shots.begin(); it != shots.end(); it++)
 	{
 		(*it)->move(world_size, dt);
+		for(int i = 0;i < POCETPORTALU;i++)
+		{
+			glm::vec3 dist = portals[i]->position - (*it)->pos;
 
-//		if((*it)->move(world_size, dt))
-//		{
-//			it = shots.erase(it);
-//		}
+			if((dist.x*dist.x + dist.z*dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+			{
+				float d1 = portals[i]->distance((*it)->pos);	//vzdalenost stredu kulky od primky tvorici portal
+				float d2 = portals[i]->distance((*it)->pos + (*it)->deltaShot);	//kulka po framu
+				if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je kulka po posunu za portalem (z obou stran)
+				{
+
+					(*it)->pos += portals[i]->connectedPortal->position - portals[i]->position;
+					(*it)->shot_direct = glm::vec3(sin(glm::radians(portals[i]->connectedPortal->yaw)), (*it)->shot_direct.y, cos(glm::radians(portals[i]->connectedPortal->yaw)));
+					//(*it)->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+				}
+			}
+		}
 	}
 
 	/* kolize střel s boxy */

@@ -247,22 +247,22 @@ glm::vec3 collisionAxis(const OBP& pyramid, const OBS& sphere)	//musí být vybr
 	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisN)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = pyramid.axisZ;
+		collidedAxis = pyramid.axisN;
 	}
 	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisW)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = -pyramid.axisX;
+		collidedAxis = -pyramid.axisW;
 	}
 	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisS)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = -pyramid.axisZ;
+		collidedAxis = -pyramid.axisS;
 	}
 	if((cs = collisionSize(distance, pyramid, sphere, pyramid.axisE)) > 0 && cs < aMin)
 	{
 		aMin = cs;
-		collidedAxis = pyramid.axisX;
+		collidedAxis = pyramid.axisE;
 	}
 	return collidedAxis * aMin;
 }

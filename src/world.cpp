@@ -135,6 +135,12 @@ void World::draw(double dt)
 	glDepthMask(GL_TRUE);	//zapnuti z-bufferu
 	cam->view = cam_view_bak;
 
+	/* grass */
+	png_shader->use();
+	png_shader->texture(grass_texture, "diffuse_map");
+	png_shader->changeInt(worldSize - 4, "worldSize");
+	grass->drawInstanced(png_shader, cam, POCETTRSU);
+
 	/* pyramidy */
 	pyramid_shader->use();
 
@@ -225,6 +231,8 @@ void World::draw(double dt)
 	{
 		portals[i]->portal_frame->draw(lightShader, cam);
 	}
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
 		portal_gate_shader->use();
@@ -232,12 +240,7 @@ void World::draw(double dt)
 		portal_gate_shader->changeInt(i, "num");
 		portals[i]->portal_gate->draw(portal_gate_shader, cam);
 	}
-
-	/* grass */
-	png_shader->use();
-	png_shader->texture(grass_texture, "diffuse_map");
-	png_shader->changeInt(worldSize - 4, "worldSize");
-	grass->drawInstanced(png_shader, cam, POCETTRSU);
+	glDisable(GL_BLEND);
 }
 
 void World::update(double delta)
@@ -280,18 +283,3 @@ World::~World()
 
 	delete player;
 }
-/*
-	moss_shader->changeVec3({1, 1, 1},"material.ambient");
-	moss_shader->changeVec3({1, 1, 1},"material.diffuse");
-	moss_shader->changeVec3({1, 1, 1},"material.specular");
-
-	moss_shader->changeVec3({2, 2, 2},"light.ambient");
-	moss_shader->changeVec3({2.7, 2.7, 2.7},"light.diffuse");
-	moss_shader->changeVec3({1, 1, 1},"light.specular");
-
-	moss_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
-	moss_shader->changeVec3(cam->position,"viewPos");
-
-	moss_shader->texture(brick_texture, "bricktex");
-	moss_shader->texture(moss_texture, "mosstex");
-*/

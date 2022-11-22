@@ -92,8 +92,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tankOBB = tank_body->getOBB();
 		}
 	}
-	if(old_pos.y < pos.y)
+	if(old_pos.y < pos.y){
 		velocity.y = 0;
+	}
 
 
 	for(int i = 0; i < POCETPYRAMID; i++){	//s pyramidami
@@ -137,11 +138,8 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{
-		if(!inAir)	//zabrani letani
-		{
-			inAir = true;
+		if(velocity.y == 0)
 			velocity = {0,1,0};
-		}
 	}
 
 }
@@ -181,14 +179,11 @@ void Player::jump(double dt)
 {
 	static const glm::vec3 g = {0,0.5,0};	//5
 
-	if(!inAir) return;
-
 	velocity -= g*dt;
 	pos += velocity;
 
 	if(pos.y <= bottom)
 	{
-		inAir = false;
 		pos.y = bottom;	//kdyby hrac propadl vrat ho nahoru
 		velocity.y = 0;
 	}

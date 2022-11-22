@@ -27,8 +27,9 @@ void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[],
-					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], Box* boxbox, const int world_size)
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
+					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
+					  const int world_size)
 {
 	if(shift)	//zpomaleni shiftem
 	{
@@ -92,8 +93,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tankOBB = tank_body->getOBB();
 		}
 	}
-	if(old_pos.y < pos.y)
+	if(old_pos.y < pos.y){
 		velocity.y = 0;
+	}
 
 
 	for(int i = 0; i < POCETPYRAMID; i++){	//s pyramidami
@@ -120,6 +122,22 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		tankOBB = tank_body->getOBB();
 	}
 
+	for(int i = 0;i < POCETVLAJEK;i++)	//s vlajkami
+	{
+		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB))
+		{
+			carryingFlag = true;
+			flagNum = i;
+			tankFlag = flags[i];
+		}
+	}
+
+	if(carryingFlag)
+	{
+		flags[flagNum]->setPosition(pos);
+		flags[flagNum]->rotate(tank_body->yaw, 0, 0, 1);
+	}
+
 	followingCam->playerFollow(this);
 
 }
@@ -144,11 +162,8 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{
-		if(!inAir)	//zabrani letani
-		{
-			inAir = true;
+		if(velocity.y == 0)
 			velocity = {0,1,0};
-		}
 	}
 
 }
@@ -188,14 +203,11 @@ void Player::jump(double dt)
 {
 	static const glm::vec3 g = {0,0.5,0};	//5
 
-	if(!inAir) return;
-
 	velocity -= g*dt;
 	pos += velocity;
 
 	if(pos.y <= bottom)
 	{
-		inAir = false;
 		pos.y = bottom;	//kdyby hrac propadl vrat ho nahoru
 		velocity.y = 0;
 	}

@@ -16,7 +16,10 @@ private:
 	bool inAir = false;
 	double deltaTurret = 0;
 	int bottom = 0;
+	double camera_angle = -15;
+	bool camera_move = true;
 public:
+	double camera_limit = -0.5;
 	Player();
 	~Player();
 
@@ -44,6 +47,7 @@ public:
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Teleport* portals[], const int world_size);
+	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);
 

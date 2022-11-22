@@ -39,7 +39,7 @@ public:
 
 	void draw(Shader *shader, Camera *cam);
 	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4],
-		Teleport *portals[], const int world_size);
+		Teleport *portals[], Box *boxbox, const int world_size);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);

@@ -129,10 +129,10 @@ World::World(int size) //vytvoř objekty
 	}
 
 
-	//krabice
-	krabice = new Box();
-	krabice->setScale(10); //10
-	krabice->setPosition(krabice->scale.x * 2, krabice->scale.y, 0);
+	//boxbox
+	boxbox = new Box();
+	boxbox->setScale(10); //10
+	boxbox->setPosition(boxbox->scale.x * 2, boxbox->scale.y, 0);
 
 }
 
@@ -216,7 +216,7 @@ void World::draw(double dt)
 	lightShader->changeVec2({20,20},"uv_resize"); //zmen uv souradnice zeme
 	ground->draw(lightShader, cam);
 
-	/* kovový věci - odlesk kovu (krabice, tank, střely, okraj) */
+	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */
 	box_shader->use();
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -229,11 +229,11 @@ void World::draw(double dt)
 	box_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	box_shader->changeVec3(cam->position,"viewPos");
 
-	/* krabice */
+	/* boxbox */
 	box_shader->texture(box_texture, "texture_map");
 	box_shader->texture(boxMetal_texture, "metal_map");
 	box_shader->changeVec2({1, 1},"uv_resize");
-	krabice->draw(box_shader, cam);
+	boxbox->draw(box_shader, cam);
 
 	/* tank světlej x tmavej */
 	box_shader->texture(tank_texture_light, "texture_map");
@@ -290,7 +290,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, worldSize);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, portals, worldSize);
 	}
 }

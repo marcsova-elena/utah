@@ -31,7 +31,7 @@ public:
 
 	Box* skybox;
 
-	Box* krabice;
+	Box* boxbox;
 
 	Camera* cam;
 

@@ -10,11 +10,13 @@
 #include "player.h"	//box.h group.h
 #include "objloader.h"
 #include "teleport.h"
+#include "flag.h"
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
 #define POCETPORTALU 12
+#define POCETVLAJEK 50
 
 class World
 {
@@ -28,6 +30,7 @@ public:
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
 	Teleport *portals[POCETPORTALU];
+	Flag* flags[POCETVLAJEK];
 
 	Box* skybox;
 

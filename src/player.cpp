@@ -61,6 +61,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	if(a) tank_body->deltaRotate(0,0,1 * rotate_dir);
 
 	tank->setPosition(pos);
+	camera_adjust();
 
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
@@ -79,6 +80,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 				tankOBB = tank_body->getOBB();
 			}
 		}
+	}
+
+	if(camera_move){
+		camera_adjust();
 	}
 
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
@@ -114,7 +119,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tankOBB = tank_body->getOBB();
 		}
 
-	followingCam->playerFollow(this);
+	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
 }
 
@@ -154,7 +159,7 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 	mx = (mx - width/2) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->deltaRotate(0, 0, mx - deltaTurret);
 	deltaTurret = mx;
-	followingCam->playerFollow(this);
+	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 }
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
@@ -173,6 +178,12 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 									   },
 											tank->position + shift)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
 	}
+}
+void Player::camera_adjust(){
+	if(camera_angle < camera_limit){
+		camera_angle += camera_limit/camera_angle;
+	}
+	if(abs(camera_angle - camera_limit) < 0.1) camera_move = false;
 }
 
 void Player::jump(double dt)
@@ -208,7 +219,6 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 				float d2 = portals[i]->distance((*it)->pos + (*it)->deltaShot);	//kulka po framu
 				if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je kulka po posunu za portalem (z obou stran)
 				{
-
 					(*it)->pos += portals[i]->connectedPortal->position - portals[i]->position;
 					(*it)->shot_direct = glm::vec3(sin(glm::radians(portals[i]->connectedPortal->yaw)), (*it)->shot_direct.y, cos(glm::radians(portals[i]->connectedPortal->yaw)));
 					//(*it)->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);

@@ -331,18 +331,3 @@ World::~World()
 
 	delete player;
 }
-/*
-	moss_shader->changeVec3({1, 1, 1},"material.ambient");
-	moss_shader->changeVec3({1, 1, 1},"material.diffuse");
-	moss_shader->changeVec3({1, 1, 1},"material.specular");
-
-	moss_shader->changeVec3({2, 2, 2},"light.ambient");
-	moss_shader->changeVec3({2.7, 2.7, 2.7},"light.diffuse");
-	moss_shader->changeVec3({1, 1, 1},"light.specular");
-
-	moss_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
-	moss_shader->changeVec3(cam->position,"viewPos");
-
-	moss_shader->texture(brick_texture, "bricktex");
-	moss_shader->texture(moss_texture, "mosstex");
-*/

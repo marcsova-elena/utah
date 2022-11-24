@@ -45,7 +45,7 @@ Player::~Player()
 void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
-	tank_collision_box->draw(shader, cam);
+	//tank_collision_box->draw(shader, cam);
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[],
 					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], const int world_size)
@@ -91,7 +91,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	tank->setPosition(pos);
 	tank_collision_box->setPosition(pos);
 
-	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
+	float posy = pos.y; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
 
 	/*kolize*/
 	OBB tankOBB = tank_collision_box->getOBB(); //použij ten velkej box na výpočet kolizí ikdyž kreslíš tank
@@ -103,7 +103,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			if(areColliding(portalOBB[j], tankOBB))
 			{
 				pos += collisionAxis(portalOBB[j], tankOBB);
-				tank->setPosition(pos);
+//				tank->setPosition(pos);
+//				tank_collision_box->setPosition(pos);
 			}
 		}
 	}
@@ -114,20 +115,25 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(box[i]->getOBB(), tankOBB))
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
-			tank->setPosition(pos);
+//			tank->setPosition(pos);
+//			tank_collision_box->setPosition(pos);
+
 		}
 	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
 		if(areColliding(pyramid[i]->getOBP(), tankOBB))
 		{
 			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
-			tank->setPosition(pos);
+//			tank->setPosition(pos);
+//			tank_collision_box->setPosition(pos);
 		}
 
 	for(int i = 0; i < 4; i++)	//se zdmi areny
 		if(areColliding(borders[i]->getOBB(true), tankOBB))
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
-			tank->setPosition(pos);
+//			tank_collision_box->setPosition(pos);
+//			tank->setPosition(pos);
+
 		}
 
 	//fyzika stani na telesech
@@ -294,8 +300,6 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 				pos = portals[i]->connectedPortal->position;
 				tank_body->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
 				turret->rotate(turret->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
-
-				//aby se otáčel i ten collision box
 				tank_collision_box->rotate(tank_collision_box->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
 			}
 		}

@@ -10,6 +10,7 @@ public:
 	float shot_speed = 25;
 	glm::vec3 shot_direct;
 	glm::vec3 pos;
+	glm::vec3 deltaShot;
 	Sphere *projectile;
 	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos);
 

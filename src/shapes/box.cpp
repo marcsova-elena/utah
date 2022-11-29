@@ -64,7 +64,7 @@ Box::Box() : Shape() //zadej původní lokaci a barvu
 		20, 21, 22,  20, 22, 23,
 	};
 	//todo : zhezcit, da se to udelat lip, ale jsem lina
-	int atributes[] = {3, 3, 2, 3};
+	int atributes[] = {3, 3, 2, 3, 3, 3};
 	init(vertex_array, index_array, sizeof(vertex_array), sizeof(index_array), atributes, sizeof(atributes));
 }
 OBB Box::getOBB()	//ziskani informaci k naslednemu vypocitani kolize

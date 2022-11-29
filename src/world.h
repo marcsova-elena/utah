@@ -22,6 +22,8 @@ class World
 {
 public:
 
+	bool staticLightSource = false;
+
 	Quad *ground;
 	Quad *borders[4];
 
@@ -35,6 +37,8 @@ public:
 	Box* skybox;
 
 	Box* boxbox;
+
+	glm::vec3 lightposition;
 
 	Camera* cam;
 

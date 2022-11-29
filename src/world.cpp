@@ -160,6 +160,11 @@ World::World(int size) //vytvoř objekty
 
 void World::draw(double dt)
 {
+	const int lightradius = 20;
+	if(staticLightSource)
+		lightposition = glm::vec3(-worldSize, worldSize/2, -worldSize);
+	else
+		lightposition = glm::vec3(sin(angle/2) * lightradius, 10, cos(angle/2)* lightradius);
 	angle += dt * 2;	//angle += dt * 6.28;
 
 	/* skybox */
@@ -191,7 +196,7 @@ void World::draw(double dt)
 	pyramid_shader->changeVec3({0.3, 0.3, 0.3},"light.diffuse");
 	pyramid_shader->changeVec3({1, 1, 1},"light.specular");
 
-	pyramid_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	pyramid_shader->changeVec3(lightposition,"light.position");
 	pyramid_shader->changeVec3(cam->position,"viewPos");
 
 	for (int i = 0; i < POCETPYRAMID; i++)
@@ -199,37 +204,16 @@ void World::draw(double dt)
 		pyramid[i]->draw(pyramid_shader, cam);
 	}
 
-	/* boxy (s mechem) */
-	/*moss_shader->use();
-	moss_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	moss_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	moss_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	moss_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
-	moss_shader->changeVec3({0.4, 0.4, 0.4},"light.diffuse");
-	moss_shader->changeVec3({1, 1, 1},"light.specular");
-
-	moss_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
-	moss_shader->changeVec3(cam->position,"viewPos");
-
-	moss_shader->texture(brick_texture, "bricktex");
-	moss_shader->texture(moss_texture, "mosstex");
-
-	for (int i = 0; i < POCETBOXU; i++)
-	{
-		box[i]->draw(moss_shader, cam);
-	}*/
-
 	normal_light_shader->use();
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
 
 	normal_light_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
-	normal_light_shader->changeVec3({0.4, 0.4, 0.4},"light.diffuse");
+	normal_light_shader->changeVec3({0.55, 0.55, 0.55},"light.diffuse");
 	normal_light_shader->changeVec3({1, 1, 1},"light.specular");
 
-	normal_light_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	normal_light_shader->changeVec3(lightposition,"light.position");
 	normal_light_shader->changeVec3(cam->position,"viewPos");
 
 	normal_light_shader->texture(brick_texture, "bricktex");
@@ -252,7 +236,7 @@ void World::draw(double dt)
 	lightShader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
 	lightShader->changeVec3({1, 1, 1},"light.specular");
 
-	lightShader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	lightShader->changeVec3(lightposition,"light.position");
 	lightShader->changeVec3(cam->position,"viewPos");
 
 	/* ground */
@@ -270,7 +254,7 @@ void World::draw(double dt)
 	box_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
 	box_shader->changeVec3({10, 10, 10},"light.specular");
 
-	box_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
+	box_shader->changeVec3(lightposition,"light.position");
 	box_shader->changeVec3(cam->position,"viewPos");
 
 	/* boxbox */

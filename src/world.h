@@ -53,6 +53,7 @@ public:
 	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;
+	Texture* normal_light_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;
@@ -61,6 +62,7 @@ public:
 	Shader* pyramid_shader;
 	Shader* moss_shader;
 	Shader* box_shader;
+	Shader* normal_light_shader;
 
 	Player* player;
 

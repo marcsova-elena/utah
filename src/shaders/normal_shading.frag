@@ -19,6 +19,7 @@ vec3 normal2;
 in vec3 normal;
 in vec3 frag_pos;
 in vec2 uv;
+in mat3 TBN;
 
 uniform vec3 viewPos;
 uniform Material material;
@@ -36,7 +37,8 @@ vec4 texture_color;
 void main()
 {
     texture_color = texture(normal_map, uv);
-	normal2 = vec3(texture_color*2 - 1);
+	normal2 = vec3(texture_color * 2 - 1);
+	normal2 = normalize(TBN * normal2);
 
     //stinovani
 	vec3 norm = normalize(normal2); //normal2izuj = z vektoru převeď na velikost 1

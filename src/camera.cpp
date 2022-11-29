@@ -87,10 +87,10 @@ void Camera::cameraMatrices(const int w_width, const int w_height)
 	projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1375.0f);
 }
 
-void Camera::playerFollow(Player *tank){
+void Camera::playerFollow(Player *tank, double camera_angle){
 	glm::vec3 shift = {0,tank->tank_body->scale.y + tank->tank_head->scale.y + 3,0};
-	glm::vec3 lookat = {sin(glm::radians(tank->turret->yaw)), -0.25, cos(glm::radians(tank->turret->yaw))};
+	glm::vec3 lookat = {sin(glm::radians(tank->turret->yaw)), camera_angle, cos(glm::radians(tank->turret->yaw))};
 
 	position = tank->pos + shift - 10 * lookat;
-	direction = {lookat}; //(tank->tank_barrel->position - tank->tank_head->position)}; // + smer strely
+	direction = {lookat};
 }

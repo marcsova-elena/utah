@@ -10,15 +10,19 @@
 #include "player.h"	//box.h group.h
 #include "objloader.h"
 #include "teleport.h"
+#include "flag.h"
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
 #define POCETPORTALU 12
+#define POCETVLAJEK 50
 
 class World
 {
 public:
+
+	bool staticLightSource = false;
 
 	Quad *ground;
 	Quad *borders[4];
@@ -28,10 +32,13 @@ public:
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
 	Teleport *portals[POCETPORTALU];
+	Flag* flags[POCETVLAJEK];
 
 	Box* skybox;
 
-	Box* krabice;
+	Box* boxbox;
+
+	glm::vec3 lightposition;
 
 	Camera* cam;
 
@@ -50,6 +57,7 @@ public:
 	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;
+	Texture* normal_light_texture;
 
 	Shader* lightShader;
 	Shader* cubemap_shader;
@@ -58,6 +66,7 @@ public:
 	Shader* pyramid_shader;
 	Shader* moss_shader;
 	Shader* box_shader;
+	Shader* normal_light_shader;
 
 	Player* player;
 

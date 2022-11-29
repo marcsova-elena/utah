@@ -8,6 +8,7 @@
 #include "pyramid.h"
 #include "projectile.h"
 #include "teleport.h"
+#include "flag.h"
 
 class Player
 {
@@ -15,7 +16,11 @@ class Player
 private:
 	bool inAir = false;
 	double deltaTurret = 0;
+	int bottom = 0;
+	double camera_angle = -15;
+	bool camera_move = true;
 public:
+	double camera_limit = -0.5;
 	Player();
 	~Player();
 
@@ -25,10 +30,15 @@ public:
 	Box* tank_body;
 	Box* tank_barrel;
 
+	bool carryingFlag = false;
+	int flagNum;
+	Flag* tankFlag;
+
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim
 
 	glm::vec3 pos;
+	glm::vec3 old_pos;
 	glm::vec3 velocity = {0,0,0};
 	float speed_x, speed_z;	//o kolik se posune tank na x a z
 	float speed;	//const
@@ -36,12 +46,12 @@ public:
 	float tank_body_return_speed = 0.01;
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4],
-		Teleport *portals[], const int world_size);
+	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[], Flag* flags[], Quad* borders[4], Teleport *portals[], Box *boxbox, const int world_size);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
-	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], const int world_size);
+	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Teleport* portals[], const int world_size);
+	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);
 

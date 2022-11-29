@@ -8,6 +8,8 @@ out vec4 FragColor;
 uniform float angle;
 uniform int num;	//color coded teleports based on connection
 
+const float opacity = 0.65;
+
 float random(in vec2 uv)
 {
     return fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453123);
@@ -175,5 +177,5 @@ void main() {
 			            clamp(length(r.x),0.680,1.0));
 	}
 
-    gl_FragColor = vec4((f*f*f+.6*f*f+.5*f)*color,1.);
+    gl_FragColor = vec4((f*f*f+.6*f*f+.5*f)*color,opacity);
 }

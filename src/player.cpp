@@ -27,8 +27,9 @@ void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[],
-					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], const int world_size)
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
+					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
+					  const int world_size)
 {
 	if(shift)	//zpomaleni shiftem
 	{
@@ -61,8 +62,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	if(a) tank_body->deltaRotate(0,0,1 * rotate_dir);
 
 	tank->setPosition(pos);
+	camera_adjust();
 
-	float posy = pos.y;; //ulozeni pozice tanku po stisknuti wsad - muze byt ve stene
+	//je dobre, aby jump byl pred testovanim kolizi
+	jump(dt);
 
 	/*kolize*/
 	OBB tankOBB = tank_body->getOBB();
@@ -75,54 +78,76 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			{
 				pos += collisionAxis(portalOBB[j], tankOBB);
 				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
 			}
 		}
 	}
 
+	if(camera_move){
+		camera_adjust();
+	}
+
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
 
-	for(int i = 0;i < POCETBOXU;i++)	//s boxy
+	old_pos = pos;
+	for(int i = 0;i < POCETBOXU;i++){	//s boxy
 		if(areColliding(box[i]->getOBB(), tankOBB))
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
+			tankOBB = tank_body->getOBB();
 		}
-	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
+	}
+	if(old_pos.y < pos.y){
+		velocity.y = 0;
+	}
+
+
+	for(int i = 0; i < POCETPYRAMID; i++){	//s pyramidami
 		if(areColliding(pyramid[i]->getOBP(), tankOBB))
 		{
 			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
 			tank->setPosition(pos);
+			tankOBB = tank_body->getOBB();
 		}
+	}
 
 	for(int i = 0; i < 4; i++)	//se zdmi areny
 		if(areColliding(borders[i]->getOBB(true), tankOBB))
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
+			tankOBB = tank_body->getOBB();
 		}
 
-	/*
-	bug kdy když je hráč na objektu a otoci tankem, portne ho to na stranu
-	*/
 
-	//fyzika stani na telesech
-	if(inAir && velocity.y < 0 && posy < pos.y)
+	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
+
+	if(areColliding(boxbox->getOBB(), tankOBB))	// s kovovou krabici
 	{
-		inAir = false;
-		velocity.y = 0;
-	}
-	else if(!inAir && pos.y > 0 && posy == pos.y)
-	{
-		inAir = true;
-		velocity.y = 0;
+		pos += collisionAxis(boxbox->getOBB(), tankOBB);
+		tank->setPosition(pos);
+		tankOBB = tank_body->getOBB();
 	}
 
-	jump(dt);
+	for(int i = 0;i < POCETVLAJEK;i++)	//s vlajkami
+	{
+		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB))
+		{
+			carryingFlag = true;
+			flagNum = i;
+			tankFlag = flags[i];
+		}
+	}
 
-	//update pozice - posunuti tanku ve hre
-	tank->setPosition(pos);
+	if(carryingFlag)
+	{
+		flags[flagNum]->setPosition(pos);
+		flags[flagNum]->rotate(tank_body->yaw, 0, 0, 1);
+	}
 
-	followingCam->playerFollow(this);
+	//followingCam->playerFollow(this);
+
 
 }
 
@@ -146,11 +171,8 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{
-		if(!inAir)	//zabrani letani
-		{
-			inAir = true;
-			velocity = {0,2,0};
-		}
+		if(velocity.y == 0)
+			velocity = {0,1,0};
 	}
 
 }
@@ -165,14 +187,18 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 	mx = (mx - width/2) * turret_speed;  //pohnuti od stredu obrazovky
 	turret->deltaRotate(0, 0, mx - deltaTurret);
 	deltaTurret = mx;
-	followingCam->playerFollow(this);
+	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 }
 
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
 
-		glm::vec3 shift = {0, tank_barrel->position.y, 0};
+		glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y, cos(glm::radians(turret->yaw))};
+
+		shift.x *= tank_barrel->scale.z*2 + tank_head->scale.z;
+		shift.z *= tank_barrel->scale.z*2 + tank_head->scale.z;
+
 		shots.push_back(new Projectile({
 											sin(glm::radians(turret->yaw)),
 											0,
@@ -181,39 +207,52 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 											tank->position + shift)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
 	}
 }
+void Player::camera_adjust(){
+	if(camera_angle < camera_limit){
+		camera_angle += camera_limit/camera_angle;
+	}
+	if(abs(camera_angle - camera_limit) < 0.1) camera_move = false;
+}
 
 void Player::jump(double dt)
 {
-	static const glm::vec3 g = {0,2,0};	//5
+	static const glm::vec3 g = {0,0.5,0};	//5
 
-	if(!inAir) return;
-
-	pos += velocity;
 	velocity -= g*dt;
+	pos += velocity;
 
-	if(pos.y <= 0)
+	if(pos.y <= bottom)
 	{
-		inAir = false;
-		pos.y = 0;	//kdyby hrac propadl vrat ho nahoru
+		pos.y = bottom;	//kdyby hrac propadl vrat ho nahoru
 		velocity.y = 0;
 	}
+	tank->setPosition(pos);
 }
 
-//double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box* box[],
-//					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], const int world_size
 
 //jak se maj chovat kulky před teleportem a hranicí?
-void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], const int world_size)
+void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Teleport* portals[],const int world_size)
 {
 	/* samostatnej pohyb */
 	for(it = shots.begin(); it != shots.end(); it++)
 	{
 		(*it)->move(world_size, dt);
+		for(int i = 0;i < POCETPORTALU;i++)
+		{
+			glm::vec3 dist = portals[i]->position - (*it)->pos;
 
-//		if((*it)->move(world_size, dt))
-//		{
-//			it = shots.erase(it);
-//		}
+			if((dist.x*dist.x + dist.z*dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+			{
+				float d1 = portals[i]->distance((*it)->pos);	//vzdalenost stredu kulky od primky tvorici portal
+				float d2 = portals[i]->distance((*it)->pos + (*it)->deltaShot);	//kulka po framu
+				if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je kulka po posunu za portalem (z obou stran)
+				{
+					(*it)->pos += portals[i]->connectedPortal->position - portals[i]->position;
+					(*it)->shot_direct = glm::vec3(sin(glm::radians(portals[i]->connectedPortal->yaw)), (*it)->shot_direct.y, cos(glm::radians(portals[i]->connectedPortal->yaw)));
+					//(*it)->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+				}
+			}
+		}
 	}
 
 	/* kolize střel s boxy */
@@ -240,7 +279,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 //				it = shots.erase(it);
 //				it--;
 
-				/* odrážej střely */
+				/* odrážej střely (k použití při nějaké vlajce */
 				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
 			}
 

@@ -8,6 +8,7 @@
 #include "pyramid.h"
 #include "projectile.h"
 #include "teleport.h"
+#include "flag.h"
 
 class Player
 {
@@ -29,6 +30,10 @@ public:
 	Box* tank_body;
 	Box* tank_barrel;
 
+	bool carryingFlag = false;
+	int flagNum;
+	Flag* tankFlag;
+
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim
 
@@ -41,8 +46,7 @@ public:
 	float tank_body_return_speed = 0.01;
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, Box *box[], Pyramid *pyramid[], Quad* borders[4],
-		Teleport *portals[], const int world_size);
+	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[], Flag* flags[], Quad* borders[4], Teleport *portals[], Box *boxbox, const int world_size);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);

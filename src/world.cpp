@@ -121,6 +121,26 @@ World::World(int size) //vytvoř objekty
 			portals[i]->rotate(float(angle), false, false, true);
 		}
 	}
+	/* vytvor vlajky */
+	for(int i = 0;i < POCETVLAJEK; i++)
+	{
+		int worldSizeRad = worldSize - sqrt(2); //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+		int positionX = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
+		int positionZ = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
+
+		flags[i] = new Flag();
+		flags[i]->setPosition(positionX, 0, positionZ);
+
+		//nahodne otoceni nekterych kostek
+		int rotateChance = rand() % 10;
+		if(rotateChance > 2)
+		{
+			int angle = rand() % 180;
+			portals[i]->rotate(float(angle), false, false, true);
+		}
+	}
+	//flags[0]->setPosition(0, 0, 0);
+
 	/* parovani portalu */
 	for(int i = 0; i < POCETPORTALU; i += 2)
 	{
@@ -129,10 +149,10 @@ World::World(int size) //vytvoř objekty
 	}
 
 
-	//krabice
-	krabice = new Box();
-	krabice->setScale(10); //10
-	krabice->setPosition(krabice->scale.x * 2, krabice->scale.y, 0);
+	//boxbox
+	boxbox = new Box();
+	boxbox->setScale(10); //10
+	boxbox->setPosition(50, boxbox->scale.y, 0);
 
 }
 
@@ -216,7 +236,7 @@ void World::draw(double dt)
 	lightShader->changeVec2({20,20},"uv_resize"); //zmen uv souradnice zeme
 	ground->draw(lightShader, cam);
 
-	/* kovový věci - odlesk kovu (krabice, tank, střely, okraj) */
+	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */
 	box_shader->use();
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -229,11 +249,11 @@ void World::draw(double dt)
 	box_shader->changeVec3(glm::vec3(-worldSize, worldSize/2, -worldSize),"light.position");
 	box_shader->changeVec3(cam->position,"viewPos");
 
-	/* krabice */
+	/* boxbox */
 	box_shader->texture(box_texture, "texture_map");
 	box_shader->texture(boxMetal_texture, "metal_map");
 	box_shader->changeVec2({1, 1},"uv_resize");
-	krabice->draw(box_shader, cam);
+	boxbox->draw(box_shader, cam);
 
 	/* tank světlej x tmavej */
 	box_shader->texture(tank_texture_light, "texture_map");
@@ -242,6 +262,15 @@ void World::draw(double dt)
 //	box_shader->texture(tank_texture_dark_metal, "metal_map");
 	box_shader->changeVec2({1, 1},"uv_resize");
 	player->draw(box_shader, cam);
+
+	/* vlajky */
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_pole->draw(box_shader, cam);
+		flags[i]->flag_cloth->draw(box_shader, cam);
+		flags[i]->flag_sphere->draw(box_shader, cam);
+		//flags[i]->hitbox->draw(box_shader, cam);
+	}
 
 	/* střely */
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
@@ -290,7 +319,7 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, worldSize);
+		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, portals, worldSize);
 	}
 }
@@ -301,6 +330,9 @@ World::~World()
 	for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
 	for(auto i : portals)	delete i;
+	for(auto i : flags)	delete i;
+
+	delete boxbox;
 
 	delete skybox;
 	delete ground;

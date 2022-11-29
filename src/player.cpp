@@ -27,8 +27,9 @@ void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
 }
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU,Box* box[],
-					  Pyramid* pyramid[], Quad* borders[4], Teleport* portals[], const int world_size)
+void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
+					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
+					  const int world_size)
 {
 	if(shift)	//zpomaleni shiftem
 	{
@@ -119,7 +120,34 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tankOBB = tank_body->getOBB();
 		}
 
+
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
+
+	if(areColliding(boxbox->getOBB(), tankOBB))	// s kovovou krabici
+	{
+		pos += collisionAxis(boxbox->getOBB(), tankOBB);
+		tank->setPosition(pos);
+		tankOBB = tank_body->getOBB();
+	}
+
+	for(int i = 0;i < POCETVLAJEK;i++)	//s vlajkami
+	{
+		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB))
+		{
+			carryingFlag = true;
+			flagNum = i;
+			tankFlag = flags[i];
+		}
+	}
+
+	if(carryingFlag)
+	{
+		flags[flagNum]->setPosition(pos);
+		flags[flagNum]->rotate(tank_body->yaw, 0, 0, 1);
+	}
+
+	//followingCam->playerFollow(this);
+
 
 }
 

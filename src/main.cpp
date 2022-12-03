@@ -74,6 +74,12 @@ void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 		world->player->mouseInput(window, xpos, delta, world->cam);
 }
 
+void glfw_scroll_callback(GLFWwindow * window, double xoffset, double yoffset){
+	if(!world->cam->freecam)
+		if(world->player->camera_limit + yoffset/15 < 0)
+		world->player->camera_limit += yoffset/15;
+}
+
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
 	srand(time(NULL));
@@ -105,6 +111,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	glfwSetKeyCallback(glfw_window, glfw_key_callback);
 	glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
 	glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
+	glfwSetScrollCallback(glfw_window, glfw_scroll_callback);
 
 
 	glfwMakeContextCurrent(glfw_window);

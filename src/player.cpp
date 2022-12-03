@@ -110,7 +110,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 				pos += collisionAxis(portalOBB[j], tankOBB);
 				tank_collision_box->setPosition(pos);
 				tank->setPosition(pos);
-				tankOBB = tank_collision_box->getOBB();
+				tankOBB = tank_body->getOBB();
 
 			}
 		}
@@ -123,14 +123,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
 
 	old_pos = pos;
-
 	for(int i = 0;i < POCETBOXU;i++){	//s boxy
 		if(areColliding(box[i]->getOBB(), tankOBB))
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
+			tank->setPosition(pos);
 			tank_collision_box->setPosition(pos);
 			tank->setPosition(pos);
-			tankOBB = tank_collision_box->getOBB();
+			tankOBB = tank_body->getOBB();
 		}
 	}
 	if(old_pos.y < pos.y){
@@ -144,7 +144,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
 			tank_collision_box->setPosition(pos);
 			tank->setPosition(pos);
-			tankOBB = tank_collision_box->getOBB();
+			tankOBB = tank_body->getOBB();
 		}
 	}
 
@@ -152,10 +152,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(borders[i]->getOBB(true), tankOBB))
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
-			tank_collision_box->setPosition(pos);
 			tank->setPosition(pos);
 			tank_collision_box->setPosition(pos);
-			tankOBB = tank_collision_box->getOBB();
+			tankOBB = tank_body->getOBB();
 		}
 
 
@@ -165,7 +164,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	{
 		pos += collisionAxis(boxbox->getOBB(), tankOBB);
 		tank->setPosition(pos);
-		tankOBB = tank_collision_box->getOBB();
+		tankOBB = tank_body->getOBB();
 	}
 
 	for(int i = 0;i < POCETVLAJEK;i++)	//s vlajkami
@@ -231,13 +230,11 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
-		/*v našem modelu tanku je hlaveň ve výšce 3.05*/
-		glm::vec3 shift = {sin(glm::radians(turret->yaw)), 3.05 , cos(glm::radians(turret->yaw))};
+		glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y, cos(glm::radians(turret->yaw))};
 
-		shift.x *= tank_body->scale.z*2 + tank_head->scale.z;
-		shift.z *= tank_body->scale.z*2 + tank_head->scale.z;
+		shift.x *= tank_barrel->scale.z*2 + tank_head->scale.z;
+		shift.z *= tank_barrel->scale.z*2 + tank_head->scale.z;
 
-		/* první argument je směr, druhej je startovní pozice */
 		shots.push_back(new Projectile({
 											sin(glm::radians(turret->yaw)),
 											0,

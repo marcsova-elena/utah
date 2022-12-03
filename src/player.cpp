@@ -4,48 +4,29 @@
 
 Player::Player()
 {
-//	tank = new Group();
-//	turret = new Group(); //horní část (= hlava + hlaveň)
-//	tank_head = new Box(); //hlava
-//	tank_body = new Box(); //tělo - spodní kolize
-//	tank_barrel = new Box(); //hlaveň
-//	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-//	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
-//	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
-//	tank->add(tank_body);
-//	turret->add(tank_head);
-//	turret->add(tank_barrel);
-//	tank->add(turret);
-//	tank->setPosition(0, 0, 0);
-//	w = s = a = d = shift = false;
-
-
 	tank = new Group();
 	turret = new Group(); //horní část (= hlava + hlaveň)
-	tank_head = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
-	tank_body = new ObjLoader("data/blender/tank_spodek.obj"); //tělo - spodní kolize
-	tank_collision_box = new Box();
-
-	/* naškáluj collision box do rozměrů tanku */
-	tank_collision_box->setPosition(0, (2.55 /*+ 1.45432*/) / 2, 0)->setScale(5.77121 / 2, (2.55 /*+ 1.45432*/) / 2, 10.3546 / 2);
-	tank_head->setPosition(0, 0, 0);
+	tank_head = new Box(); //hlava
+	tank_body = new Box(); //tělo - spodní kolize
+	tank_barrel = new Box(); //hlaveň
+	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
+	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
+	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
 	tank->add(tank_body);
 	turret->add(tank_head);
+	turret->add(tank_barrel);
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
 	w = s = a = d = shift = false;
-
 
 }
 Player::~Player()
 {
 	delete tank;
-	delete tank_collision_box;
 }
 void Player::draw(Shader* shader, Camera* cam)
 {
 	tank->draw(shader, cam);
-	//tank_collision_box->draw(shader, cam);
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
 					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
@@ -79,27 +60,17 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 	/* rotace tela tanku pri stisku a ci d*/
-	if(d)
-	{
-		tank_body->deltaRotate(0, 0, -1 * rotate_dir);
-		tank_collision_box->deltaRotate(0, 0, -1 * rotate_dir);
-	}
-	if(a)
-	{
-		tank_body->deltaRotate(0, 0, 1 * rotate_dir);
-		tank_collision_box->deltaRotate(0, 0, 1 * rotate_dir);
-	}
+	if(d) tank_body->deltaRotate(0, 0, -1 * rotate_dir);
+	if(a) tank_body->deltaRotate(0, 0, 1 * rotate_dir);
+
 	tank->setPosition(pos);
-
-	tank_collision_box->setPosition(pos);
-
 	camera_adjust();
 
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
 
 	/*kolize*/
-	OBB tankOBB = tank_collision_box->getOBB(); //použij ten velkej box na výpočet kolizí ikdyž kreslíš tank
+	OBB tankOBB = tank_body->getOBB(); //použij ten velkej box na výpočet kolizí ikdyž kreslíš tank
 	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
 	{
 		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
@@ -108,10 +79,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			if(areColliding(portalOBB[j], tankOBB))
 			{
 				pos += collisionAxis(portalOBB[j], tankOBB);
-				tank_collision_box->setPosition(pos);
 				tank->setPosition(pos);
 				tankOBB = tank_body->getOBB();
-
 			}
 		}
 	}
@@ -128,12 +97,12 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
-			tank_collision_box->setPosition(pos);
 			tank->setPosition(pos);
 			tankOBB = tank_body->getOBB();
 		}
 	}
-	if(old_pos.y < pos.y){
+	if(old_pos.y < pos.y)
+	{
 		velocity.y = 0;
 	}
 
@@ -142,7 +111,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(pyramid[i]->getOBP(), tankOBB))
 		{
 			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
-			tank_collision_box->setPosition(pos);
 			tank->setPosition(pos);
 			tankOBB = tank_body->getOBB();
 		}
@@ -153,7 +121,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
-			tank_collision_box->setPosition(pos);
 			tankOBB = tank_body->getOBB();
 		}
 
@@ -345,7 +312,6 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 				pos = portals[i]->connectedPortal->position;
 				tank_body->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
 				turret->rotate(turret->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
-				tank_collision_box->rotate(tank_collision_box->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
 			}
 		}
 	}

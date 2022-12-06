@@ -18,7 +18,7 @@ private:
 	bool inAir = false;
 	double deltaTurret = 0;
 	int bottom = 0;
-	double camera_angle = -15;
+	double camera_angle = -0.2;
 	bool camera_move = true;
 public:
 	double camera_limit = -0.5;

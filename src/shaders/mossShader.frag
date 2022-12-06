@@ -31,7 +31,7 @@ uniform sampler2D mosstex;
 void main()
 {
     //stinovani
-	vec3 norm = normalize(normal); //normalizuj = z vektoru převeď na velikost 1
+	vec3 norm = normalize(normal*uv_resize); //normalizuj = z vektoru převeď na velikost 1
 	vec3 lightDir = normalize(light.position - frag_pos); //směr světla
 	float diff = max(dot(norm, lightDir), 0.0); //dot = skalární součin -> získám cosAlpha, max = vyberu to větší
 	vec3 diffuse = diff * light.diffuse; //

@@ -195,7 +195,7 @@ void World::draw(double dt)
 	pyramid_shader->changeVec3({0.3, 0.3, 0.3},"light.diffuse");
 	pyramid_shader->changeVec3({1, 1, 1},"light.specular");
 
-	pyramid_shader->changeVec3(lightposition,"light.position");
+	pyramid_shader->changeVec3(lightposition, "light.position");
 	pyramid_shader->changeVec3(cam->position,"viewPos");
 
 	for (int i = 0; i < POCETPYRAMID; i++)
@@ -236,7 +236,7 @@ void World::draw(double dt)
 	lightShader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
 	lightShader->changeVec3({1, 1, 1},"light.specular");
 
-	lightShader->changeVec3(lightposition,"light.position");
+	lightShader->changeVec3(lightposition,"light_position");
 	lightShader->changeVec3(cam->position,"viewPos");
 
 	/* ground */

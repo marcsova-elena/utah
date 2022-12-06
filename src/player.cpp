@@ -125,7 +125,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	//camera_adjust();
 
-
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
 
@@ -158,9 +157,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	if(camera_move){
+	/*if(camera_move){
 		camera_adjust();
-	}
+	}*/
 
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
 

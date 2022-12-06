@@ -22,7 +22,7 @@ class World
 {
 public:
 
-	bool staticLightSource = false;
+	bool staticLightSource = true;
 
 	Quad *ground;
 	Quad *borders[4];
@@ -44,10 +44,10 @@ public:
 
 	Cubemap* sky_texture;
 	Texture* ground_texture;
+	Texture* ground_normal_texture;
 	Texture* wall_texture;
 	Texture* wallMetal_texture;
 	Texture* brick_texture;
-	Texture* border_texture;
 	Texture* grass_texture;
 	Texture* tank_texture_light;
 	Texture* tank_texture_dark;
@@ -57,16 +57,16 @@ public:
 	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;
-	Texture* normal_light_texture;
+	Texture* brick_normal_texture;
 
-	Shader* lightShader;
-	Shader* cubemap_shader;
-	Shader* png_shader;
-	Shader* portal_gate_shader;
-	Shader* pyramid_shader;
-	Shader* moss_shader;
-	Shader* box_shader;
-	Shader* normal_light_shader;
+	Shader* lightShader;		//jen stiny, normal
+	Shader* cubemap_shader;		//shader na cubemapy
+	Shader* png_shader;		//pruhledny shader
+	Shader* portal_gate_shader;		//voidShader, pro portaly
+	Shader* pyramid_shader;	//lightShader + proceduralne generovany mramor
+	Shader* box_shader;		//pro box uprostred, texture + specular
+	Shader* normal_light_shader;	//pro brick boxy, texture + moss + normal
+	Shader* general_shader;		//texture + specular + normal
 
 	Player* player;
 

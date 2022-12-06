@@ -306,7 +306,7 @@ void World::draw(double dt)
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
 		/* kreslení okrajů portálu je rozbitý */
-		//portals[i]->portal_frame->draw(lightShader, cam);
+		portals[i]->portal_frame->draw(lightShader, cam);
 	}
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

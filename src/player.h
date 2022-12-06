@@ -25,11 +25,21 @@ public:
 	Player();
 	~Player();
 
+	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
+
+	/* když je tank ze 3 boxů */
 	Group* tank;
-	Group* turret;
-	Box* tank_head;
-	Box* tank_body;
-	Box* tank_barrel;
+	Group* turret; /* horní část (= hlava + hlaveň) */
+	Box* tank_head; /* hlava */
+	Box* tank_body; /* tělo - spodní kolize */
+	Box* tank_barrel; /* hlaveň */
+
+	/* když je tank model z Blenderu */
+	Group* tankB;
+	Group* turretB; /*horní část (= hlava + hlaveň) */
+	ObjLoader* tank_headB; /* hlava */
+	ObjLoader* tank_bodyB; /* tělo - spodní kolize */
+	Box* tank_collision_boxB; //box na výpočet kolize tanku
 
 	bool carryingFlag = false;
 	int flagNum;

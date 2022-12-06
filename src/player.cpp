@@ -64,7 +64,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	if(a) tank_body->deltaRotate(0, 0, 1 * rotate_dir);
 
 	tank->setPosition(pos);
-	camera_adjust();
+	//camera_adjust();
 
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
@@ -85,9 +85,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	if(camera_move){
+	/*if(camera_move){
 		camera_adjust();
-	}
+	}*/
 
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
 

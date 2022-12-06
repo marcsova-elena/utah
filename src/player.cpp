@@ -4,29 +4,55 @@
 
 Player::Player()
 {
-	tank = new Group();
-	turret = new Group(); //horní část (= hlava + hlaveň)
-	tank_head = new Box(); //hlava
-	tank_body = new Box(); //tělo - spodní kolize
-	tank_barrel = new Box(); //hlaveň
-	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
-	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
-	tank->add(tank_body);
-	turret->add(tank_head);
-	turret->add(tank_barrel);
-	tank->add(turret);
-	tank->setPosition(0, 0, 0);
-	w = s = a = d = shift = false;
+/* --------------------------------- když je tank z boxů ---------------------------------------------- */
+
+		tank = new Group();
+		turret = new Group(); //horní část (= hlava + hlaveň)
+		tank_head = new Box(); //hlava
+		tank_body = new Box(); //tělo - spodní kolize
+		tank_barrel = new Box(); //hlaveň
+		tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
+		tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
+		tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
+		tank->add(tank_body);
+		turret->add(tank_head);
+		turret->add(tank_barrel);
+		tank->add(turret);
+		tank->setPosition(0, 0, 0);
+		w = s = a = d = shift = false;
+
+
+/* --------------------------------- když je tank z Blenderu ---------------------------------------------- */
+		tankB = new Group();
+		turretB = new Group(); //horní část (= hlava + hlaveň)
+		tank_headB = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
+		tank_bodyB = new ObjLoader("data/blender/tank_spodek.obj"); //tělo - spodní kolize
+		tank_collision_boxB = new Box();
+
+		/* naškáluj collision box do rozměrů tanku */
+		tank_collision_boxB->setPosition(0, (2.55 /*+ 1.45432*/) / 2, 0)->setScale(5.77121 / 2, (2.55 /*+ 1.45432*/) / 2, 10.3546 / 2);
+		tank_headB->setPosition(0, 0, 0);
+		tankB->add(tank_bodyB);
+		turretB->add(tank_headB);
+		tankB->add(turretB);
+		tankB->setPosition(0, 0, 0);
+		w = s = a = d = shift = false;
 
 }
 Player::~Player()
 {
 	delete tank;
+	delete tankB;
+	delete tank_collision_boxB;
 }
 void Player::draw(Shader* shader, Camera* cam)
 {
-	tank->draw(shader, cam);
+	if(blenderTank)
+		tankB->draw(shader, cam);
+	else
+		tank->draw(shader, cam);
+
+	//tank_collision_box->draw(shader, cam);
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
 					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
@@ -39,8 +65,17 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	else
 		speed = 40;
 
-	speed_x = speed * dt * sin(glm::radians(tank_body->yaw));
-	speed_z = speed * dt * cos(glm::radians(tank_body->yaw));
+	if(blenderTank)
+	{
+		speed_x = speed * dt * sin(glm::radians(tank_bodyB->yaw));
+		speed_z = speed * dt * cos(glm::radians(tank_bodyB->yaw));
+	}
+	else
+	{
+		speed_x = speed * dt * sin(glm::radians(tank_body->yaw));
+		speed_z = speed * dt * cos(glm::radians(tank_body->yaw));
+	}
+
 
 	if(w)
 	{
@@ -60,17 +95,45 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 	/* rotace tela tanku pri stisku a ci d*/
-	if(d) tank_body->deltaRotate(0, 0, -1 * rotate_dir);
-	if(a) tank_body->deltaRotate(0, 0, 1 * rotate_dir);
+	if(d)
+	{
+		if(blenderTank)
+		{
+			tank_bodyB->deltaRotate(0, 0, -1 * rotate_dir);
+			tank_collision_boxB->deltaRotate(0, 0, -1 * rotate_dir);
+		}
+		else
+			tank_body->deltaRotate(0, 0, -1 * rotate_dir);
+	}
+	if(a)
+	{
+		if(blenderTank)
+		{
+			tank_bodyB->deltaRotate(0, 0, 1 * rotate_dir);
+			tank_collision_boxB->deltaRotate(0, 0, 1 * rotate_dir);
+		}
+		else
+			tank_body->deltaRotate(0, 0, 1 * rotate_dir);
+	}
+	if(blenderTank)
+	{
+		tankB->setPosition(pos);
+		tank_collision_boxB->setPosition(pos);
+	}
+	else
+		tank->setPosition(pos);
 
-	tank->setPosition(pos);
-	camera_adjust();
+	//camera_adjust();
+
 
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
 
+
 	/*kolize*/
-	OBB tankOBB = tank_body->getOBB(); //použij ten velkej box na výpočet kolizí ikdyž kreslíš tank
+	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */
+	OBB tankOBB = blenderTank ? tank_collision_boxB->getOBB() : tank_body->getOBB();
+
 	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
 	{
 		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
@@ -79,8 +142,18 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			if(areColliding(portalOBB[j], tankOBB))
 			{
 				pos += collisionAxis(portalOBB[j], tankOBB);
-				tank->setPosition(pos);
-				tankOBB = tank_body->getOBB();
+
+				if(blenderTank)
+				{
+					tank_collision_boxB->setPosition(pos);
+					tankB->setPosition(pos);
+					tankOBB = tank_collision_boxB->getOBB();
+				}
+				else
+				{
+					tank->setPosition(pos);
+					tankOBB = tank_body->getOBB();
+				}
 			}
 		}
 	}
@@ -96,9 +169,18 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(box[i]->getOBB(), tankOBB))
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
-			tank->setPosition(pos);
-			tank->setPosition(pos);
-			tankOBB = tank_body->getOBB();
+
+			if(blenderTank)
+			{
+				tank_collision_boxB->setPosition(pos);
+				tankB->setPosition(pos);
+				tankOBB = tank_collision_boxB->getOBB();
+			}
+			else
+			{
+				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
+			}
 		}
 	}
 	if(old_pos.y < pos.y)
@@ -111,8 +193,18 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(pyramid[i]->getOBP(), tankOBB))
 		{
 			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
-			tank->setPosition(pos);
-			tankOBB = tank_body->getOBB();
+
+			if(blenderTank)
+			{
+				tank_collision_boxB->setPosition(pos);
+				tankB->setPosition(pos);
+				tankOBB = tank_collision_boxB->getOBB();
+			}
+			else
+			{
+				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
+			}
 		}
 	}
 
@@ -120,8 +212,18 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		if(areColliding(borders[i]->getOBB(true), tankOBB))
 		{
 			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
-			tank->setPosition(pos);
-			tankOBB = tank_body->getOBB();
+
+			if(blenderTank)
+			{
+				tank_collision_boxB->setPosition(pos);
+				tankB->setPosition(pos);
+				tankOBB = tank_collision_boxB->getOBB();
+			}
+			else
+			{
+				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
+			}
 		}
 
 
@@ -130,8 +232,18 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	if(areColliding(boxbox->getOBB(), tankOBB))	// s kovovou krabici
 	{
 		pos += collisionAxis(boxbox->getOBB(), tankOBB);
-		tank->setPosition(pos);
-		tankOBB = tank_body->getOBB();
+
+		if(blenderTank)
+		{
+			tank_collision_boxB->setPosition(pos);
+			tankB->setPosition(pos);
+			tankOBB = tank_collision_boxB->getOBB();
+		}
+		else
+		{
+			tank->setPosition(pos);
+			tankOBB = tank_body->getOBB();
+		}
 	}
 
 	for(int i = 0;i < POCETVLAJEK;i++)	//s vlajkami
@@ -189,7 +301,12 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 
 	mx = -mx;
 	mx = (mx - width/2) * turret_speed;  //pohnuti od stredu obrazovky
-	turret->deltaRotate(0, 0, mx - deltaTurret);
+
+	if(blenderTank)
+		turretB->deltaRotate(0, 0, mx - deltaTurret);
+	else
+		turret->deltaRotate(0, 0, mx - deltaTurret);
+
 	deltaTurret = mx;
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 }
@@ -197,17 +314,38 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
-		glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y, cos(glm::radians(turret->yaw))};
+		if(blenderTank)
+		{
+			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
+			glm::vec3 shift = {sin(glm::radians(turretB->yaw)), 3.05 , cos(glm::radians(turretB->yaw))};
 
-		shift.x *= tank_barrel->scale.z*2 + tank_head->scale.z;
-		shift.z *= tank_barrel->scale.z*2 + tank_head->scale.z;
+			shift.x *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
+			shift.z *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
 
-		shots.push_back(new Projectile({
-											sin(glm::radians(turret->yaw)),
-											0,
-											cos(glm::radians(turret->yaw))
-									   },
-											tank->position + shift)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
+			/* první argument je směr, druhej je startovní pozice */
+			shots.push_back(new Projectile({
+											   sin(glm::radians(turretB->yaw)),
+											   0,
+											   cos(glm::radians(turretB->yaw))
+										   },
+										   tankB->position + shift)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
+		}
+		else
+		{
+			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
+			glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y , cos(glm::radians(turret->yaw))};
+
+			shift.x *= tank_body->scale.z * 2 + tank_head->scale.z;
+			shift.z *= tank_body->scale.z * 2 + tank_head->scale.z;
+
+			/* první argument je směr, druhej je startovní pozice */
+			shots.push_back(new Projectile({
+											   sin(glm::radians(turret->yaw)),
+											   0,
+											   cos(glm::radians(turret->yaw))
+										   },
+										   tank->position + shift)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
+		}
 	}
 }
 void Player::camera_adjust(){
@@ -229,7 +367,13 @@ void Player::jump(double dt)
 		pos.y = bottom;	//kdyby hrac propadl vrat ho nahoru
 		velocity.y = 0;
 	}
-	tank->setPosition(pos);
+	if(blenderTank)
+	{
+		tankB->setPosition(pos);
+		tank_collision_boxB->setPosition(pos);
+	}
+	else
+		tank->setPosition(pos);
 }
 
 //jak se maj chovat kulky před teleportem a hranicí?
@@ -243,7 +387,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 		{
 			glm::vec3 dist = portals[i]->position - (*it)->pos;
 
-			if((dist.x*dist.x + dist.z*dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+			if((dist.x * dist.x + dist.z * dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
 			{
 				float d1 = portals[i]->distance((*it)->pos);	//vzdalenost stredu kulky od primky tvorici portal
 				float d2 = portals[i]->distance((*it)->pos + (*it)->deltaShot);	//kulka po framu
@@ -263,9 +407,9 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBS()))
 			{
 				/* znič střelu */
-//				delete *it;
-//				it = shots.erase(it);
-//				it--;
+				//				delete *it;
+				//				it = shots.erase(it);
+				//				it--;
 
 				/* odrážej střely (k použití při nějaké vlajce */
 				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
@@ -277,9 +421,9 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBS()))
 			{
 				/* znič střelu */
-//				delete *it;
-//				it = shots.erase(it);
-//				it--;
+				//				delete *it;
+				//				it = shots.erase(it);
+				//				it--;
 
 				/* odrážej střely (k použití při nějaké vlajce */
 				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
@@ -289,9 +433,9 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	for (it = shots.begin(); it != shots.end(); it++)
 		if((*it)->projectile->position.y > 50)
 		{
-				delete *it;
-				it = shots.erase(it);
-				it--;
+			delete *it;
+			it = shots.erase(it);
+			it--;
 		}
 
 
@@ -302,7 +446,7 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 	{
 		glm::vec3 dist = portals[i]->position - pos;	//vzdalenost stredu portalu a stredu tanku
 
-		if((dist.x*dist.x + dist.z*dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+		if((dist.x * dist.x + dist.z * dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
 		{
 			float d1 = portals[i]->distance(pos);	//vzdalenost stredu tanku od primky tvorici portal
 			float d2 = portals[i]->distance(pos + glm::vec3(speed_x, 0, speed_z));	//tank po framu
@@ -310,8 +454,18 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 			{
 
 				pos = portals[i]->connectedPortal->position;
-				tank_body->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
-				turret->rotate(turret->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+
+				if(blenderTank)
+				{
+					tank_bodyB->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+					turretB->rotate(turretB->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+					tank_collision_boxB->rotate(tank_collision_boxB->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+				}
+				else
+				{
+					tank_body->rotate(tank_body->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+					turret->rotate(turret->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
+				}
 			}
 		}
 	}

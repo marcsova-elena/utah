@@ -11,12 +11,11 @@ World::World(int size) //vytvoř objekty
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
 	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
-	moss_shader = new Shader("src/shaders/shading.vert", "src/shaders/mossShader.frag");
 	box_shader = new Shader("src/shaders/shading.vert", "src/shaders/boxShader.frag");
 
-	border_texture = new Texture("data/borders.jpe");
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
+	ground_normal_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_normal.jpg", GL_TEXTURE1);
 	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
 	wallMetal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", GL_TEXTURE1);
 	grass_texture = new Texture("data/grass.png", GL_TEXTURE0, GL_CLAMP_TO_EDGE);
@@ -28,7 +27,7 @@ World::World(int size) //vytvoř objekty
 	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
-	normal_light_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
+	brick_normal_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -160,12 +159,12 @@ World::World(int size) //vytvoř objekty
 
 void World::draw(double dt)
 {
-	const int lightradius = 20;
+	const int lightradius = 20;	//20
 	if(staticLightSource)
 		lightposition = glm::vec3(-worldSize, worldSize/2, -worldSize);
 	else
 		lightposition = glm::vec3(sin(angle/2) * lightradius, 10, cos(angle/2)* lightradius);
-	angle += dt * 2;	//angle += dt * 6.28;
+	angle += dt * 0.5;	//angle += dt * 6.28;
 
 	/* skybox */
 	glm::mat4 cam_view_bak = cam->view;	//zaloha pozice kamery
@@ -204,6 +203,7 @@ void World::draw(double dt)
 		pyramid[i]->draw(pyramid_shader, cam);
 	}
 
+	/* boxiky */
 	normal_light_shader->use();
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -218,7 +218,7 @@ void World::draw(double dt)
 
 	normal_light_shader->texture(brick_texture, "bricktex");
 	normal_light_shader->texture(moss_texture, "mosstex");
-	normal_light_shader->texture(normal_light_texture, "normal_map");
+	normal_light_shader->texture(brick_normal_texture, "normal_map");
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
@@ -241,7 +241,8 @@ void World::draw(double dt)
 
 	/* ground */
 	lightShader->texture(ground_texture, "texture_map");
-	lightShader->changeVec2({20,20},"uv_resize"); //zmen uv souradnice zeme
+	lightShader->texture(ground_normal_texture, "normal_map");
+	lightShader->changeVec2({20,20}, "uv_resize"); //zmen uv souradnice zeme
 	ground->draw(lightShader, cam);
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */
@@ -306,7 +307,7 @@ void World::draw(double dt)
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
 		/* kreslení okrajů portálu je rozbitý */
-		//portals[i]->portal_frame->draw(lightShader, cam);
+		portals[i]->portal_frame->draw(lightShader, cam);
 	}
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -352,7 +353,6 @@ World::~World()
 	delete wall_texture;
 	delete wallMetal_texture;
 	delete brick_texture;
-	delete border_texture;
 	delete moss_texture;
 	delete box_texture;
 	delete boxMetal_texture;
@@ -362,7 +362,7 @@ World::~World()
 	delete tank_texture_light_metal;
 	delete tank_texture_dark_metal;
 	delete pFrame_texture;
-	delete normal_light_texture;
+	delete brick_normal_texture;
 
 
 	delete lightShader;
@@ -370,7 +370,6 @@ World::~World()
 	delete png_shader;
 	delete portal_gate_shader;
 	delete pyramid_shader;
-	delete moss_shader;
 	delete box_shader;
 	delete normal_light_shader;
 

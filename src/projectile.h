@@ -15,7 +15,6 @@ public:
 	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos);
 
 	bool move(const int world_size, double dt);
-	bool outOfBoundary(const int world_size);
 };
 
 #endif // PROJECTILE_H

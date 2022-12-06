@@ -5,10 +5,10 @@
 Player::Player()
 {
 	tank = new Group();
-	turret = new Group();
-	tank_head = new Box();
-	tank_body = new Box();
-	tank_barrel = new Box();
+	turret = new Group(); //horní část (= hlava + hlaveň)
+	tank_head = new Box(); //hlava
+	tank_body = new Box(); //tělo - spodní kolize
+	tank_barrel = new Box(); //hlaveň
 	tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
 	tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
 	tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
@@ -18,6 +18,7 @@ Player::Player()
 	tank->add(turret);
 	tank->setPosition(0, 0, 0);
 	w = s = a = d = shift = false;
+
 }
 Player::~Player()
 {
@@ -38,8 +39,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	else
 		speed = 40;
 
-	speed_x = speed*dt*sin(glm::radians(tank_body->yaw));
-	speed_z = speed*dt*cos(glm::radians(tank_body->yaw));
+	speed_x = speed * dt * sin(glm::radians(tank_body->yaw));
+	speed_z = speed * dt * cos(glm::radians(tank_body->yaw));
 
 	if(w)
 	{
@@ -58,8 +59,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		rotate_dir = -1;
 	}
 
-	if(d) tank_body->deltaRotate(0,0,-1 * rotate_dir);	//rotace tela tanku pri stisku a ci d
-	if(a) tank_body->deltaRotate(0,0,1 * rotate_dir);
+	/* rotace tela tanku pri stisku a ci d*/
+	if(d) tank_body->deltaRotate(0, 0, -1 * rotate_dir);
+	if(a) tank_body->deltaRotate(0, 0, 1 * rotate_dir);
 
 	tank->setPosition(pos);
 	camera_adjust();
@@ -68,7 +70,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	jump(dt);
 
 	/*kolize*/
-	OBB tankOBB = tank_body->getOBB();
+	OBB tankOBB = tank_body->getOBB(); //použij ten velkej box na výpočet kolizí ikdyž kreslíš tank
 	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
 	{
 		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
@@ -95,10 +97,12 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
 			tank->setPosition(pos);
+			tank->setPosition(pos);
 			tankOBB = tank_body->getOBB();
 		}
 	}
-	if(old_pos.y < pos.y){
+	if(old_pos.y < pos.y)
+	{
 		velocity.y = 0;
 	}
 
@@ -193,7 +197,6 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
-
 		glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y, cos(glm::radians(turret->yaw))};
 
 		shift.x *= tank_barrel->scale.z*2 + tank_head->scale.z;
@@ -228,7 +231,6 @@ void Player::jump(double dt)
 	}
 	tank->setPosition(pos);
 }
-
 
 //jak se maj chovat kulky před teleportem a hranicí?
 void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Teleport* portals[],const int world_size)

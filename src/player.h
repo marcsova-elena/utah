@@ -8,6 +8,7 @@
 #include "pyramid.h"
 #include "projectile.h"
 #include "teleport.h"
+#include "objloader.h"
 #include "flag.h"
 
 class Player

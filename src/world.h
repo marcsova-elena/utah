@@ -22,7 +22,7 @@ class World
 {
 public:
 
-	bool staticLightSource = false;
+	bool staticLightSource = true;
 
 	Quad *ground;
 	Quad *borders[4];
@@ -55,6 +55,8 @@ public:
 	Texture* tank_texture_light_metal;
 	Texture* tank_texture_dark_metal;
 	Texture* pFrame_texture;
+	Texture* pFrameMetal_texture;
+	Texture* pFrameNormal_texture;
 	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;

@@ -13,6 +13,9 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 bool cursor_grabbed = true;
+bool fullscreen = false;
+int xpos;
+int ypos;
 
 World* world;
 
@@ -43,10 +46,26 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 		}
 	}
 
+	if(key == GLFW_KEY_F && action == GLFW_PRESS)
+	{
+		if(!fullscreen)
+		{
+			glfwGetWindowPos(window, &xpos, &ypos);
+			// switch to full screen
+			glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, glfwGetVideoMode(glfwGetPrimaryMonitor())->width, glfwGetVideoMode(glfwGetPrimaryMonitor())->height, 0 );
+			fullscreen = true;
+		}
+		else
+		{
+			// restore last window size and position
+			glfwSetWindowMonitor( window, nullptr,  xpos, ypos, w_width, w_height, 0 );
+		}
+	}
+
 	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
-		keep_running = false;
+			keep_running = false;
 	}
 
 	/*zmena freecamu*/
@@ -105,8 +124,12 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 	}
 
+//		glfwWindowHint(GLFW_DECORATED, NULL); // Remove the border and titlebar..
+
 	// create window using GLFW
-	if (!(glfw_window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
+	if (!(glfw_window = fullscreen ? glfwCreateWindow(glfwGetVideoMode(glfwGetPrimaryMonitor())->width,
+													  glfwGetVideoMode(glfwGetPrimaryMonitor())->height, title.c_str(),
+													  glfwGetPrimaryMonitor(), nullptr): glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
 	{
 		glfwTerminate();
 		return false;

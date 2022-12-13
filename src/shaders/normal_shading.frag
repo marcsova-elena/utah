@@ -50,7 +50,7 @@ void main()
 	vec3 viewDir = viewPosTan - frag_pos;
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
-    vec3 specular = light.specular * pow(cosAlpha, 32);
+    vec3 specular = light.specular * pow(cosAlpha, 16);
 
     vec3 result = ambient + diffuse + specular;
 

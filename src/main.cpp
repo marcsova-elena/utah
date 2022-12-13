@@ -249,7 +249,7 @@ int main()
 	return 0;
 }
 
-/*todo :
+/* todo :
  * 		zmenšovací okno hry? jako to má Tom
  *
  *		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
@@ -260,10 +260,16 @@ int main()
  *
  *		kamera nahoru a dolu pomocí hýbání myši, jako to má tom
  *
- *		vlajky
+ *		vlajky (https://www.geeks3d.com/shader-library/)
+ *
+ *	VYPOCITAT TANGENTU A BITENGANTU V OBJ LODAER
+ *		- https://stackoverflow.com/questions/22736543/tangent-space-tangent-binormal-calculation
+ *
+ *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
+ *		nápad - air strike
  *
  *
- *bugs:
+ * bugs:
  *		propadá se kamera na boxboxu
  *
  *		kolize blendertank a pyramida
@@ -274,4 +280,4 @@ int main()
  *
  *		když skočíš na vršek hranice arény, tak můžeš vyjet
  *
-*/
+ */

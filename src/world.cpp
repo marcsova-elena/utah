@@ -21,6 +21,9 @@ World::World(int size) //vytvoř objekty
 	wallMetal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", GL_TEXTURE1);
 	wallNormal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg", GL_TEXTURE2);
 	grass_texture = new Texture("data/grass.png", GL_TEXTURE0, GL_CLAMP_TO_EDGE);
+	/*pyramid_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");
+	pyramid_metal_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");
+	pyramid_normal_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");*/
 	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
 	tank_texture_light_metal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", GL_TEXTURE1);
 	tank_texture_light_normal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg", GL_TEXTURE2);
@@ -34,6 +37,9 @@ World::World(int size) //vytvoř objekty
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 	brick_normal_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
+	metal_texture = new Texture("data/Metal_TexturePack/Metal_006_basecolor.jpg");
+	metal_metallic_texture = new Texture("data/Metal_TexturePack/Metal_006_metallic.jpg", GL_TEXTURE1);
+	metal_normal_texture = new Texture("data/Metal_TexturePack/Metal_006_normal.jpg", GL_TEXTURE2);
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -191,7 +197,7 @@ void World::draw(double dt)
 	png_shader->changeInt(worldSize - 4, "worldSize");
 	grass->drawInstanced(png_shader, cam, POCETTRSU);
 
-	/* pyramidy */
+	/* pyramidy */	//PROCEDURALNI PYRAMIDY
 	pyramid_shader->use();		//	MARBLE SHADER
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -265,6 +271,27 @@ void World::draw(double dt)
 	general_shader->changeVec2({1, 1},"uv_resize");
 	player->draw(general_shader, cam);
 
+	/* vlajky */
+	general_shader->texture(metal_texture, "texture_map");
+	general_shader->texture(metal_metallic_texture, "metal_map");
+	general_shader->texture(metal_normal_texture, "normal_map");
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_pole->draw(general_shader, cam);
+		flags[i]->flag_cloth->draw(general_shader, cam);
+		flags[i]->flag_sphere->draw(general_shader, cam);
+		//flags[i]->hitbox->draw(box_shader, cam);
+	}
+
+	/*	pyramidy	*/		//	texture pyramidy
+
+	//general_shader->texture();
+
+	/*for (int i = 0; i < POCETPYRAMID; i++)
+	{
+		pyramid[i]->draw(general_shader, cam);
+	}*/
+
 	/* portaly */
 	general_shader->texture(pFrame_texture, "texture_map");
 	general_shader->texture(pFrameMetal_texture, "metal_map");
@@ -325,15 +352,6 @@ void World::draw(double dt)
 	box_shader->changeVec2({1, 1},"uv_resize");
 	boxbox->draw(box_shader, cam);
 
-	/* vlajky */
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		flags[i]->flag_pole->draw(box_shader, cam);
-		flags[i]->flag_cloth->draw(box_shader, cam);
-		flags[i]->flag_sphere->draw(box_shader, cam);
-		//flags[i]->hitbox->draw(box_shader, cam);
-	}
-
 	/* střely */
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{
@@ -387,7 +405,9 @@ World::~World()
 	delete pFrameMetal_texture;
 	delete pFrameNormal_texture;
 	delete brick_normal_texture;
-
+	delete metal_texture;
+	delete metal_metallic_texture;
+	delete metal_normal_texture;
 
 	delete lightShader;
 	delete cubemap_shader;

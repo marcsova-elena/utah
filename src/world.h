@@ -45,24 +45,37 @@ public:
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* ground_normal_texture;
+
 	Texture* wall_texture;
 	Texture* wallMetal_texture;
 	Texture* wallNormal_texture;
+
 	Texture* brick_texture;
 	Texture* grass_texture;
+
+	Texture* pyramid_texture;
+	Texture* pyramid_metal_texture;
+	Texture* pyramid_normal_texture;
+
 	Texture* tank_texture_light;
 	Texture* tank_texture_dark;
 	Texture* tank_texture_light_metal;
 	Texture* tank_texture_light_normal;
 	Texture* tank_texture_dark_metal;
 	Texture* tank_texture_dark_normal;
+
 	Texture* pFrame_texture;
 	Texture* pFrameMetal_texture;
 	Texture* pFrameNormal_texture;
+
 	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;
 	Texture* brick_normal_texture;
+
+	Texture* metal_texture;
+	Texture* metal_metallic_texture;
+	Texture* metal_normal_texture;
 
 	Shader* lightShader;		//jen stiny, normal
 	Shader* cubemap_shader;		//shader na cubemapy

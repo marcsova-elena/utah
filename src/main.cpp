@@ -16,7 +16,7 @@ bool cursor_grabbed = true;
 
 World* world;
 
-const float w_width = 1920.0f, w_height = 1080.0f;	//velikost okna
+const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna
 const float render_distance = 1000.0f;	//kreslici vzdalenost
 
 double delta = 0;
@@ -80,6 +80,12 @@ void glfw_scroll_callback(GLFWwindow * window, double xoffset, double yoffset){
 		world->player->camera_limit += yoffset/15;
 }
 
+void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
+{
+	glViewport(0, 0, width, height);
+	world->cam->resize(width, height);
+}
+
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
 	srand(time(NULL));
@@ -112,6 +118,8 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
 	glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
 	glfwSetScrollCallback(glfw_window, glfw_scroll_callback);
+	glfwSetWindowSizeCallback(glfw_window, glfw_window_resize_callback);
+
 
 
 	glfwMakeContextCurrent(glfw_window);
@@ -234,10 +242,13 @@ int main()
  *
  *bugs:
  *		propadá se kamera na boxboxu
+ *
  *		kolize blendertank a pyramida
+ *
  *		spravit model blender tanku - vrchní vrstva a kola jsou zdvojený -> blbne to při vykreslování;
+ *
  *		blender tank lítá na boxech
  *
- *
+ *		když skočíš na vršek hranice arény, tak můžeš vyjet
  *
 */

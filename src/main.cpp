@@ -230,6 +230,10 @@ int main()
 
 		VYPOCITAT TANGENTU A BITENGANTU V OBJ LODAER
 		- https://stackoverflow.com/questions/22736543/tangent-space-tangent-binormal-calculation
+
+		na vlajku :)
+		https://www.geeks3d.com/shader-library/
 		
 		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
+		nápad - air strike
 */

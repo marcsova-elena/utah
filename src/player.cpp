@@ -19,7 +19,7 @@ Player::Player()
 		turret->add(tank_barrel);
 		tank->add(turret);
 		tank->setPosition(0, 0, 0);
-		w = s = a = d = shift = false;
+		w = s = a = d = shift = t = false;
 
 
 /* --------------------------------- když je tank z Blenderu ---------------------------------------------- */
@@ -36,7 +36,7 @@ Player::Player()
 		turretB->add(tank_headB);
 		tankB->add(turretB);
 		tankB->setPosition(0, 0, 0);
-		w = s = a = d = shift = false;
+		w = s = a = d = shift = t = false;
 
 }
 Player::~Player()
@@ -58,6 +58,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
 					  const int world_size)
 {
+	if(t) pos = {0, 0, 0}; //vrat se na start
+
 	if(shift)	//zpomaleni shiftem
 	{
 		speed = 20;
@@ -283,6 +285,9 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) shift = true;
 	if(key == GLFW_KEY_LEFT_SHIFT && action == GLFW_RELEASE) shift = false;
+
+	if(key == GLFW_KEY_T && action == GLFW_PRESS) t = true;
+	if(key == GLFW_KEY_T && action == GLFW_RELEASE) t = false;
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{

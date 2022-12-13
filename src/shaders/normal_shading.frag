@@ -8,8 +8,6 @@ struct Material {
 };
 
 struct Light {
-    vec3 position;
-
     vec3 ambient;
 	vec3 diffuse;
 	vec3 specular;
@@ -18,10 +16,11 @@ struct Light {
 vec3 normal2;
 in vec3 normal;
 in vec3 frag_pos;
+in vec3 light_positionTan;
+in vec3 viewPosTan;
 in vec2 uv;
 in mat3 TBN;
 
-uniform vec3 viewPos;
 uniform Material material;
 uniform Light light;
 uniform vec2 uv_resize;
@@ -38,17 +37,17 @@ void main()
 {
     texture_color = texture(normal_map, uv);
 	normal2 = vec3(texture_color * 2 - 1);
-	normal2 = normalize(TBN * normal2);
+	normal2 = normalize(normal2);
 
     //stinovani
 	vec3 norm = normalize(normal2); //normal2izuj = z vektoru převeď na velikost 1
-	vec3 lightDir = normalize(light.position - frag_pos); //směr světla
+	vec3 lightDir = normalize(light_positionTan - frag_pos); //směr světla
 	float diff = max(dot(norm, lightDir), 0.0); //dot = skalární součin -> získám cosAlpha, max = vyberu to větší
 	vec3 diffuse = diff * light.diffuse; //
 	vec3 ambient = light.ambient; //ambientní světlo = všude stejné
 
-    vec3 reflection = reflect(-light.position, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
-	vec3 viewDir = viewPos - frag_pos;
+    vec3 reflection = reflect(-light_positionTan, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
+	vec3 viewDir = viewPosTan - frag_pos;
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
     vec3 specular = light.specular * pow(cosAlpha, 32);

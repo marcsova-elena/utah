@@ -25,8 +25,8 @@ Player::Player()
 /* --------------------------------- když je tank z Blenderu ---------------------------------------------- */
 		tankB = new Group();
 		turretB = new Group(); //horní část (= hlava + hlaveň)
-		tank_headB = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
-		tank_bodyB = new ObjLoader("data/blender/tank_spodek.obj"); //tělo - spodní kolize
+		tank_headB = new ObjLoader("data/blender/tank_vrsek-maty.obj"); //hlava
+		tank_bodyB = new ObjLoader("data/blender/tank_spodek-maty.obj"); //tělo - spodní kolize
 		tank_collision_boxB = new Box();
 
 		/* naškáluj collision box do rozměrů tanku */

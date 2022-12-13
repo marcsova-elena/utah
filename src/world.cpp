@@ -12,22 +12,34 @@ World::World(int size) //vytvoř objekty
 	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
 	box_shader = new Shader("src/shaders/shading.vert", "src/shaders/boxShader.frag");
+	general_shader = new Shader("src/shaders/shading.vert", "src/shaders/general_shader.frag");
 
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	ground_normal_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_normal.jpg", GL_TEXTURE1);
 	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
 	wallMetal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", GL_TEXTURE1);
+	wallNormal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg", GL_TEXTURE2);
 	grass_texture = new Texture("data/grass.png", GL_TEXTURE0, GL_CLAMP_TO_EDGE);
+	/*pyramid_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");
+	pyramid_metal_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");
+	pyramid_normal_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");*/
 	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
 	tank_texture_light_metal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", GL_TEXTURE1);
+	tank_texture_light_normal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg", GL_TEXTURE2);
 	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
 	tank_texture_dark_metal = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", GL_TEXTURE1);
+	tank_texture_dark_normal = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg", GL_TEXTURE2);
 	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
+	pFrameMetal_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", GL_TEXTURE1);
+	pFrameNormal_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg", GL_TEXTURE2);
 	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 	brick_normal_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
+	metal_texture = new Texture("data/Metal_TexturePack/Metal_006_basecolor.jpg");
+	metal_metallic_texture = new Texture("data/Metal_TexturePack/Metal_006_metallic.jpg", GL_TEXTURE1);
+	metal_normal_texture = new Texture("data/Metal_TexturePack/Metal_006_normal.jpg", GL_TEXTURE2);
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -179,14 +191,14 @@ void World::draw(double dt)
 	glDepthMask(GL_TRUE);	//zapnuti z-bufferu
 	cam->view = cam_view_bak;
 
-	/* grass */
+	/* grass */			//	PRUHLEDNY SHADER
 	png_shader->use();
 	png_shader->texture(grass_texture, "diffuse_map");
 	png_shader->changeInt(worldSize - 4, "worldSize");
 	grass->drawInstanced(png_shader, cam, POCETTRSU);
 
-	/* pyramidy */
-	pyramid_shader->use();
+	/* pyramidy */	//PROCEDURALNI PYRAMIDY
+	pyramid_shader->use();		//	MARBLE SHADER
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
 	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
@@ -204,7 +216,7 @@ void World::draw(double dt)
 	}
 
 	/* boxiky */
-	normal_light_shader->use();
+	normal_light_shader->use();		//	BRICK SHADER
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
 	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
@@ -213,7 +225,7 @@ void World::draw(double dt)
 	normal_light_shader->changeVec3({0.55, 0.55, 0.55},"light.diffuse");
 	normal_light_shader->changeVec3({1, 1, 1},"light.specular");
 
-	normal_light_shader->changeVec3(lightposition,"light.position");
+	normal_light_shader->changeVec3(lightposition,"light_position");
 	normal_light_shader->changeVec3(cam->position,"viewPos");
 
 	normal_light_shader->texture(brick_texture, "bricktex");
@@ -226,7 +238,83 @@ void World::draw(double dt)
 	}
 
 
-	/* lightshader = ground, borders, portals */
+	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
+	general_shader->use();
+	general_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	general_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	general_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	general_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	general_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	general_shader->changeVec3({1, 1, 1},"light.specular");
+
+	general_shader->changeVec3(lightposition,"light_position");
+	general_shader->changeVec3(cam->position,"viewPos");
+
+	general_shader->texture(wall_texture, "texture_map");
+	general_shader->texture(wallMetal_texture, "metal_map");
+	general_shader->texture(wallNormal_texture, "normal_map");
+	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
+	for (int i = 0; i < 4; i++)
+	{
+		borders[i]->draw(general_shader, cam);
+		general_shader->changeMat4(borders[i]->getMatrix(), "model");
+	}
+
+	/* tank světlej x tmavej */
+	general_shader->texture(tank_texture_light, "texture_map");
+	general_shader->texture(tank_texture_light_metal, "metal_map");
+	general_shader->texture(tank_texture_light_normal, "normal_map");
+//	general_shader->texture(tank_texture_dark, "texture_map");
+//	general_shader->texture(tank_texture_dark_metal, "metal_map");
+//	general_shader->texture(tank_texture_dark_normal, "normal_map");
+	general_shader->changeVec2({1, 1},"uv_resize");
+	player->draw(general_shader, cam);
+
+	/* vlajky */
+	general_shader->texture(metal_texture, "texture_map");
+	general_shader->texture(metal_metallic_texture, "metal_map");
+	general_shader->texture(metal_normal_texture, "normal_map");
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_pole->draw(general_shader, cam);
+		flags[i]->flag_cloth->draw(general_shader, cam);
+		flags[i]->flag_sphere->draw(general_shader, cam);
+		//flags[i]->hitbox->draw(box_shader, cam);
+	}
+
+	/*	pyramidy	*/		//	texture pyramidy
+
+	//general_shader->texture();
+
+	/*for (int i = 0; i < POCETPYRAMID; i++)
+	{
+		pyramid[i]->draw(general_shader, cam);
+	}*/
+
+	/* portaly */
+	general_shader->texture(pFrame_texture, "texture_map");
+	general_shader->texture(pFrameMetal_texture, "metal_map");
+	general_shader->texture(pFrameNormal_texture, "normal_map");
+	general_shader->changeVec2({1, 1},"uv_resize");
+
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		portals[i]->portal_frame->draw(general_shader, cam);
+	}
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
+		portal_gate_shader->changeFloat(angle, "angle");
+		portal_gate_shader->changeInt(i, "num");
+		portals[i]->portal_gate->draw(portal_gate_shader, cam);
+	}
+	glDisable(GL_BLEND);
+
+
+	/* lightshader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
 	lightShader->use();
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
@@ -245,7 +333,7 @@ void World::draw(double dt)
 	lightShader->changeVec2({20,20}, "uv_resize"); //zmen uv souradnice zeme
 	ground->draw(lightShader, cam);
 
-	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */
+	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
 	box_shader->use();
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
 	box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
@@ -264,61 +352,11 @@ void World::draw(double dt)
 	box_shader->changeVec2({1, 1},"uv_resize");
 	boxbox->draw(box_shader, cam);
 
-	/* tank světlej x tmavej */
-	box_shader->texture(tank_texture_light, "texture_map");
-	box_shader->texture(tank_texture_light_metal, "metal_map");
-//	box_shader->texture(tank_texture_dark, "texture_map");
-//	box_shader->texture(tank_texture_dark_metal, "metal_map");
-	box_shader->changeVec2({1, 1},"uv_resize");
-	player->draw(box_shader, cam);
-
-	/* vlajky */
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		flags[i]->flag_pole->draw(box_shader, cam);
-		flags[i]->flag_cloth->draw(box_shader, cam);
-		flags[i]->flag_sphere->draw(box_shader, cam);
-		//flags[i]->hitbox->draw(box_shader, cam);
-	}
-
 	/* střely */
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{
 		(*s)->projectile->draw(box_shader, cam);
 	}
-
-	/* borders */
-	box_shader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-	box_shader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-	box_shader->changeVec3({0.275, 0.853, 0.34},"material.specular");
-
-	box_shader->texture(wall_texture, "texture_map");
-	box_shader->texture(wallMetal_texture, "metal_map");
-	box_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
-	for (int i = 0; i < 4; i++)
-	{
-		borders[i]->draw(box_shader, cam);
-		box_shader->changeMat4(borders[i]->getMatrix(), "model");
-	}
-
-	/* portaly */
-	lightShader->texture(pFrame_texture, "texture_map");
-	lightShader->changeVec2({1, 1},"uv_resize");
-	for(int i = 0;i < POCETPORTALU;i++)
-	{
-		/* kreslení okrajů portálu je rozbitý */
-		portals[i]->portal_frame->draw(lightShader, cam);
-	}
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	for(int i = 0;i < POCETPORTALU;i++)
-	{
-		portal_gate_shader->use();
-		portal_gate_shader->changeFloat(angle, "angle");
-		portal_gate_shader->changeInt(i, "num");
-		portals[i]->portal_gate->draw(portal_gate_shader, cam);
-	}
-	glDisable(GL_BLEND);
 }
 
 void World::update(double delta)
@@ -360,10 +398,16 @@ World::~World()
 	delete tank_texture_light;
 	delete tank_texture_dark;
 	delete tank_texture_light_metal;
+	delete tank_texture_light_normal;
 	delete tank_texture_dark_metal;
+	delete tank_texture_dark_normal;
 	delete pFrame_texture;
+	delete pFrameMetal_texture;
+	delete pFrameNormal_texture;
 	delete brick_normal_texture;
-
+	delete metal_texture;
+	delete metal_metallic_texture;
+	delete metal_normal_texture;
 
 	delete lightShader;
 	delete cubemap_shader;
@@ -372,6 +416,7 @@ World::~World()
 	delete pyramid_shader;
 	delete box_shader;
 	delete normal_light_shader;
+	delete general_shader;
 
 	delete player;
 }

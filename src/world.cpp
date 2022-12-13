@@ -259,14 +259,6 @@ void World::draw(double dt)
 	general_shader->texture(pFrameNormal_texture, "normal_map");
 	general_shader->changeVec2({1, 1},"uv_resize");
 
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	general_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	general_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	general_shader->changeVec3({10, 10, 10},"light.specular");
-
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
 		portals[i]->portal_frame->draw(general_shader, cam);

@@ -50,7 +50,7 @@ void main()
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
     vec3 metalColor = vec3(texture(metal_map, uv));
-	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, 32) * metalColor;
+	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, 2);
 
     vec3 result = ambient + diffuse + specular;
 

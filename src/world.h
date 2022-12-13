@@ -53,7 +53,9 @@ public:
 	Texture* tank_texture_light;
 	Texture* tank_texture_dark;
 	Texture* tank_texture_light_metal;
+	Texture* tank_texture_light_normal;
 	Texture* tank_texture_dark_metal;
+	Texture* tank_texture_dark_normal;
 	Texture* pFrame_texture;
 	Texture* pFrameMetal_texture;
 	Texture* pFrameNormal_texture;

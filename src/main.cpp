@@ -221,12 +221,23 @@ int main()
 /*todo :
  * 		zmenšovací okno hry? jako to má Tom
  *
+ *		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
  *
-		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
-
-		bug - propadnuti do zeme obcasny
-			skákání na boxy -> pak sletím
-		hrac se muze zachytit za roh hranice a portnout se skrz
-		
-		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
+ *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
+ *
+ *		zoom - scrollováním
+ *
+ *		kamera nahoru a dolu pomocí hýbání myši, jako to má tom
+ *
+ *		vlajky
+ *
+ *
+ *bugs:
+ *		propadá se kamera na boxboxu
+ *		kolize blendertank a pyramida
+ *		spravit model blender tanku - vrchní vrstva a kola jsou zdvojený -> blbne to při vykreslování;
+ *		blender tank lítá na boxech
+ *
+ *
+ *
 */

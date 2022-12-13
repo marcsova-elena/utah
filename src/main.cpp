@@ -227,6 +227,9 @@ int main()
 		bug - propadnuti do zeme obcasny
 			skákání na boxy -> pak sletím
 		hrac se muze zachytit za roh hranice a portnout se skrz
+
+		VYPOCITAT TANGENTU A BITENGANTU V OBJ LODAER
+		- https://stackoverflow.com/questions/22736543/tangent-space-tangent-binormal-calculation
 		
 		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
 */

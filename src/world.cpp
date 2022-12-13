@@ -23,8 +23,10 @@ World::World(int size) //vytvoř objekty
 	grass_texture = new Texture("data/grass.png", GL_TEXTURE0, GL_CLAMP_TO_EDGE);
 	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
 	tank_texture_light_metal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", GL_TEXTURE1);
+	tank_texture_light_normal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg", GL_TEXTURE2);
 	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
 	tank_texture_dark_metal = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", GL_TEXTURE1);
+	tank_texture_dark_normal = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg", GL_TEXTURE2);
 	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
 	pFrameMetal_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", GL_TEXTURE1);
 	pFrameNormal_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg", GL_TEXTURE2);
@@ -253,6 +255,16 @@ void World::draw(double dt)
 		general_shader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 
+	/* tank světlej x tmavej */
+	general_shader->texture(tank_texture_light, "texture_map");
+	general_shader->texture(tank_texture_light_metal, "metal_map");
+	general_shader->texture(tank_texture_light_normal, "normal_map");
+//	general_shader->texture(tank_texture_dark, "texture_map");
+//	general_shader->texture(tank_texture_dark_metal, "metal_map");
+//	general_shader->texture(tank_texture_dark_normal, "normal_map");
+	general_shader->changeVec2({1, 1},"uv_resize");
+	player->draw(general_shader, cam);
+
 	/* portaly */
 	general_shader->texture(pFrame_texture, "texture_map");
 	general_shader->texture(pFrameMetal_texture, "metal_map");
@@ -313,14 +325,6 @@ void World::draw(double dt)
 	box_shader->changeVec2({1, 1},"uv_resize");
 	boxbox->draw(box_shader, cam);
 
-	/* tank světlej x tmavej */
-	box_shader->texture(tank_texture_light, "texture_map");
-	box_shader->texture(tank_texture_light_metal, "metal_map");
-//	box_shader->texture(tank_texture_dark, "texture_map");
-//	box_shader->texture(tank_texture_dark_metal, "metal_map");
-	box_shader->changeVec2({1, 1},"uv_resize");
-	player->draw(box_shader, cam);
-
 	/* vlajky */
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
@@ -376,7 +380,9 @@ World::~World()
 	delete tank_texture_light;
 	delete tank_texture_dark;
 	delete tank_texture_light_metal;
+	delete tank_texture_light_normal;
 	delete tank_texture_dark_metal;
+	delete tank_texture_dark_normal;
 	delete pFrame_texture;
 	delete pFrameMetal_texture;
 	delete pFrameNormal_texture;

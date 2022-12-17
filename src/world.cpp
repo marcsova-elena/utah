@@ -37,9 +37,9 @@ World::World(int size) //vytvoř objekty
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 	brick_normal_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
-	metal_texture = new Texture("data/Metal_TexturePack/Metal_006_basecolor.jpg");
-	metal_metallic_texture = new Texture("data/Metal_TexturePack/Metal_006_metallic.jpg", GL_TEXTURE1);
-	metal_normal_texture = new Texture("data/Metal_TexturePack/Metal_006_normal.jpg", GL_TEXTURE2);
+	metal_texture = new Texture("data/Metal_006_SD/Metal_006_basecolor.jpg");
+	metal_metallic_texture = new Texture("data/Metal_006_SD/Metal_006_metallic.jpg", GL_TEXTURE1);
+	metal_normal_texture = new Texture("data/Metal_006_SD/Metal_006_normal.jpg", GL_TEXTURE2);
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 

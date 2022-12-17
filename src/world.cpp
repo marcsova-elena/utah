@@ -225,64 +225,6 @@ void World::draw(double dt)
 		box[i]->draw(normal_light_shader, cam);
 	}
 
-
-	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
-	general_shader->use();
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	general_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	general_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	general_shader->changeVec3({1, 1, 1},"light.specular");
-
-	general_shader->changeVec3(lightposition,"light_position");
-	general_shader->changeVec3(cam->position,"viewPos");
-
-	general_shader->texture(wall_texture);
-	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
-	for (int i = 0; i < 4; i++)
-	{
-		borders[i]->draw(general_shader, cam);
-		general_shader->changeMat4(borders[i]->getMatrix(), "model");
-	}
-
-	/* tank světlej x tmavej */
-	general_shader->texture(tank_texture_light);
-//	general_shader->texture(tank_texture_dark);
-	general_shader->changeVec2({1, 1},"uv_resize");
-	player->draw(general_shader, cam);
-
-	/* vlajky */
-	general_shader->texture(metal_texture);
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		flags[i]->flag_pole->draw(general_shader, cam);
-		flags[i]->flag_cloth->draw(general_shader, cam);
-		flags[i]->flag_sphere->draw(general_shader, cam);
-		//flags[i]->hitbox->draw(box_shader, cam);
-	}
-
-	/* portaly */
-	general_shader->texture(pFrame_texture);
-	general_shader->changeVec2({1, 1},"uv_resize");
-
-	for(int i = 0;i < POCETPORTALU;i++)
-	{
-		portals[i]->portal_frame->draw(general_shader, cam);
-	}
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	for(int i = 0;i < POCETPORTALU;i++)
-	{
-		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
-		portal_gate_shader->changeFloat(angle, "angle");
-		portal_gate_shader->changeInt(i, "num");
-		portals[i]->portal_gate->draw(portal_gate_shader, cam);
-	}
-	glDisable(GL_BLEND);
-
-
 	/* lightshader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
 	lightShader->use();
 	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
@@ -321,11 +263,68 @@ void World::draw(double dt)
 	box_shader->changeVec2({1, 1},"uv_resize");
 	boxbox->draw(box_shader, cam);
 
+
+	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
+	general_shader->use();
+	general_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	general_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	general_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	general_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	general_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	general_shader->changeVec3({1, 1, 1},"light.specular");
+
+	general_shader->changeVec3(lightposition,"light_position");
+	general_shader->changeVec3(cam->position,"viewPos");
+
+	general_shader->texture(wall_texture);
+	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
+	for (int i = 0; i < 4; i++)
+	{
+		borders[i]->draw(general_shader, cam);
+		general_shader->changeMat4(borders[i]->getMatrix(), "model");
+	}
+
+	/* tank světlej x tmavej */
+	general_shader->texture(tank_texture_light);
+//	general_shader->texture(tank_texture_dark);
+	general_shader->changeVec2({1, 1},"uv_resize");
+	player->draw(general_shader, cam);
+
 	/* střely */
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{
-		(*s)->projectile->draw(box_shader, cam);
+		(*s)->projectile->draw(general_shader, cam);
 	}
+
+	/* vlajky */
+	general_shader->texture(metal_texture);
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_pole->draw(general_shader, cam);
+		flags[i]->flag_cloth->draw(general_shader, cam);
+		flags[i]->flag_sphere->draw(general_shader, cam);
+		//flags[i]->hitbox->draw(box_shader, cam);
+	}
+
+	/* portaly */	/*MUSI SE KRESLIT POSLEDNI*/
+	general_shader->texture(pFrame_texture);
+	general_shader->changeVec2({1, 1},"uv_resize");
+
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		portals[i]->portal_frame->draw(general_shader, cam);
+	}
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
+		portal_gate_shader->changeFloat(angle, "angle");
+		portal_gate_shader->changeInt(i, "num");
+		portals[i]->portal_gate->draw(portal_gate_shader, cam);
+	}
+	glDisable(GL_BLEND);
 }
 
 void World::update(double delta)

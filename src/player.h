@@ -25,7 +25,7 @@ public:
 	Player();
 	~Player();
 
-	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;

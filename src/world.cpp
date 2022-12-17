@@ -14,34 +14,22 @@ World::World(int size) //vytvoř objekty
 	box_shader = new Shader("src/shaders/shading.vert", "src/shaders/boxShader.frag");
 	general_shader = new Shader("src/shaders/shading.vert", "src/shaders/general_shader.frag");
 
+	sky_texture = new Cubemap("data/skybox/%d.jpg");
+
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
 	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
 	ground_normal_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_normal.jpg", GL_TEXTURE1);
-	wall_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg");
-	wallMetal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", GL_TEXTURE1);
-	wallNormal_texture = new Texture("data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg", GL_TEXTURE2);
 	grass_texture = new Texture("data/grass.png", GL_TEXTURE0, GL_CLAMP_TO_EDGE);
-	/*pyramid_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");
-	pyramid_metal_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");
-	pyramid_normal_texture = new Texture("data/Stone_Floor_005_SD/Stone_Floor_005_basecolor.jpg");*/
-	tank_texture_light = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg");
-	tank_texture_light_metal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", GL_TEXTURE1);
-	tank_texture_light_normal = new Texture("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg", GL_TEXTURE2);
-	tank_texture_dark = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg");
-	tank_texture_dark_metal = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", GL_TEXTURE1);
-	tank_texture_dark_normal = new Texture("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg", GL_TEXTURE2);
-	pFrame_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg");
-	pFrameMetal_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", GL_TEXTURE1);
-	pFrameNormal_texture = new Texture("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg", GL_TEXTURE2);
 	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 	brick_normal_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
-	metal_texture = new Texture("data/Metal_006_SD/Metal_006_basecolor.jpg");
-	metal_metallic_texture = new Texture("data/Metal_006_SD/Metal_006_metallic.jpg", GL_TEXTURE1);
-	metal_normal_texture = new Texture("data/Metal_006_SD/Metal_006_normal.jpg", GL_TEXTURE2);
 
-	sky_texture = new Cubemap("data/skybox/%d.jpg");
+	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg");
+	tank_texture_light = new TexturePack("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg");
+	tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
+	pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg");
+	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg", "data/Metal_006_SD/Metal_006_normal.jpg");
 
 	cam = new Camera(0, 5, 0);
 	player = new Player();
@@ -251,9 +239,7 @@ void World::draw(double dt)
 	general_shader->changeVec3(lightposition,"light_position");
 	general_shader->changeVec3(cam->position,"viewPos");
 
-	general_shader->texture(wall_texture, "texture_map");
-	general_shader->texture(wallMetal_texture, "metal_map");
-	general_shader->texture(wallNormal_texture, "normal_map");
+	general_shader->texture(wall_texture);
 	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
 	for (int i = 0; i < 4; i++)
 	{
@@ -262,19 +248,13 @@ void World::draw(double dt)
 	}
 
 	/* tank světlej x tmavej */
-	general_shader->texture(tank_texture_light, "texture_map");
-	general_shader->texture(tank_texture_light_metal, "metal_map");
-	general_shader->texture(tank_texture_light_normal, "normal_map");
-//	general_shader->texture(tank_texture_dark, "texture_map");
-//	general_shader->texture(tank_texture_dark_metal, "metal_map");
-//	general_shader->texture(tank_texture_dark_normal, "normal_map");
+	general_shader->texture(tank_texture_light);
+//	general_shader->texture(tank_texture_dark);
 	general_shader->changeVec2({1, 1},"uv_resize");
 	player->draw(general_shader, cam);
 
 	/* vlajky */
-	general_shader->texture(metal_texture, "texture_map");
-	general_shader->texture(metal_metallic_texture, "metal_map");
-	general_shader->texture(metal_normal_texture, "normal_map");
+	general_shader->texture(metal_texture);
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
 		flags[i]->flag_pole->draw(general_shader, cam);
@@ -283,19 +263,8 @@ void World::draw(double dt)
 		//flags[i]->hitbox->draw(box_shader, cam);
 	}
 
-	/*	pyramidy	*/		//	texture pyramidy
-
-	//general_shader->texture();
-
-	/*for (int i = 0; i < POCETPYRAMID; i++)
-	{
-		pyramid[i]->draw(general_shader, cam);
-	}*/
-
 	/* portaly */
-	general_shader->texture(pFrame_texture, "texture_map");
-	general_shader->texture(pFrameMetal_texture, "metal_map");
-	general_shader->texture(pFrameNormal_texture, "normal_map");
+	general_shader->texture(pFrame_texture);
 	general_shader->changeVec2({1, 1},"uv_resize");
 
 	for(int i = 0;i < POCETPORTALU;i++)
@@ -389,7 +358,6 @@ World::~World()
 	delete sky_texture;
 	delete ground_texture;
 	delete wall_texture;
-	delete wallMetal_texture;
 	delete brick_texture;
 	delete moss_texture;
 	delete box_texture;
@@ -397,17 +365,9 @@ World::~World()
 	delete grass_texture;
 	delete tank_texture_light;
 	delete tank_texture_dark;
-	delete tank_texture_light_metal;
-	delete tank_texture_light_normal;
-	delete tank_texture_dark_metal;
-	delete tank_texture_dark_normal;
 	delete pFrame_texture;
-	delete pFrameMetal_texture;
-	delete pFrameNormal_texture;
 	delete brick_normal_texture;
 	delete metal_texture;
-	delete metal_metallic_texture;
-	delete metal_normal_texture;
 
 	delete lightShader;
 	delete cubemap_shader;

@@ -24,6 +24,7 @@ public:
 	void changeVec2(glm::vec2 model, char * name);
 	void texture(Texture* texture, char *name);
 	void texture(Cubemap* cubemap, char *name);
+	void texture(TexturePack* texturepack);
 	void use();
 };
 

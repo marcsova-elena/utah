@@ -143,6 +143,12 @@ void Shader::texture(Cubemap *cubemap, char *name)
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform1i(loc, cubemap->pUnit - GL_TEXTURE0);
 }
+void Shader::texture(TexturePack *texturepack)
+{
+	this->texture(texturepack->base_color_texture, "texture_map");
+	this->texture(texturepack->metal_texture, "metal_map");
+	this->texture(texturepack->normal_texture, "normal_map");
+}
 void Shader::use()
 {
 	glUseProgram(shader_program);

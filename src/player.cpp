@@ -387,6 +387,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	for(it = shots.begin(); it != shots.end(); it++)
 	{
 		(*it)->move(world_size, dt);
+		/*	Teleportace kulek	*/
 		for(int i = 0;i < POCETPORTALU;i++)
 		{
 			glm::vec3 dist = portals[i]->position - (*it)->pos;
@@ -450,7 +451,7 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 	{
 		glm::vec3 dist = portals[i]->position - pos;	//vzdalenost stredu portalu a stredu tanku
 
-		if((dist.x * dist.x + dist.z * dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+		if((dist.x * dist.x + dist.z * dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka	//POCITA SE, ZE SCALE PORTALU JE STEJNA NA XYZ
 		{
 			float d1 = portals[i]->distance(pos);	//vzdalenost stredu tanku od primky tvorici portal
 			float d2 = portals[i]->distance(pos + glm::vec3(speed_x, 0, speed_z));	//tank po framu

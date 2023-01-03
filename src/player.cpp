@@ -90,10 +90,12 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		pos.z -= speed_z;
 	}
 
-	int rotate_dir = 1;
+	/* směr a rychlost otáčení tanku */
+	int rotate_dir = 2; /* 1 */
 
+	/* když couváš, otáčej na druhou stranu */
 	if(s && !w){
-		rotate_dir = -1;
+		rotate_dir *= -1;
 	}
 
 	/* rotace tela tanku pri stisku a ci d*/

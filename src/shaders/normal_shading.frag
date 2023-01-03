@@ -21,6 +21,8 @@ in vec3 viewPosTan;
 in vec2 uv;
 in mat3 TBN;
 
+vec2 new_uv;
+
 uniform Material material;
 uniform Light light;
 uniform vec2 uv_resize;
@@ -31,11 +33,18 @@ uniform sampler2D bricktex;
 uniform sampler2D mosstex;
 uniform sampler2D normal_map;
 
+uniform float height_scale = 0.05;
+
 vec4 texture_color;
 
 void main()
 {
-    texture_color = texture(normal_map, uv);
+    new_uv = uv * uv_resize;
+
+    vec3 viewDir = normalize(viewPosTan - frag_pos);
+
+    //prepocitani normal -> normal map
+	texture_color = texture(normal_map, new_uv);
 	normal2 = vec3(texture_color * 2 - 1);
 	normal2 = normalize(normal2);
 
@@ -47,7 +56,6 @@ void main()
 	vec3 ambient = light.ambient; //ambientní světlo = všude stejné
 
     vec3 reflection = reflect(-light_positionTan, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
-	vec3 viewDir = viewPosTan - frag_pos;
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
     vec3 specular = light.specular * pow(cosAlpha, 16);
@@ -56,8 +64,8 @@ void main()
 
     //moss
 	vec4 brickColor, mossColor, resultColor;
-	brickColor = texture(bricktex, uv);
-	mossColor = texture(mosstex, uv);
+	brickColor = texture(bricktex, new_uv);
+	mossColor = texture(mosstex, new_uv);
 
     if((normal.g > 0 && normal.g < 2) || mossColor.r < 0.1) /* když je málo mechu */
 	    resultColor = brickColor;

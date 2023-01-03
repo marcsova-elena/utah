@@ -215,8 +215,8 @@ void World::draw(double dt)
 	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.specular");
 
 	parallax_box_shader->changeVec3({0.5, 0.5, 0.5},"light.ambient");
-	parallax_box_shader->changeVec3({0.4, 0.4, 0.4},"light.diffuse");
-	parallax_box_shader->changeVec3({0.3, 0.3, 0.3},"light.specular");
+	parallax_box_shader->changeVec3({0.2, 0.2, 0.2},"light.diffuse");
+	parallax_box_shader->changeVec3({0.2, 0.2, 0.2},"light.specular");
 
 	parallax_box_shader->changeVec3(lightposition,"light_position");
 	parallax_box_shader->changeVec3(cam->position,"viewPos");

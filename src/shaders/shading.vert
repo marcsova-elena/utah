@@ -26,6 +26,8 @@ void main()
 
 	normal = mat3(transpose(inverse(model))) * normal_in;
 
+
+	/* vlajka - když zakomentujem, tak to kreslí úplně odporný hnusy */
 	uv = uv_in;
 
     vec3 T = normalize(vec3(model * vec4(tangent_in,   0.0)));

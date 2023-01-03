@@ -54,7 +54,7 @@ public:
 
 	Texture* depthBrick;
 	Texture* depthBrick_normal;
-	Texture* depthBrick_height_map;
+	Texture* depthBrick_depth_map;
 
 	TexturePack* wall_texture;
 	TexturePack* tank_texture_light;

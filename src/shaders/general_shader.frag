@@ -25,7 +25,7 @@ vec2 new_uv;
 
 uniform Material material;
 uniform Light light;
-uniform vec2 uv_resize;
+uniform vec2 uv_resize = vec2(1, 1);
 
 out vec4 FragColor;
 

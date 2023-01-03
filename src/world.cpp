@@ -208,7 +208,7 @@ void World::draw(double dt)
 		pyramid[i]->draw(pyramid_shader, cam);
 	}
 
-	/* boxiky */
+	/* boxiky - 1. polovina je s parallax mappingem, 2. je s mechem */
 	parallax_box_shader->use();		//	BRICK SHADER
 	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.ambient");
 	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.diffuse");
@@ -229,10 +229,32 @@ void World::draw(double dt)
 	parallax_box_shader->texture(depthBrick_normal, "normal_map");
 	parallax_box_shader->texture(depthBrick_depth_map, "depth_map");
 
-	for (int i = 0; i < POCETBOXU; i++)
+	for (int i = 0; i < POCETBOXU / 2; i++)
 	{
 		parallax_box_shader->changeVec2({box[i]->scale.x/8, box[i]->scale.y/8}, "uv_resize");
 		box[i]->draw(parallax_box_shader, cam);
+	}
+
+	normal_light_shader->use();		//	BRICK SHADER
+	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	normal_light_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
+	normal_light_shader->changeVec3({0.55, 0.55, 0.55},"light.diffuse");
+	normal_light_shader->changeVec3({1, 1, 1},"light.specular");
+
+	normal_light_shader->changeVec3(lightposition,"light_position");
+	normal_light_shader->changeVec3(cam->position,"viewPos");
+
+	normal_light_shader->texture(brick_texture, "bricktex");
+	normal_light_shader->texture(moss_texture, "mosstex");
+	normal_light_shader->texture(brick_normal_texture, "normal_map");
+
+	for (int i = POCETBOXU / 2; i < POCETBOXU; i++)
+	{
+		//parallax_box_shader->changeVec2({box[i]->scale.x/8, box[i]->scale.y/8}, "uv_resize");
+		box[i]->draw(normal_light_shader, cam);
 	}
 
 	/* lightshader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL

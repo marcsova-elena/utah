@@ -28,7 +28,7 @@ World::World(int size) //vytvoř objekty
 
 	depthBrick = new Texture("data/harshbricks-bl/harshbricks-albedo.png");
 	depthBrick_normal = new Texture("data/harshbricks-bl/harshbricks-normal.png", GL_TEXTURE1);
-	depthBrick_height_map = new Texture("data/harshbricks-bl/harshbricks-height5-16.png", GL_TEXTURE2);
+	depthBrick_depth_map = new Texture("data/harshbricks-bl/harshbricks-height5-16.png", GL_TEXTURE2);
 
 	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg");
 	tank_texture_light = new TexturePack("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg");
@@ -227,7 +227,7 @@ void World::draw(double dt)
 
 	parallax_box_shader->texture(depthBrick, "bricktex");
 	parallax_box_shader->texture(depthBrick_normal, "normal_map");
-	parallax_box_shader->texture(depthBrick_height_map, "height_map");
+	parallax_box_shader->texture(depthBrick_depth_map, "depth_map");
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{

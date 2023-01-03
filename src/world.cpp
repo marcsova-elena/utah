@@ -13,6 +13,7 @@ World::World(int size) //vytvoř objekty
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
 	box_shader = new Shader("src/shaders/shading.vert", "src/shaders/boxShader.frag");
 	general_shader = new Shader("src/shaders/shading.vert", "src/shaders/general_shader.frag");
+	parallax_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/parallax_box_shader.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -24,6 +25,10 @@ World::World(int size) //vytvoř objekty
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 	brick_normal_texture = new Texture("data/Tileable_Bricks_01_Normal.png", GL_TEXTURE2);
+
+	depthBrick = new Texture("data/harshbricks-bl/harshbricks-albedo.png");
+	depthBrick_normal = new Texture("data/harshbricks-bl/harshbricks-normal.png", GL_TEXTURE1);
+	depthBrick_height_map = new Texture("data/harshbricks-bl/harshbricks-height5-16.png", GL_TEXTURE2);
 
 	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg");
 	tank_texture_light = new TexturePack("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg");
@@ -204,25 +209,30 @@ void World::draw(double dt)
 	}
 
 	/* boxiky */
-	normal_light_shader->use();		//	BRICK SHADER
-	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	normal_light_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+	parallax_box_shader->use();		//	BRICK SHADER
+	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.ambient");
+	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.diffuse");
+	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.specular");
 
-	normal_light_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
-	normal_light_shader->changeVec3({0.55, 0.55, 0.55},"light.diffuse");
-	normal_light_shader->changeVec3({1, 1, 1},"light.specular");
+	parallax_box_shader->changeVec3({0.5, 0.5, 0.5},"light.ambient");
+	parallax_box_shader->changeVec3({0.4, 0.4, 0.4},"light.diffuse");
+	parallax_box_shader->changeVec3({0.3, 0.3, 0.3},"light.specular");
 
-	normal_light_shader->changeVec3(lightposition,"light_position");
-	normal_light_shader->changeVec3(cam->position,"viewPos");
+	parallax_box_shader->changeVec3(lightposition,"light_position");
+	parallax_box_shader->changeVec3(cam->position,"viewPos");
 
-	normal_light_shader->texture(brick_texture, "bricktex");
-	normal_light_shader->texture(moss_texture, "mosstex");
-	normal_light_shader->texture(brick_normal_texture, "normal_map");
+	/*parallax_box_shader->texture(moss_texture, "mosstex");
+	parallax_box_shader->texture(brick_texture, "bricktex");
+	parallax_box_shader->texture(brick_normal_texture, "normal_map");*/
+
+	parallax_box_shader->texture(depthBrick, "bricktex");
+	parallax_box_shader->texture(depthBrick_normal, "normal_map");
+	parallax_box_shader->texture(depthBrick_height_map, "height_map");
 
 	for (int i = 0; i < POCETBOXU; i++)
 	{
-		box[i]->draw(normal_light_shader, cam);
+		parallax_box_shader->changeVec2({box[i]->scale.x/8, box[i]->scale.y/8}, "uv_resize");
+		box[i]->draw(parallax_box_shader, cam);
 	}
 
 	/* lightshader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
@@ -376,6 +386,7 @@ World::~World()
 	delete box_shader;
 	delete normal_light_shader;
 	delete general_shader;
+	delete parallax_box_shader;
 
 	delete player;
 }

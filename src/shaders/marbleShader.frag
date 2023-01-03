@@ -33,7 +33,6 @@ float random(in vec2 uv)
 }
 
 // Based on Morgan McGuire @morgan3d
-// https://www.shadertoy.com/view/4dS3Wd
 float noise(in vec2 uv)
 {
     vec2 i = floor(uv);

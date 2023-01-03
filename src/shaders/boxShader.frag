@@ -19,6 +19,8 @@ in vec3 normal;
 in vec3 frag_pos;
 in vec2 uv;
 
+vec2 new_uv;
+
 uniform vec3 viewPos;
 uniform Material material;
 uniform Light light;
@@ -31,18 +33,20 @@ uniform sampler2D metal_map;
 
 void main()
 {
+    new_uv = uv * uv_resize;
+
     vec3 norm = normalize(normal); //normalizuj = z vektoru převeď na velikost 1
 	vec3 lightDir = normalize(light.position - frag_pos); //směr světla
 	float diff = max(dot(norm, lightDir), 0.0); //dot = skalární součin -> získám cosAlpha, max = vyberu to větší
-	vec3 diffuse = diff * vec3(texture2D(texture_map, uv * uv_resize)) * light.diffuse; //
-	vec3 ambient = light.ambient * vec3(texture2D(texture_map, uv * uv_resize)); //ambientní světlo = všude stejné
+	vec3 diffuse = diff * vec3(texture2D(texture_map, new_uv)) * light.diffuse; //
+	vec3 ambient = light.ambient * vec3(texture2D(texture_map, new_uv)); //ambientní světlo = všude stejné
 
 	vec3 reflection = reflect(-light.position, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
 	vec3 viewDir = viewPos - frag_pos;
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
-	vec3 metalColor = vec3(texture(metal_map, uv));
-	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, 2) * metalColor;
+    vec3 metalColor = vec3(texture(metal_map, new_uv));
+	vec3 specular = light.specular * vec3(texture2D(texture_map, new_uv)) * pow(cosAlpha, 2) * metalColor;
 
 	vec3 result = ambient + diffuse + specular;
 

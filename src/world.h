@@ -52,6 +52,10 @@ public:
 	Texture* brick_texture;
 	Texture* grass_texture;
 
+	Texture* depthBrick;
+	Texture* depthBrick_normal;
+	Texture* depthBrick_height_map;
+
 	TexturePack* wall_texture;
 	TexturePack* tank_texture_light;
 	TexturePack* tank_texture_dark;
@@ -66,6 +70,7 @@ public:
 	Shader* box_shader;		//pro box uprostred, texture + specular
 	Shader* normal_light_shader;	//pro brick boxy, texture + moss + normal
 	Shader* general_shader;		//texture + specular + normal
+	Shader* parallax_box_shader;
 
 	Player* player;
 

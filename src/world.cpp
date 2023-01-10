@@ -5,15 +5,15 @@ World::World(int size) //vytvoř objekty
 	worldSize = size;
 
 	//shadery
-	lightShader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
-	normal_light_shader = new Shader("src/shaders/shading.vert", "src/shaders/normal_shading.frag");
+	light_shader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
-	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/voidShader.frag");
-	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marbleShader.frag");
-	box_shader = new Shader("src/shaders/shading.vert", "src/shaders/boxShader.frag");
+	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/void_shader.frag");
+	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marble_shader.frag");
+	metallic_shader = new Shader("src/shaders/shading.vert", "src/shaders/metallic_shader.frag");
 	general_shader = new Shader("src/shaders/shading.vert", "src/shaders/general_shader.frag");
 	parallax_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/parallax_box_shader.frag");
+	normal_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/normal_box_shading.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -235,43 +235,43 @@ void World::draw(double dt)
 		box[i]->draw(parallax_box_shader, cam);
 	}
 
-	/* lightshader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
-	lightShader->use();
-	lightShader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-	lightShader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-	lightShader->changeVec3({0.275, 0.853, 0.34},"material.specular");
+	/* light_shader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
+	light_shader->use();
+	light_shader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
+	light_shader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
+	light_shader->changeVec3({0.275, 0.853, 0.34},"material.specular");
 
-	lightShader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	lightShader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	lightShader->changeVec3({1, 1, 1},"light.specular");
+	light_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	light_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	light_shader->changeVec3({1, 1, 1},"light.specular");
 
-	lightShader->changeVec3(lightposition,"light_position");
-	lightShader->changeVec3(cam->position,"viewPos");
+	light_shader->changeVec3(lightposition,"light_position");
+	light_shader->changeVec3(cam->position,"viewPos");
 
 	/* ground */
-	lightShader->texture(ground_texture, "texture_map");
-	lightShader->texture(ground_normal_texture, "normal_map");
-	lightShader->changeVec2({20,20}, "uv_resize"); //zmen uv souradnice zeme
-	ground->draw(lightShader, cam);
+	light_shader->texture(ground_texture, "texture_map");
+	light_shader->texture(ground_normal_texture, "normal_map");
+	light_shader->changeVec2({20,20}, "uv_resize"); //zmen uv souradnice zeme
+	ground->draw(light_shader, cam);
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
-	box_shader->use();
-	box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	box_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+	metallic_shader->use();
+	metallic_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	metallic_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	metallic_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
 
-	box_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	box_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	box_shader->changeVec3({10, 10, 10},"light.specular");
+	metallic_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	metallic_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	metallic_shader->changeVec3({10, 10, 10},"light.specular");
 
-	box_shader->changeVec3(lightposition,"light.position");
-	box_shader->changeVec3(cam->position,"viewPos");
+	metallic_shader->changeVec3(lightposition,"light.position");
+	metallic_shader->changeVec3(cam->position,"viewPos");
 
 	/* boxbox */
-	box_shader->texture(box_texture, "texture_map");
-	box_shader->texture(boxMetal_texture, "metal_map");
-	box_shader->changeVec2({1, 1},"uv_resize");
-	boxbox->draw(box_shader, cam);
+	metallic_shader->texture(box_texture, "texture_map");
+	metallic_shader->texture(boxMetal_texture, "metal_map");
+	metallic_shader->changeVec2({1, 1},"uv_resize");
+	boxbox->draw(metallic_shader, cam);
 
 
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
@@ -314,7 +314,7 @@ void World::draw(double dt)
 		flags[i]->flag_pole->draw(general_shader, cam);
 		flags[i]->flag_cloth->draw(general_shader, cam);
 		flags[i]->flag_sphere->draw(general_shader, cam);
-		//flags[i]->hitbox->draw(box_shader, cam);
+		//flags[i]->hitbox->draw(metallic_shader, cam);
 	}
 
 	/* portaly */	/*MUSI SE KRESLIT POSLEDNI*/
@@ -378,13 +378,13 @@ World::~World()
 	delete brick_normal_texture;
 	delete metal_texture;
 
-	delete lightShader;
+	delete light_shader;
 	delete cubemap_shader;
 	delete png_shader;
 	delete portal_gate_shader;
 	delete pyramid_shader;
-	delete box_shader;
-	delete normal_light_shader;
+	delete metallic_shader;
+	delete normal_box_shader;
 	delete general_shader;
 	delete parallax_box_shader;
 

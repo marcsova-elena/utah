@@ -11,6 +11,36 @@
 #include "objloader.h"
 #include "flag.h"
 
+//dobry schopnosti
+#define SUPERSTRELA 1 /* střela prochází stěnama (defaultní střela zaniká při nárazu) */						    //HOTOVO
+#define ODRAZSTRELA 2 /* střela se odráží od stěn*/																    //HOTOVO
+#define RYCHLOST 3 /*  Tank is quick and nimble making it easier to dodge. */
+#define PONORENI 4 /*  Tank burrows underground, impervious to normal shots, but can be steamrolled by anyone! */
+#define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
+#define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
+#define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
+#define UZKOST 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */
+#define OscillationOverthruster 9 /*  Can drive through buildings. Can't back up or shoot while inside.*/
+#define RYCHLOOTOCKA 10 /*  Tank turns faster. Good for dodging. */
+#define RYCHLOSTRELA 11 /*  Shoots more often. Shells go faster but not as far. */
+#define STIT 12 /*  Getting hit only drops flag. Flag flies an extra-long time. */
+#define TLAKOVAVLNA 13 /* Firing destroys all tanks nearby. Don't kill teammates! Can kill tanks on/in buildings. */
+#define STEALTH 14 /*  Tank is invisible on radar. Shots are still visible. Sneak up behind enemies! */
+#define ZLODEJ 15 /*   Steal flags. Small and fast but can't kill. */
+#define NIC 16 /*  You have found the useless flag. Use it wisely. */													//HOTOVO :D
+#define KRIDLA 17 /*  Tank can drive in midair. */
+
+//spatny schopnosti
+#define JENVLEVO 18 /*  Can't turn right. */																		    //HOTOVO
+#define REVERSECONTROLS 19 /*  Tank driving controls are reversed. */													//HOTOVO
+#define REVERSEONLY 20 /* Can't drive forward.  */																		//HOTOVO
+#define NECOUVEJ 21 /*  Can't drive in reverse. */																		//HOTOVO
+#define SLEPOTA 22 /*  Can't see out window. Radar still works. */						//MISSING: víc hráčů, abychom je mohli přestat kreslit
+#define BARVOSLEPOTA 23 /*  Can't tell team colors. Don't shoot teammates! */			//MISSING: víc hráčů, abychom je mohli kreslit jinou barvou
+#define RUSICKA 24 /*  Radar doesn't work. Can still see. */							//MISSING: radar
+
+class Flag;
+
 class Player
 {
 
@@ -44,6 +74,8 @@ public:
 	bool carryingFlag = false;
 	int flagNum;
 	Flag* tankFlag;
+	int superPower = 0; //číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0)
+	int noPower = 24; //počet výše definované superschopnosti
 
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim

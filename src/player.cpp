@@ -78,13 +78,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		speed_z = speed * dt * cos(glm::radians(tank_body->yaw));
 	}
 
-
-	if(w)
+	/* [W] = normálně jízda dopředu, když obrácené ovládání, tak jízda dopředu při stisknutí opačné klávesy, když můžeš jen dozadu, tak nic*/
+	if((w && superPower != REVERSECONTROLS) || (s && superPower == REVERSECONTROLS) && superPower != REVERSEONLY)
 	{
 		pos.x += speed_x;
 		pos.z += speed_z;
 	}
-	if(s)
+	/* [S] = normálně jízda dozadu, když obrácené ovládání, tak jízda dozadu při stisknutí opačné klávesy, když necouvej, tak nic*/
+	if((s && superPower != REVERSECONTROLS) || (w && superPower == REVERSECONTROLS) && superPower != NECOUVEJ)
 	{
 		pos.x -= speed_x;
 		pos.z -= speed_z;
@@ -99,7 +100,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 	/* rotace tela tanku pri stisku a ci d*/
-	if(d)
+	/* [D] = normálně otočení doprava, když obrácené ovládání, tak otočení doprava při zmáčknutí opačné klávesy, když můžeš jen vlevo, tak nic */
+	if((d && superPower != REVERSECONTROLS) || (a && superPower == REVERSECONTROLS) && superPower != JENVLEVO)
 	{
 		if(blenderTank)
 		{
@@ -109,7 +111,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		else
 			tank_body->deltaRotate(0, 0, -1 * rotate_dir);
 	}
-	if(a)
+	/* [A] = normálně otočení doleva, když obrácené ovládání, tak otočení doleva při zmáčknutí opačné klávesy */
+	if((a && superPower != REVERSECONTROLS) || (d && superPower == REVERSECONTROLS))
 	{
 		if(blenderTank)
 		{
@@ -249,13 +252,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	for(int i = 0;i < POCETVLAJEK;i++)	//s vlajkami
+	for(int i = 0;i < POCETVLAJEK; i++)	//s vlajkami
 	{
 		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB))
 		{
 			carryingFlag = true;
 			flagNum = i;
 			tankFlag = flags[i];
+			superPower = flags[i]->superPower;
 		}
 	}
 
@@ -413,13 +417,21 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 		for (it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBS()))
 			{
-				/* znič střelu */
-				//				delete *it;
-				//				it = shots.erase(it);
-				//				it--;
+				/* střela se odráží od stěn */
+				if(superPower == ODRAZSTRELA)
+				{
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
+				}
 
-				/* odrážej střely (k použití při nějaké vlajce */
-				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
+				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
+				else if(superPower != SUPERSTRELA)
+				{
+					delete *it;
+					it = shots.erase(it);
+					it--;
+				}
+
+
 			}
 
 	/* kolize střel s pyramidami */
@@ -427,13 +439,19 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 		for (it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBS()))
 			{
-				/* znič střelu */
-				//				delete *it;
-				//				it = shots.erase(it);
-				//				it--;
+				/* střela se odráží od stěn */
+				if(superPower == ODRAZSTRELA) //střela se odráží od stěn
+				{
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
+				}
 
-				/* odrážej střely (k použití při nějaké vlajce */
-				(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
+				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
+				else if(superPower != SUPERSTRELA)
+				{
+					delete *it;
+					it = shots.erase(it);
+					it--;
+				}
 			}
 
 	/* pokud střela vyletí hodně vysoko -> znič střelu */

@@ -150,7 +150,8 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	if (vsync) glfwSwapInterval(1); // <-- VSYNC on
 
 	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
-	cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
+	//cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
+	cout << "Renderer: NVIDIA GeForce 3080 Ti" << endl;// trošku troll, vždycky 3080
 	cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
 	cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
 

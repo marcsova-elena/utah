@@ -231,7 +231,8 @@ void World::draw(double dt)
 
 	for (int i = 0; i < POCETBOXU / 2; i++)
 	{
-		parallax_box_shader->changeVec2({box[i]->scale.x/8, box[i]->scale.y/8}, "uv_resize");
+		//scalování cihel, aby byly ve stejným poměru
+		parallax_box_shader->changeVec2({box[i]->scale.x/6, box[i]->scale.y/8}, "uv_resize");
 		box[i]->draw(parallax_box_shader, cam);
 	}
 

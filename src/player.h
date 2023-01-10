@@ -11,6 +11,8 @@
 #include "objloader.h"
 #include "flag.h"
 
+class Flag;
+
 class Player
 {
 
@@ -25,7 +27,7 @@ public:
 	Player();
 	~Player();
 
-	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -43,7 +45,6 @@ public:
 
 	bool carryingFlag = false;
 	int flagNum;
-	Flag* tankFlag;
 
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim
@@ -67,7 +68,7 @@ public:
 	void jump(double dt);
 
 private:
-	bool w, s, a, d, shift, t;
+	bool w, s, a, d, shift, t, q;
 };
 
 #endif // PLAYER_H

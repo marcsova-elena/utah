@@ -119,6 +119,20 @@ Shape* Shape::setPosition(glm::vec3 position) //dalsi moznost umisteni pres vect
 	makeDirty();
 	return this;
 }
+Shape* Shape::move(GLfloat x, GLfloat y, GLfloat z)
+{
+	position.x += x;
+	position.y += y;
+	position.z += z;
+	makeDirty();
+	return this;
+}
+Shape* Shape::move(glm::vec3 position)
+{
+	this->position += position;
+	makeDirty();
+	return this;
+}
 Shape* Shape::setScale(GLfloat sizeX, GLfloat sizeY, GLfloat sizeZ) //zvětšení - každý rozměr samostatně - možná deformace
 {
 	scale.x = sizeX;

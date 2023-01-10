@@ -6,15 +6,19 @@
 #include "group.h"
 #include "sphere.h"
 #include "box.h"
+#include "player.h"
+
 
 class Flag : public Group
 {
 public:
-	Flag();
+	Flag(Player* player);
 	Cylinder* flag_pole;
 	Quad* flag_cloth;
 	Sphere* flag_sphere;
 	glm::vec3 pos;
+	int superPower;
+
 
 	Box* hitbox;
 };

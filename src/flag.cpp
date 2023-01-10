@@ -1,7 +1,8 @@
 #include "flag.h"
 
-Flag::Flag() : Group()
+Flag::Flag(Player *player) : Group()
 {
+	superPower = rand() % player->noPower + 1;
 	flag_pole = new Cylinder(10);
 	flag_cloth = new Quad();
 	flag_sphere = new Sphere(1);

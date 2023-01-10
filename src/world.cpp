@@ -134,7 +134,7 @@ World::World(int size) //vytvoř objekty
 		int positionX = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 		int positionZ = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 
-		flags[i] = new Flag();
+		flags[i] = new Flag(player);
 		flags[i]->setPosition(positionX, 0, positionZ);
 
 		//nahodne otoceni nekterych kostek

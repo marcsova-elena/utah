@@ -12,7 +12,7 @@ private:
 		GLint *ia;
 public:
 		Cloth(int segments);
-		std::vector<std::vector<int[3]>> pos;
+		std::vector<std::vector<glm::vec3>> pos;
 		void generate();
 		void write();
 		OBB getOBB();

@@ -8,7 +8,6 @@
 #include "box.h"
 #include "player.h"
 
-
 class Flag : public Group
 {
 public:
@@ -21,6 +20,8 @@ public:
 
 
 	Box* hitbox;
+
+	void drop(Player *player);
 };
 
 #endif // FLAG_H

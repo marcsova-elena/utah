@@ -73,7 +73,6 @@ public:
 
 	bool carryingFlag = false;
 	int flagNum;
-	Flag* tankFlag;
 	int superPower = 0; //číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0)
 	int noPower = 24; //počet výše definované superschopnosti
 
@@ -99,7 +98,7 @@ public:
 	void jump(double dt);
 
 private:
-	bool w, s, a, d, shift, t;
+	bool w, s, a, d, shift, t, q;
 };
 
 #endif // PLAYER_H

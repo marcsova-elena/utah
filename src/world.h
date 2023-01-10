@@ -62,13 +62,13 @@ public:
 	TexturePack* pFrame_texture;
 	TexturePack* metal_texture;
 
-	Shader* lightShader;		//jen stiny, normal
+	Shader* light_shader;		//jen stiny, normal
 	Shader* cubemap_shader;		//shader na cubemapy
 	Shader* png_shader;		//pruhledny shader
 	Shader* portal_gate_shader;		//voidShader, pro portaly
-	Shader* pyramid_shader;	//lightShader + proceduralne generovany mramor
-	Shader* box_shader;		//pro box uprostred, texture + specular
-	Shader* normal_light_shader;	//pro brick boxy, texture + moss + normal
+	Shader* pyramid_shader;	//light_shader + proceduralne generovany mramor
+	Shader* metallic_shader;		//pro box uprostred, texture + specular
+	Shader* normal_box_shader;	//pro brick boxy, texture + moss + normal
 	Shader* general_shader;		//texture + specular + normal
 	Shader* parallax_box_shader;
 

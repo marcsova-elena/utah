@@ -19,7 +19,6 @@ Player::Player()
 		turret->add(tank_barrel);
 		tank->add(turret);
 		tank->setPosition(0, 0, 0);
-		w = s = a = d = shift = t = false;
 
 
 /* --------------------------------- když je tank z Blenderu ---------------------------------------------- */
@@ -36,6 +35,7 @@ Player::Player()
 		turretB->add(tank_headB);
 		tankB->add(turretB);
 		tankB->setPosition(0, 0, 0);
+
 		w = s = a = d = shift = t = false;
 
 }
@@ -59,6 +59,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 					  const int world_size)
 {
 	if(t) pos = {0, 0, 0}; //vrat se na start
+	if(q)
+	{
+		flags[flagNum]->drop(this);
+	}
 
 	if(shift)	//zpomaleni shiftem
 	{
@@ -229,9 +233,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			}
 		}
 
-
-	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
-
 	if(areColliding(boxbox->getOBB(), tankOBB))	// s kovovou krabici
 	{
 		pos += collisionAxis(boxbox->getOBB(), tankOBB);
@@ -255,7 +256,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		{
 			carryingFlag = true;
 			flagNum = i;
-			tankFlag = flags[i];
 		}
 	}
 
@@ -265,8 +265,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		flags[flagNum]->rotate(tank_body->yaw, 0, 0, 1);
 	}
 
-	//followingCam->playerFollow(this);
-
+	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
 }
 
@@ -290,6 +289,9 @@ void Player::keyboardInput(int key, int action)
 
 	if(key == GLFW_KEY_T && action == GLFW_PRESS) t = true;
 	if(key == GLFW_KEY_T && action == GLFW_RELEASE) t = false;
+
+	if(key == GLFW_KEY_Q && action == GLFW_PRESS) q = true;
+	if(key == GLFW_KEY_Q && action == GLFW_RELEASE) q = false;
 
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{

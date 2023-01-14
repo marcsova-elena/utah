@@ -158,6 +158,23 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	jump(dt);
 
 
+	/* pokud jseš tlustej, tak jseš tlustej */
+	if(superPower == TLOUSTIK)
+	{
+		if(blenderTank)
+			tankB->setScale(3, 1, 3);
+		else
+			tank->setScale(3, 1, 3);
+	}
+
+	if(superPower == HUBENOUR) //zatim se to nezobrazuje spravne (kdyz zmensis, tak se to vubec neukaze)
+	{
+//		if(blenderTank)
+//			tankB->setScale(1 / 2, 1, 1 / 2);
+//		else
+//			tank->setScale(1 / 2, 1, 1 / 2);
+	}
+
 	/*kolize*/
 	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */
 	OBB tankOBB = blenderTank ? tank_collision_boxB->getOBB() : tank_body->getOBB();
@@ -342,7 +359,7 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 		if(blenderTank)
 		{
 			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
-			glm::vec3 shift = {sin(glm::radians(turretB->yaw)), 3.05 , cos(glm::radians(turretB->yaw))};
+			glm::vec3 shift = {sin(glm::radians(turretB->yaw)), 3.05, cos(glm::radians(turretB->yaw))};
 
 			shift.x *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
 			shift.z *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
@@ -357,8 +374,8 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 		}
 		else
 		{
-			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
-			glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y , cos(glm::radians(turret->yaw))};
+			/*v našem modelu tanku je hlaveň ve výšce */
+			glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y, cos(glm::radians(turret->yaw))};
 
 			shift.x *= tank_body->scale.z * 2 + tank_head->scale.z;
 			shift.z *= tank_body->scale.z * 2 + tank_head->scale.z;

@@ -32,6 +32,7 @@ Player::Player(const int POCETVLAJEK)
 		tank_collision_boxB->setPosition(0, (2.55 /*+ 1.45432*/) / 2, 0)->setScale(5.77121 / 2, (2.55 /*+ 1.45432*/) / 2, 10.3546 / 2);
 		tank_headB->setPosition(0, 0, 0);
 		tankB->add(tank_bodyB);
+		tankB->add(tank_collision_boxB);
 		turretB->add(tank_headB);
 		tankB->add(turretB);
 		tankB->setPosition(0, 0, 0);
@@ -49,7 +50,11 @@ Player::~Player()
 void Player::draw(Shader* shader, Camera* cam)
 {
 	if(blenderTank)
-		tankB->draw(shader, cam);
+	{
+		tank_headB->draw(shader, cam);
+		tank_bodyB->draw(shader, cam);
+		//tankB->draw(shader, cam); //kdyby se kreslil celej tank, tak to kresli i collision box, coz nechceme
+	}
 	else
 		tank->draw(shader, cam);
 
@@ -138,10 +143,11 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		else
 			tank_body->deltaRotate(0, 0, 1 * rotate_dir);
 	}
+
+	/* posuň polohu o poslední změnu polohy */
 	if(blenderTank)
 	{
 		tankB->setPosition(pos);
-		tank_collision_boxB->setPosition(pos);
 	}
 	else
 		tank->setPosition(pos);
@@ -167,7 +173,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 				if(blenderTank)
 				{
-					tank_collision_boxB->setPosition(pos);
 					tankB->setPosition(pos);
 					tankOBB = tank_collision_boxB->getOBB();
 				}
@@ -194,7 +199,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 			if(blenderTank)
 			{
-				tank_collision_boxB->setPosition(pos);
 				tankB->setPosition(pos);
 				tankOBB = tank_collision_boxB->getOBB();
 			}
@@ -218,7 +222,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 			if(blenderTank)
 			{
-				tank_collision_boxB->setPosition(pos);
 				tankB->setPosition(pos);
 				tankOBB = tank_collision_boxB->getOBB();
 			}
@@ -237,7 +240,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 			if(blenderTank)
 			{
-				tank_collision_boxB->setPosition(pos);
 				tankB->setPosition(pos);
 				tankOBB = tank_collision_boxB->getOBB();
 			}
@@ -254,7 +256,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 		if(blenderTank)
 		{
-			tank_collision_boxB->setPosition(pos);
 			tankB->setPosition(pos);
 			tankOBB = tank_collision_boxB->getOBB();
 		}
@@ -394,7 +395,6 @@ void Player::jump(double dt)
 	if(blenderTank)
 	{
 		tankB->setPosition(pos);
-		tank_collision_boxB->setPosition(pos);
 	}
 	else
 		tank->setPosition(pos);

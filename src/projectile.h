@@ -7,7 +7,7 @@
 class Projectile
 {
 public:
-	float shot_speed = 25;
+	float shot_speed = 75;
 	glm::vec3 shot_direct;
 	glm::vec3 pos;
 	glm::vec3 deltaShot;

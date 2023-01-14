@@ -22,8 +22,22 @@ Flag::Flag(Player *player) : Group()
 	this->add(hitbox);
 
 }
-void Flag::drop(Player* player)
+void Flag::drop(Player* player, double dt, int bottom)
 {
-	this->move(player->tank_body->scale.x + rand() % 5, 0 ,player->tank_body->scale.z + rand() % 5);
+	//doslova vlajku "vyhodi"
+	static const glm::vec3 g = {0,0.3,0};	//5
+
+
+	velocity -= g*glm::vec3(dt, dt, dt);
+	this->move(velocity);
+
+	if(this->position.y <= bottom)
+	{
+		this->position.y = bottom;	//kdyby vlajka propadla, vrat ji nahoru
+		velocity.y = 0;
+		temporarily_disabled = false;
+		player->droppingFlagID.erase(player->droppingFlagID.begin());	//odstrani sebe z vektoru padajicich vlajek(mel by byt nejstarsi dropnuita vlajka)
+	}
+	//this->move(player->tank_body->scale.x + rand() % 5, 0 ,player->tank_body->scale.z + rand() % 5);
 	player->carryingFlag = false;
 }

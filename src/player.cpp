@@ -2,7 +2,7 @@
 #include "projectile.h"
 #include "sat.h"
 
-Player::Player()
+Player::Player(const int POCETVLAJEK)
 {
 /* --------------------------------- když je tank z boxů ---------------------------------------------- */
 
@@ -36,6 +36,7 @@ Player::Player()
 		tankB->add(turretB);
 		tankB->setPosition(0, 0, 0);
 
+		droppingFlagID.reserve(POCETVLAJEK);
 		w = s = a = d = shift = t = false;
 
 }
@@ -59,9 +60,20 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 					  const int world_size)
 {
 	if(t) pos = {0, 0, 0}; //vrat se na start
-	if(q)
+	if(q && carryingFlag)	//vyhozeni prave drzici vlajky
 	{
-		flags[flagNum]->drop(this);
+		droppingFlagID.push_back(flagNum);
+		dropping_flag = true;
+		if(flags[flagNum]->velocity.y == 0)
+			flags[flagNum]->velocity = {0, flagjumpheight, 0};	//peclive vybrana konstanta - nemenit
+		flags[flagNum]->temporarily_disabled = true;	//aby ji hrac ihned nesebral
+	}
+	if(droppingFlagID.empty())
+		dropping_flag = false;
+	if(dropping_flag)	//updatuje animaci vyhozeni vlajky - - musi se projet for cyklem aby dopadly vsechny vyhozene vlajky
+	{
+		for(auto i : droppingFlagID)
+			flags[i]->drop(this, dt, bottom);
 	}
 
 	if(shift)	//zpomaleni shiftem
@@ -255,7 +267,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	for(int i = 0;i < POCETVLAJEK; i++)	//s vlajkami
 	{
-		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB))
+		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB) && !flags[i]->temporarily_disabled)
 		{
 			carryingFlag = true;
 			flagNum = i;

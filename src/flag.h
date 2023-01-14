@@ -16,12 +16,13 @@ public:
 	Quad* flag_cloth;
 	Sphere* flag_sphere;
 	glm::vec3 pos;
+	glm::vec3 velocity = {0,0,0};
 	int superPower;
-
+	bool temporarily_disabled = false;	//na chvili vypne detekci kolize s danym hracem (zatim se vsemi) aby mohla nastat vyhazovaci animace
 
 	Box* hitbox;
 
-	void drop(Player *player);
+	void drop(Player *player, double dt, int bottom);
 };
 
 #endif // FLAG_H

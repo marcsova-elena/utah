@@ -2,6 +2,7 @@
 #define PLAYER_H
 
 #include <list>
+#include <vector>
 #include "group.h"
 #include "box.h"
 #include "quad.h"
@@ -50,9 +51,10 @@ private:
 	int bottom = 0;
 	double camera_angle = -0.2;
 	bool camera_move = true;
+	const float flagjumpheight = 0.25;	//nemenit -> velice hezka konstanta
 public:
 	double camera_limit = -0.5;
-	Player();
+	Player(const int POCETVLAJEK);
 	~Player();
 
 	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
@@ -71,10 +73,13 @@ public:
 	ObjLoader* tank_bodyB; /* tělo - spodní kolize */
 	Box* tank_collision_boxB; //box na výpočet kolize tanku
 
+	//vlajky
 	bool carryingFlag = false;
+	bool dropping_flag = false;
 	int flagNum;
 	int superPower = 0; //číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0)
 	int noPower = 24; //počet výše definované superschopnosti
+	std::vector<int> droppingFlagID;	//aby se droply vsechny vyhozene vlajky
 
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim

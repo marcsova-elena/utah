@@ -21,7 +21,7 @@ bool Projectile::move(const int world_size, double dt)
 	 * Tady urcite bude nejaka super husta fyzika pohybu strely.
 	 * Zatim jen prachobycejne nasobeni smeru a rychlosti.
 	 */
-	deltaShot = shot_speed * shot_direct * dt;
+	deltaShot = shot_speed * shot_direct * glm::vec3(dt, dt, dt);
 	pos += deltaShot;
 	projectile->setPosition(pos);
 

@@ -96,7 +96,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 	/* směr a rychlost otáčení tanku */
-	int rotate_dir = 2; /* 1 */
+	int rotate_dir = 150 * dt; /* 1 */	//todo: udelat to jako promennou, u me na pocitaci to nejde
 
 	/* když couváš, otáčej na druhou stranu */
 	if(s && !w){
@@ -369,9 +369,9 @@ void Player::camera_adjust(){
 
 void Player::jump(double dt)
 {
-	static const glm::vec3 g = {0,0.5,0};	//5
+	static const glm::vec3 g = {0,1,0};	//5
 
-	velocity -= g*dt;
+	velocity -= g*glm::vec3(dt, dt, dt);
 	pos += velocity;
 
 	if(pos.y <= bottom)

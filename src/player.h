@@ -20,7 +20,7 @@
 #define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
 #define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
 #define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
-#define UZKOST 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */
+#define HUBENOUR 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */
 #define OscillationOverthruster 9 /*  Can drive through buildings. Can't back up or shoot while inside.*/
 #define RYCHLOOTOCKA 10 /*  Tank turns faster. Good for dodging. */
 #define RYCHLOSTRELA 11 /*  Shoots more often. Shells go faster but not as far. */
@@ -39,6 +39,7 @@
 #define SLEPOTA 22 /*  Can't see out window. Radar still works. */						//MISSING: víc hráčů, abychom je mohli přestat kreslit
 #define BARVOSLEPOTA 23 /*  Can't tell team colors. Don't shoot teammates! */			//MISSING: víc hráčů, abychom je mohli kreslit jinou barvou
 #define RUSICKA 24 /*  Radar doesn't work. Can still see. */							//MISSING: radar
+#define TLOUSTIK 25 /*  Tank becomes very large. Can't fit through teleporters. */										//HOTOVO
 
 class Flag;
 
@@ -57,7 +58,7 @@ public:
 	Player(const int POCETVLAJEK);
 	~Player();
 
-	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -78,7 +79,7 @@ public:
 	bool dropping_flag = false;
 	int flagNum;
 	int superPower = 0; //číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0)
-	int noPower = 24; //počet výše definované superschopnosti
+	int noPower = 25; //počet výše definované superschopnosti
 	std::vector<int> droppingFlagID;	//aby se droply vsechny vyhozene vlajky
 
 	std::list<Projectile*> shots;

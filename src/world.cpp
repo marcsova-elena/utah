@@ -37,7 +37,7 @@ World::World(int size) //vytvoř objekty
 	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg", "data/Metal_006_SD/Metal_006_normal.jpg");
 
 	cam = new Camera(0, 5, 0);
-	player = new Player();
+	player = new Player(POCETVLAJEK);
 
 	/* arena */
 	ground = new Quad();

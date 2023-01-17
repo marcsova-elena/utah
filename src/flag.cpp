@@ -22,3 +22,8 @@ Flag::Flag() : Group()
 	hitbox->setPosition(0, hitbox->scale.y, 0);
 	this->add(hitbox);
 }
+void Flag::drop(Player* player)
+{
+	this->move(player->tank_body->scale.x + rand() % 5, 0 ,player->tank_body->scale.z + rand() % 5);
+	player->carryingFlag = false;
+}

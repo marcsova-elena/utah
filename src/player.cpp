@@ -45,7 +45,6 @@ Player::~Player()
 {
 	delete tank;
 	delete tankB;
-	delete tank_collision_boxB;
 }
 void Player::draw(Shader* shader, Camera* cam)
 {

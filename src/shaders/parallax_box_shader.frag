@@ -37,12 +37,7 @@ uniform float height_scale = 0.05;
 
 vec4 texture_color;
 
-//vec2 parallaxMapping(vec2 uv, vec3 viewDir)
-//{
-//    float depth = 1 - texture(height_map, uv).r;
-//	vec2 pixel_shift = viewDir.xy / viewDir.z * depth * height_scale;
-//	return uv-pixel_shift;
-//}
+/*	SHADER FOR PARRALAX MAPPING - SEEMINGLY 3D EFFECT	*/
 
 vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 

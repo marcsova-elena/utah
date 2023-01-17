@@ -20,6 +20,8 @@ float rand(float n)
     return fract(sin(n) * 43758.5453123);
 }
 
+/*	VERT SHADER FOR GRASS	*/
+
 void main()
 {
     float alpha = rand(gl_InstanceID);

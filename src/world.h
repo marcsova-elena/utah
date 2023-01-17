@@ -56,6 +56,11 @@ public:
 	Texture* depthBrick_normal;
 	Texture* depthBrick_depth_map;
 
+	Texture* flag_texture;
+	Texture* flag_opacity;
+	Texture* flag_normal;
+	Texture* flag_depth_map;
+
 	TexturePack* wall_texture;
 	TexturePack* tank_texture_light;
 	TexturePack* tank_texture_dark;
@@ -71,6 +76,7 @@ public:
 	Shader* normal_box_shader;	//pro brick boxy, texture + moss + normal
 	Shader* general_shader;		//texture + specular + normal
 	Shader* parallax_box_shader;
+	Shader* opacity_shader;	//texture + normal + opacitymap
 
 	Player* player;
 

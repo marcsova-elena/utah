@@ -5,6 +5,8 @@ out vec4 FragColor;
 
 uniform sampler2D diffuse_map;
 
+/*	SHADER FOR TRANSPARENT PNG IMAGES	*/
+
 void main()
 {
 	vec4 texColor = texture(diffuse_map, uv);

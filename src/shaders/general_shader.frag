@@ -35,6 +35,8 @@ uniform sampler2D normal_map;
 
 vec4 texture_color;
 
+/*	BASE COLOR + SHADING + METALMAP + NORMALMAP	*/
+
 void main()
 {
     new_uv = uv * uv_resize;

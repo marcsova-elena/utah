@@ -1,7 +1,7 @@
 #version 330 core
 
 struct Material {
-    vec3 ambient;
+	vec3 ambient;
 	vec3 diffuse;
 	vec3 specular;
 	float shininess;
@@ -31,6 +31,8 @@ uniform sampler2D texture_map;
 uniform sampler2D normal_map;
 
 vec4 texture_color;
+
+/*	SHADER FOR SHADING EFFECT ON OBJECTS (ONLY ONE COLOR) WITH NORMAL MAP	*/
 
 void main()
 {

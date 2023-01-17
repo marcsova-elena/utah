@@ -14,6 +14,7 @@ World::World(int size) //vytvoř objekty
 	general_shader = new Shader("src/shaders/shading.vert", "src/shaders/general_shader.frag");
 	parallax_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/parallax_box_shader.frag");
 	normal_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/normal_box_shading.frag");
+	opacity_shader = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -29,6 +30,11 @@ World::World(int size) //vytvoř objekty
 	depthBrick = new Texture("data/harshbricks-bl/harshbricks-albedo.png");
 	depthBrick_normal = new Texture("data/harshbricks-bl/harshbricks-normal.png", GL_TEXTURE1);
 	depthBrick_depth_map = new Texture("data/harshbricks-bl/harshbricks-height5-16.png", GL_TEXTURE2);
+
+	flag_texture = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_basecolor.jpg");
+	flag_opacity = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_opacity.jpg", GL_TEXTURE1);
+	flag_normal = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg", GL_TEXTURE2);
+	flag_depth_map = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png", GL_TEXTURE3);
 
 	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg");
 	tank_texture_light = new TexturePack("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg");
@@ -296,6 +302,30 @@ void World::draw(double dt)
 	metallic_shader->changeVec2({1, 1},"uv_resize");
 	boxbox->draw(metallic_shader, cam);
 
+	/* vlajky - CLOTH*/
+	opacity_shader->use();
+
+	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
+	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
+	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
+
+	opacity_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
+	opacity_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
+	opacity_shader->changeVec3({1, 1, 1},"light.specular");
+
+	opacity_shader->changeVec3(lightposition,"light_position");
+	opacity_shader->changeVec3(cam->position,"viewPos");
+
+	opacity_shader->texture(flag_texture, "texture_map");
+	opacity_shader->texture(flag_normal, "normal_map");
+	opacity_shader->texture(flag_opacity, "opacity_map");
+	opacity_shader->texture(flag_depth_map, "depth_map");
+
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_cloth->draw(opacity_shader, cam);
+		//flags[i]->hitbox->draw(metallic_shader, cam);
+	}
 
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	general_shader->use();
@@ -310,8 +340,17 @@ void World::draw(double dt)
 	general_shader->changeVec3(lightposition,"light_position");
 	general_shader->changeVec3(cam->position,"viewPos");
 
+	/*	vlajky - flag pole a zlata kulicka nahore	*/
+	general_shader->texture(metal_texture);
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_pole->draw(general_shader, cam);
+		flags[i]->flag_sphere->draw(general_shader, cam);
+	}
+
 	general_shader->texture(wall_texture);
 	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
+
 	for (int i = 0; i < 4; i++)
 	{
 		borders[i]->draw(general_shader, cam);
@@ -328,16 +367,6 @@ void World::draw(double dt)
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{
 		(*s)->projectile->draw(general_shader, cam);
-	}
-
-	/* vlajky */
-	general_shader->texture(metal_texture);
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		flags[i]->flag_pole->draw(general_shader, cam);
-		flags[i]->flag_cloth->draw(general_shader, cam);
-		flags[i]->flag_sphere->draw(general_shader, cam);
-		//flags[i]->hitbox->draw(metallic_shader, cam);
 	}
 
 	/* portaly */	/*MUSI SE KRESLIT POSLEDNI*/
@@ -400,6 +429,10 @@ World::~World()
 	delete pFrame_texture;
 	delete brick_normal_texture;
 	delete metal_texture;
+	delete flag_normal;
+	delete flag_texture;
+	delete flag_opacity;
+	delete flag_depth_map;
 
 	delete light_shader;
 	delete cubemap_shader;
@@ -410,6 +443,7 @@ World::~World()
 	delete normal_box_shader;
 	delete general_shader;
 	delete parallax_box_shader;
+	delete opacity_shader;
 
 	delete player;
 }

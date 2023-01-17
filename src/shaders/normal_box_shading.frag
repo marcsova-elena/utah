@@ -37,6 +37,8 @@ uniform float height_scale = 0.05;
 
 vec4 texture_color;
 
+/*	SHADER FOR CLASSIC BOXES - BASE COLOR + SHADING + MOSSTEX + NORMALMAP	*/
+
 void main()
 {
     new_uv = uv * uv_resize;

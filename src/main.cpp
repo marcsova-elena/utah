@@ -59,6 +59,7 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 		{
 			// restore last window size and position
 			glfwSetWindowMonitor( window, nullptr,  xpos, ypos, w_width, w_height, 0 );
+			fullscreen = false;
 		}
 	}
 
@@ -271,13 +272,10 @@ int main()
  *
  *
  * bugs:
- *		propadá se kamera na boxboxu
  *
- *		kolize blendertank a pyramida
+ *		narážení tankem do rohů budov
  *
- *		spravit model blender tanku - vrchní vrstva a kola jsou zdvojený -> blbne to při vykreslování;
- *
- *		blender tank lítá na boxech
+ *		škálování mega rozbitý
  *
  *		když skočíš na vršek hranice arény, tak můžeš vyjet
  *

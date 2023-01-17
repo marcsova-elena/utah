@@ -20,8 +20,8 @@
 #define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
 #define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
 #define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
-#define HUBENOUR 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */
-#define OscillationOverthruster 9 /*  Can drive through buildings. Can't back up or shoot while inside.*/
+#define PRCEK 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
+#define GHOST 9 /*  Can drive through buildings. */																	    //HOTOVO
 #define RYCHLOOTOCKA 10 /*  Tank turns faster. Good for dodging. */
 #define RYCHLOSTRELA 11 /*  Shoots more often. Shells go faster but not as far. */
 #define STIT 12 /*  Getting hit only drops flag. Flag flies an extra-long time. */
@@ -58,7 +58,7 @@ public:
 	Player(const int POCETVLAJEK);
 	~Player();
 
-	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -72,15 +72,17 @@ public:
 	Group* turretB; /*horní část (= hlava + hlaveň) */
 	ObjLoader* tank_headB; /* hlava */
 	ObjLoader* tank_bodyB; /* tělo - spodní kolize */
-	Box* tank_collision_boxB; //box na výpočet kolize tanku
+	Box* tank_collision_boxB; /* box na výpočet kolize tanku */
 
 	//vlajky
 	bool carryingFlag = false;
 	bool dropping_flag = false;
 	int flagNum;
-	int superPower = 0; //číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0)
-	int noPower = 25; //počet výše definované superschopnosti
-	std::vector<int> droppingFlagID;	//aby se droply vsechny vyhozene vlajky
+	int superPower = PRCEK; /* číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0) */
+	int noPower = 25; /* počet výše definované superschopnosti */
+	float tloustikScale; /* kolikrát se zvětšíš, když jseš tlouštík */
+	float prcekScale; /* kolikrát se zmenšíš, když jseš prcek */
+	std::vector<int> droppingFlagID;	/*Vaby se droply vsechny vyhozene vlajky */
 
 	std::list<Projectile*> shots;
 	std::list<Projectile*>::iterator it; //zkouska zatim

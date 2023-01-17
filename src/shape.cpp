@@ -184,7 +184,7 @@ glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak up
 		 * Škálování musí být před rotací (=v kódu poslední), aby se objekt nezdeformoval.
 		 */
 		model = glm::scale(model, scale); //zvětšení ve všech rozměrech
-		matrix = parent? parent->getMatrix() * model : model;
+		matrix = parent ? parent->getMatrix() * model : model;
 	}
 	return matrix;
 }

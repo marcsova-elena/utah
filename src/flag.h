@@ -7,6 +7,7 @@
 #include "sphere.h"
 #include "box.h"
 #include "cloth.h"
+#include "player.h"
 
 class Flag : public Group
 {
@@ -18,6 +19,8 @@ public:
 	glm::vec3 pos;
 
 	Box* hitbox;
+
+	void drop(Player *player);
 };
 
 #endif // FLAG_H

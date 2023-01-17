@@ -57,6 +57,8 @@ public:
 	Shape* deltaRotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* setPosition(GLfloat x, GLfloat y, GLfloat z);
 	Shape* setPosition(glm::vec3 position);
+	Shape* move(GLfloat x, GLfloat y, GLfloat z);	//delta change of postition
+	Shape* move(glm::vec3 position);
 	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
 	Shape* setScale(glm::vec3 scale);
 	Shape* setScale(GLfloat size);

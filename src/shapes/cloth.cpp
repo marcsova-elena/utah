@@ -33,7 +33,7 @@ void Cloth::generate()
 		float yy = -1;
 		for(int y = 0; y < pos[x].size(); y++)
 		{
-			pos[x][y] = glm::vec3(xx, yy, sin(xx*3.14));
+			pos[x][y] = glm::vec3(xx, yy, 0);	//sin(xx*3.14)
 			yy += shift;
 		}
 		xx += shift;

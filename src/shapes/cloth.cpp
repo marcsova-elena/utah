@@ -26,12 +26,17 @@ Cloth::Cloth(int segments) : Shape()
 
 void Cloth::generate()
 {
+	float shift = 2.0 / segments;
+	float xx = -1;
 	for(int x = 0; x < pos.size(); x++)
 	{
+		float yy = -1;
 		for(int y = 0; y < pos[x].size(); y++)
 		{
-			pos[x][y] = glm::vec3(x, y, sin(x));
+			pos[x][y] = glm::vec3(xx, yy, sin(xx*3.14));
+			yy += shift;
 		}
+		xx += shift;
 	}
 }
 

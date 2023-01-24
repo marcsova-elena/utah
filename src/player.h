@@ -58,7 +58,7 @@ public:
 	Player(const int POCETVLAJEK);
 	~Player();
 
-	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -78,7 +78,7 @@ public:
 	bool carryingFlag = false;
 	bool dropping_flag = false;
 	int flagNum;
-	int superPower = PRCEK; /* číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0) */
+	int superPower = 0; /* číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0) */
 	int noPower = 25; /* počet výše definované superschopnosti */
 	float tloustikScale; /* kolikrát se zvětšíš, když jseš tlouštík */
 	float prcekScale; /* kolikrát se zmenšíš, když jseš prcek */

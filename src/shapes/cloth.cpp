@@ -16,7 +16,7 @@ Cloth::Cloth(int segments) : Shape()
 
 	pos.resize(points);
 	for(int i = 0;i < points;i++)
-			pos[i].resize(points);
+		pos[i].resize(points);
 	generate();
 	write(va, ia);
 

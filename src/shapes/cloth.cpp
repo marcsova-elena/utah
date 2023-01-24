@@ -1,4 +1,5 @@
 #include "cloth.h"
+#include "functions.h"
 
 #define POS(x, y, z) va[n++] = x; va[n++] = y; va[n++] = z;
 #define COL(x, y, z) va[n++] = x; va[n++] = y; va[n++] = z;
@@ -10,30 +11,35 @@
 Cloth::Cloth(int segments) : Shape()
 {
 	this->segments = segments;
-	int points = segments + 1;
-	GLfloat va[points * points * 17];
+	numPoints = segments + 1;
+	GLfloat va[numPoints * numPoints * 17];
 	GLint ia[segments * segments * 6];
 
-	pos.resize(points);
-	for(int i = 0;i < points;i++)
-		pos[i].resize(points);
+	points.resize(numPoints);
+	for(int i = 0;i < numPoints;i++)
+		points[i].resize(numPoints);
 	generate();
 	write(va, ia);
 
 	int atributes[] = {3, 3, 2, 3, 3, 3};
 	init(va, ia, sizeof(va), sizeof(ia), atributes, sizeof(atributes));
+
+	/*body s nekonecnou hmotnosti - jsou pridelane k vlajce*/
+	points[0][0]->inv_mass = 0;
+	points[0][int(numPoints/2)] = 0;
+	points[0][numPoints - 1] = 0;
 }
 
 void Cloth::generate()
 {
 	float shift = 2.0 / segments;
 	float xx = -1;
-	for(int x = 0; x < pos.size(); x++)
+	for(int x = 0; x < numPoints; x++)
 	{
 		float yy = -1;
-		for(int y = 0; y < pos[x].size(); y++)
+		for(int y = 0; y < numPoints; y++)
 		{
-			pos[x][y] = glm::vec3(xx, yy, 0);	//sin(xx*3.14)
+			points[x][y] = new Point(xx, yy, 0);	//sin(xx*3.14)
 			yy += shift;
 		}
 		xx += shift;
@@ -44,11 +50,11 @@ void Cloth::write(GLfloat va[], GLint ia[])
 {
 	int n = 0;
 	//va
-	for(int x = 0; x < pos.size(); x++)
+	for(int x = 0; x < numPoints; x++)
 	{
-		for(int y = 0; y < pos[x].size(); y++)
+		for(int y = 0; y < numPoints; y++)
 		{
-			POS(pos[x][y].x,pos[x][y].y,pos[x][y].z);
+			POS(points[x][y]->current.x,points[x][y]->current.y,points[x][y]->current.z);
 			COL(r, g, b);
 			UV(x, y);
 			NORM(0, 1, 0);
@@ -69,4 +75,55 @@ void Cloth::write(GLfloat va[], GLint ia[])
 			ia[n++] = i + points * (j+1);
 			ia[n++] = i + 1 + points * (j+1);
 		}
+}
+
+/*	update veci	*/
+Cloth::Point::Point(float x, float y, float z)
+{
+	current = previous - glm::vec3(x, y, z);
+	inv_mass = 1;
+}
+void Cloth::Point::move(glm::vec3 force)
+{
+	/*	Kromě upevněných bodů	*/
+	if(inv_mass != 0)
+	{
+		glm::vec3 new_pos = (current * 1.99) - (previous * 0.99) + force;
+		previous = current;
+		current = new_pos;
+	}
+}
+Cloth::Constraint::Constraint(Point *p1, Point *p2) : p1(p1), p2(p2)
+{
+	double rest_length = glm::length(p1->current - p2->current);
+	squared_rest_length = rest_length * rest_length;
+}
+void Cloth::Constraint::satisfy()
+{
+	glm::vec3 delta = p2->current - p1->current;
+
+	double d = glm::dot(delta, delta);
+	double diff = (d - squared_rest_length) / ((squared_rest_length + d) * (p1->inv_mass + p2->inv_mass));
+
+	if(p1->inv_mass != 0) p1->current += p1->inv_mass * diff * delta;
+	if(p2->inv_mass != 0) p2->current -= p2->inv_mass * diff * delta;
+}
+float rnd(float max)
+{
+	return (float)rand() / RAND_MAX * max;
+}
+
+void Cloth::update()
+{
+	for(int i = 0; i < numPoints; i++)
+		for(int j = 0; j < numPoints; j++)
+		{
+			points[i][j]->move(glm::vec3(0.0 - rnd(1.0), -0.5 + rnd(0.2) - 0.1, rnd(10) - 5) * 0.0025);
+		}
+
+	for(int j = 0; j < 2; j++)
+	{
+		for(auto i: constraints)
+			i->satisfy();
+	}
 }

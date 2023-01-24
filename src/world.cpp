@@ -370,6 +370,10 @@ void World::update(double delta)
 	{
 		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, portals, worldSize);
+		for(int i = 0;i < POCETVLAJEK;i++)
+		{
+			flags[i]->flag_cloth->update();
+		}
 	}
 }
 

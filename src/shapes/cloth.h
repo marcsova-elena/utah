@@ -11,9 +11,12 @@ private:
 public:
 		Cloth(int segments);
 		void generate();
-		void write(GLfloat va[], GLint ia[]);
+		void write();
 		void update();
 		OBB getOBB();
+
+		GLfloat* va;
+		GLint* ia;
 
 		class Point
 		{

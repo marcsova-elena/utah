@@ -12,26 +12,40 @@ Cloth::Cloth(int segments) : Shape()
 {
 	this->segments = segments;
 	numPoints = segments + 1;
-	GLfloat va[numPoints * numPoints * 17];
-	GLint ia[segments * segments * 6];
+	va = new GLfloat[numPoints * numPoints * 17];
+	ia = new GLint[segments * segments * 6];
 
 	points.resize(numPoints);
 	for(int i = 0;i < numPoints;i++)
 		points[i].resize(numPoints);
 	generate();
-	write(va, ia);
+	write();
 
 	int atributes[] = {3, 3, 2, 3, 3, 3};
 	init(va, ia, sizeof(va), sizeof(ia), atributes, sizeof(atributes));
 
 	/*body s nekonecnou hmotnosti - jsou pridelane k vlajce*/
-	points[0][0]->inv_mass = 0;
-	points[0][int(numPoints/2)] = 0;
-	points[0][numPoints - 1] = 0;
+	/*points[0][0]->inv_mass = 0;
+	points[0][int(numPoints/2)]->inv_mass = 0;
+	points[0][numPoints - 1]->inv_mass = 0;*/
 }
 
 void Cloth::generate()
 {
+	int n = 0;
+	int num_points = segments + 1;
+	for(int j = 0;j < segments;j++)
+		for(int i = 0;i < segments;i++)
+		{
+			ia[n++] = i + num_points * j;
+			ia[n++] = i + 1 + num_points * j;
+			ia[n++] = i + num_points * (j+1);
+
+			ia[n++] = i + 1 + num_points * j;
+			ia[n++] = i + num_points * (j+1);
+			ia[n++] = i + 1 + num_points * (j+1);
+		}
+
 	float shift = 2.0 / segments;
 	float xx = -1;
 	for(int x = 0; x < numPoints; x++)
@@ -44,9 +58,17 @@ void Cloth::generate()
 		}
 		xx += shift;
 	}
+	for(int x = 0;x < numPoints;x++)
+		for(int y = 0;y < numPoints;y++)
+		{
+			if(x != numPoints - 1)
+				constraints.push_back(new Constraint(points[x][y], points[x + 1][y]));
+			if(y != numPoints - 1)
+				constraints.push_back(new Constraint(points[x][y], points[x][y + 1]));
+		}
 }
 
-void Cloth::write(GLfloat va[], GLint ia[])
+void Cloth::write()
 {
 	int n = 0;
 	//va
@@ -62,19 +84,6 @@ void Cloth::write(GLfloat va[], GLint ia[])
 			BITAN(1, 0, 0);
 		}
 	}
-	n = 0;
-	int points = segments + 1;
-	for(int j = 0;j < segments;j++)
-		for(int i = 0;i < segments;i++)
-		{
-			ia[n++] = i + points * j;
-			ia[n++] = i + 1 + points * j;
-			ia[n++] = i + points * (j+1);
-
-			ia[n++] = i + 1 + points * j;
-			ia[n++] = i + points * (j+1);
-			ia[n++] = i + 1 + points * (j+1);
-		}
 }
 
 /*	update veci	*/
@@ -126,4 +135,8 @@ void Cloth::update()
 		for(auto i: constraints)
 			i->satisfy();
 	}
+
+	write();
+	int atributes[] = {3, 3, 2, 3, 3, 3};
+	init(va, ia, sizeof(va), sizeof(ia), atributes, sizeof(atributes));
 }

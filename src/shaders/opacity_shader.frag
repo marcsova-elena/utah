@@ -90,7 +90,7 @@ void main()
 	vec3 viewDir = normalize(viewPosTan - frag_pos);
 
 	//prepocitani vysky pixelu -> height map	//PARALAX MAPPING
-	new_uv = parallaxMapping(new_uv, viewDir);
+	//new_uv = parallaxMapping(new_uv, viewDir);
 
 	//prepocitani normal -> normal map
 	texture_color = texture(normal_map, new_uv);

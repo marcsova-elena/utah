@@ -1,0 +1,8 @@
+include/GL
+include/GLFW
+include/glm/glm/simd
+src
+src/functions
+src/shapes
+src_utils
+src/shaders

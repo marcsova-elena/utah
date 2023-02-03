@@ -302,7 +302,7 @@ void World::draw(double dt)
 	metallic_shader->changeVec2({1, 1},"uv_resize");
 	boxbox->draw(metallic_shader, cam);
 
-	/* vlajky - CLOTH*/
+	/* vlajky - CLOTH*/		/*OPACITY SHADER*/
 	opacity_shader->use();
 
 	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
@@ -340,17 +340,8 @@ void World::draw(double dt)
 	general_shader->changeVec3(lightposition,"light_position");
 	general_shader->changeVec3(cam->position,"viewPos");
 
-	/*	vlajky - flag pole a zlata kulicka nahore	*/
-	general_shader->texture(metal_texture);
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		flags[i]->flag_pole->draw(general_shader, cam);
-		flags[i]->flag_sphere->draw(general_shader, cam);
-	}
-
 	general_shader->texture(wall_texture);
 	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
-
 	for (int i = 0; i < 4; i++)
 	{
 		borders[i]->draw(general_shader, cam);
@@ -369,6 +360,14 @@ void World::draw(double dt)
 		(*s)->projectile->draw(general_shader, cam);
 	}
 
+	/* vlajky - flag pole a kulicka nahore */
+	general_shader->texture(metal_texture);
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		flags[i]->flag_pole->draw(general_shader, cam);
+		flags[i]->flag_sphere->draw(general_shader, cam);
+		//flags[i]->hitbox->draw(metallic_shader, cam);
+	}
 	/* portaly */	/*MUSI SE KRESLIT POSLEDNI*/
 	general_shader->texture(pFrame_texture);
 	general_shader->changeVec2({1, 1},"uv_resize");
@@ -436,6 +435,7 @@ World::~World()
 	delete pFrame_texture;
 	delete brick_normal_texture;
 	delete metal_texture;
+
 	delete flag_normal;
 	delete flag_texture;
 	delete flag_opacity;

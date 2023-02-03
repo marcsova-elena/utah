@@ -321,6 +321,8 @@ void World::draw(double dt)
 	opacity_shader->texture(flag_opacity, "opacity_map");
 	opacity_shader->texture(flag_depth_map, "depth_map");
 
+	opacity_shader->changeVec2({0.1, 0.1},"uv_resize");
+
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
 		flags[i]->flag_cloth->draw(opacity_shader, cam);
@@ -351,7 +353,7 @@ void World::draw(double dt)
 	/* tank světlej x tmavej */
 	general_shader->texture(tank_texture_light);
 //	general_shader->texture(tank_texture_dark);
-	general_shader->changeVec2({1, 1},"uv_resize");
+	general_shader->changeVec2({1, 1}, "uv_resize");
 	player->draw(general_shader, cam);
 
 	/* střely */
@@ -370,7 +372,6 @@ void World::draw(double dt)
 	}
 	/* portaly */	/*MUSI SE KRESLIT POSLEDNI*/
 	general_shader->texture(pFrame_texture);
-	general_shader->changeVec2({1, 1},"uv_resize");
 
 	for(int i = 0;i < POCETPORTALU;i++)
 	{

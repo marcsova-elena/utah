@@ -1,5 +1,4 @@
 #include "cloth.h"
-#include "functions.h"
 
 #define POS(x, y, z) va[n++] = x; va[n++] = y; va[n++] = z;
 #define COL(x, y, z) va[n++] = x; va[n++] = y; va[n++] = z;
@@ -25,9 +24,9 @@ Cloth::Cloth(int segments) : Shape()
 	init(va, ia, sizeof(va), sizeof(ia), atributes, sizeof(atributes));
 
 	/*body s nekonecnou hmotnosti - jsou pridelane k vlajce*/
-	/*points[0][0]->inv_mass = 0;
+	points[0][0]->inv_mass = 0;
 	points[0][int(numPoints/2)]->inv_mass = 0;
-	points[0][numPoints - 1]->inv_mass = 0;*/
+	points[0][numPoints - 1]->inv_mass = 0;
 }
 
 void Cloth::generate()
@@ -138,5 +137,6 @@ void Cloth::update()
 
 	write();
 	int atributes[] = {3, 3, 2, 3, 3, 3};
-	init(va, ia, sizeof(va), sizeof(ia), atributes, sizeof(atributes));
+	init(va, ia, sizeof(GLfloat) * numPoints * numPoints * 17,
+	sizeof(GLint) * segments * segments * 6, atributes, sizeof(atributes));
 }

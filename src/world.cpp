@@ -374,10 +374,10 @@ void World::update(double delta)
 	}
 
 	/*	cloth simulation vlajek	*/
-	/*for(int i = 0;i < POCETVLAJEK;i++)
+	for(int i = 0;i < POCETVLAJEK;i++)
 	{
 		flags[i]->flag_cloth->update();
-	}*/
+	}
 }
 
 World::~World()

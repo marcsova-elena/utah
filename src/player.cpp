@@ -32,6 +32,7 @@ Player::Player(const int POCETVLAJEK)
 		tank_collision_boxB->setPosition(0, (2.55 /*+ 1.45432*/) / 2, 0)->setScale(5.77121 / 2, (2.55 /*+ 1.45432*/) / 2, 10.3546 / 2);
 		tank_headB->setPosition(0, 0, 0);
 		tankB->add(tank_bodyB);
+		tankB->add(tank_collision_boxB);
 		turretB->add(tank_headB);
 		tankB->add(turretB);
 		tankB->setPosition(0, 0, 0);
@@ -44,12 +45,15 @@ Player::~Player()
 {
 	delete tank;
 	delete tankB;
-	delete tank_collision_boxB;
 }
 void Player::draw(Shader* shader, Camera* cam)
 {
 	if(blenderTank)
-		tankB->draw(shader, cam);
+	{
+		tank_headB->draw(shader, cam);
+		tank_bodyB->draw(shader, cam);
+		//tankB->draw(shader, cam); //kdyby se kreslil celej tank, tak to kresli i collision box, coz nechceme
+	}
 	else
 		tank->draw(shader, cam);
 
@@ -138,10 +142,11 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		else
 			tank_body->deltaRotate(0, 0, 1 * rotate_dir);
 	}
+
+	/* posuň polohu o poslední změnu polohy */
 	if(blenderTank)
 	{
 		tankB->setPosition(pos);
-		tank_collision_boxB->setPosition(pos);
 	}
 	else
 		tank->setPosition(pos);
@@ -152,6 +157,40 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	jump(dt);
 
 
+	/* pokud jseš tlustej, tak jseš tlustej */
+	if(superPower == TLOUSTIK)
+	{
+		tloustikScale = 3;
+		if(blenderTank)
+		{
+			/* když škáluješ celou groupu (jen v jednom rozměru) , tak se to deformuje */
+			//tank_bodyB->setScale(tloustikScale, 1.0, 1.0);
+			//tank_headB->setScale(tloustikScale, 1.0, 1.0);
+			//tank_collision_boxB->setScale(tloustikScale, 1.0, 1.0);
+			tankB->setScale(tloustikScale, 1.0, tloustikScale);
+		}
+		else
+		{
+			tank->setScale(tloustikScale, 1.0, tloustikScale);
+		}
+	}
+
+	if(superPower == PRCEK)
+	{
+		prcekScale = 1/3.0;
+		if(blenderTank)
+		{
+			/* když škáluješ celou groupu tank v jednom rozměru, tak se to deformuje */
+			tank_bodyB->setScale(prcekScale, 1.0, 1.0);
+			tank_headB->setScale(prcekScale, 1.0, 1.0);
+			tank_collision_boxB->setScale(prcekScale, 1.0, 1.0);
+		}
+		else
+		{
+			tank->setScale(prcekScale, 1.0, prcekScale);
+		}
+	}
+
 	/*kolize*/
 	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */
 	OBB tankOBB = blenderTank ? tank_collision_boxB->getOBB() : tank_body->getOBB();
@@ -161,13 +200,12 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
 		for(int j = 0;j < 3;j++)
 		{
-			if(areColliding(portalOBB[j], tankOBB))
+			if(areColliding(portalOBB[j], tankOBB) && superPower != GHOST)
 			{
 				pos += collisionAxis(portalOBB[j], tankOBB);
 
 				if(blenderTank)
 				{
-					tank_collision_boxB->setPosition(pos);
 					tankB->setPosition(pos);
 					tankOBB = tank_collision_boxB->getOBB();
 				}
@@ -187,14 +225,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
 
 	old_pos = pos;
-	for(int i = 0;i < POCETBOXU;i++){	//s boxy
-		if(areColliding(box[i]->getOBB(), tankOBB))
+	for(int i = 0;i < POCETBOXU;i++)	//s boxy
+	{
+		if(areColliding(box[i]->getOBB(), tankOBB) && superPower != GHOST)
 		{
 			pos += collisionAxis(box[i]->getOBB(), tankOBB);
 
 			if(blenderTank)
 			{
-				tank_collision_boxB->setPosition(pos);
 				tankB->setPosition(pos);
 				tankOBB = tank_collision_boxB->getOBB();
 			}
@@ -211,14 +249,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 
 
-	for(int i = 0; i < POCETPYRAMID; i++){	//s pyramidami
-		if(areColliding(pyramid[i]->getOBP(), tankOBB))
+	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
+	{
+		if(areColliding(pyramid[i]->getOBP(), tankOBB) && superPower != GHOST)
 		{
 			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
 
 			if(blenderTank)
 			{
-				tank_collision_boxB->setPosition(pos);
 				tankB->setPosition(pos);
 				tankOBB = tank_collision_boxB->getOBB();
 			}
@@ -237,7 +275,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 			if(blenderTank)
 			{
-				tank_collision_boxB->setPosition(pos);
 				tankB->setPosition(pos);
 				tankOBB = tank_collision_boxB->getOBB();
 			}
@@ -248,13 +285,12 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			}
 		}
 
-	if(areColliding(boxbox->getOBB(), tankOBB))	// s kovovou krabici
+	if(areColliding(boxbox->getOBB(), tankOBB) && superPower != GHOST)	// s kovovou krabici
 	{
 		pos += collisionAxis(boxbox->getOBB(), tankOBB);
 
 		if(blenderTank)
 		{
-			tank_collision_boxB->setPosition(pos);
 			tankB->setPosition(pos);
 			tankOBB = tank_collision_boxB->getOBB();
 		}
@@ -312,7 +348,7 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{
 		if(velocity.y == 0)
-			velocity = {0,1,0};
+			velocity = {0, 1, 0};
 	}
 
 }
@@ -338,10 +374,11 @@ void Player::mouseInput(GLFWwindow *window, double mx, double dt, Camera *follow
 void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 	if(button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 	{
+		float scaleFactor = superPower == TLOUSTIK ? tloustikScale : superPower == PRCEK ? prcekScale : 1;
 		if(blenderTank)
 		{
 			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
-			glm::vec3 shift = {sin(glm::radians(turretB->yaw)), 3.05 , cos(glm::radians(turretB->yaw))};
+			glm::vec3 shift = {sin(glm::radians(turretB->yaw)), 3.05 * scaleFactor, cos(glm::radians(turretB->yaw))};
 
 			shift.x *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
 			shift.z *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
@@ -356,8 +393,7 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 		}
 		else
 		{
-			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
-			glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y , cos(glm::radians(turret->yaw))};
+			glm::vec3 shift = {sin(glm::radians(turret->yaw)), tank_barrel->position.y * scaleFactor, cos(glm::radians(turret->yaw))};
 
 			shift.x *= tank_body->scale.z * 2 + tank_head->scale.z;
 			shift.z *= tank_body->scale.z * 2 + tank_head->scale.z;
@@ -381,9 +417,10 @@ void Player::camera_adjust(){
 
 void Player::jump(double dt)
 {
-	static const glm::vec3 g = {0,1,0};	//5
+	/* chybi vysvetleni, g je asi gravitace? kdyz jses prcek, tak jses lehci a skaces vys, kdyz jsi fatty, tak naopak */
+	static const glm::vec3 g = {0, 1.0 * superPower == TLOUSTIK ? 2.0 : superPower == PRCEK ? 1 / 2.0 : 1, 0};	//5
 
-	velocity -= g*glm::vec3(dt, dt, dt);
+	velocity -= g * glm::vec3(dt, dt, dt);
 	pos += velocity;
 
 	if(pos.y <= bottom)
@@ -394,7 +431,6 @@ void Player::jump(double dt)
 	if(blenderTank)
 	{
 		tankB->setPosition(pos);
-		tank_collision_boxB->setPosition(pos);
 	}
 	else
 		tank->setPosition(pos);

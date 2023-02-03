@@ -51,7 +51,6 @@ public:
 	Texture* brick_normal_texture;
 	Texture* brick_texture;
 	Texture* grass_texture;
-
 	Texture* depthBrick;
 	Texture* depthBrick_normal;
 	Texture* depthBrick_depth_map;

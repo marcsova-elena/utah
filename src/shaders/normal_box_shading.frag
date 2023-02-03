@@ -69,12 +69,16 @@ void main()
 	brickColor = texture(bricktex, new_uv);
 	mossColor = texture(mosstex, new_uv);
 
+	/* nekresli podlahu */
+	if(normal.g < 0 && normal.g > - 2)
+		discard;
+
     if((normal.g > 0 && normal.g < 2) || mossColor.r < 0.1) /* když je málo mechu */
 	    resultColor = brickColor;
 	else
 	{
 	    float gb = 2;
-		resultColor = brickColor - mossColor * vec4(0.75/gb, 0.5/gb, 0.75/gb, 1);
+		resultColor = brickColor - mossColor * vec4(0.75 / gb, 0.5 / gb, 0.75 / gb, 1);
 	}
 
     FragColor = resultColor * vec4(result, 1.0);

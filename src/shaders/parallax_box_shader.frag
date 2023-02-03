@@ -109,6 +109,10 @@ void main()
 
     vec3 result = ambient + diffuse + specular;
 
+	/* nekresli podlahu */
+	if(normal.g < 0 && normal.g > - 2)
+		discard;
+
 	if(new_uv.x > uv_resize.x || new_uv.y > uv_resize.y || new_uv.x < 0.0 || new_uv.y < 0.0)
 		discard;
 

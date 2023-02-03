@@ -6,6 +6,7 @@
 #include "group.h"
 #include "sphere.h"
 #include "box.h"
+#include "cloth.h"
 #include "player.h"
 
 class Flag : public Group
@@ -13,7 +14,7 @@ class Flag : public Group
 public:
 	Flag(Player* player);
 	Cylinder* flag_pole;
-	Quad* flag_cloth;
+	Cloth* flag_cloth;
 	Sphere* flag_sphere;
 	glm::vec3 pos;
 	glm::vec3 velocity = {0,0,0};

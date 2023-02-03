@@ -311,10 +311,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
+	//kdyz hrac ma vlajku vlajka se hybe s nim
 	if(carryingFlag)
 	{
 		flags[flagNum]->setPosition(pos);
-		flags[flagNum]->rotate(tank_body->yaw, 0, 0, 1);
 	}
 
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);

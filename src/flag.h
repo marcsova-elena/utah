@@ -20,6 +20,7 @@ public:
 	glm::vec3 velocity = {0,0,0};
 	int superPower;
 	bool temporarily_disabled = false;	//na chvili vypne detekci kolize s danym hracem (zatim se vsemi) aby mohla nastat vyhazovaci animace
+	int clothDetail = 10;
 
 	Box* hitbox;
 

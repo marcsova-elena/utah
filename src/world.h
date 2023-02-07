@@ -11,6 +11,7 @@
 #include "objloader.h"
 #include "teleport.h"
 #include "flag.h"
+#include "hud.h"
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -41,6 +42,7 @@ public:
 	glm::vec3 lightposition;
 
 	Camera* cam;
+	Hud* hud;
 
 	Cubemap* sky_texture;
 	Texture* ground_texture;
@@ -76,6 +78,7 @@ public:
 	Shader* general_shader;		//texture + specular + normal
 	Shader* parallax_box_shader;
 	Shader* opacity_shader;	//texture + normal + opacitymap
+	Shader* mono_shader;
 
 	Player* player;
 
@@ -86,6 +89,7 @@ public:
 	~World();
 
 	void draw(double dt);
+	void drawHud();
 	void update(double delta);
 };
 

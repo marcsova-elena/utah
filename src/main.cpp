@@ -104,6 +104,7 @@ void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
 {
 	glViewport(0, 0, width, height);
 	world->cam->resize(width, height);
+	world->hud->resize(width, height);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -183,6 +184,7 @@ void render(double dt)
 	world->cam->cameraMatrices(w_width, w_height);
 
 	world->draw(dt); //kresli celej svět
+	world->drawHud(); //kresli minimapu
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);

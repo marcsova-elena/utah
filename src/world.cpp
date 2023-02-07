@@ -15,6 +15,7 @@ World::World(int size) //vytvoř objekty
 	parallax_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/parallax_box_shader.frag");
 	normal_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/normal_box_shading.frag");
 	opacity_shader = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
+	mono_shader = new Shader("src/shaders/shading.vert", "src/shaders/mono_shader.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -43,6 +44,7 @@ World::World(int size) //vytvoř objekty
 	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg", "data/Metal_006_SD/Metal_006_normal.jpg");
 
 	cam = new Camera(0, 5, 0);
+	hud = new Hud();
 	player = new Player(POCETVLAJEK);
 
 	/* arena */
@@ -170,6 +172,7 @@ World::World(int size) //vytvoř objekty
 
 void World::draw(double dt)
 {
+	/* světlo */
 	const int lightradius = 20;	//20
 	if(staticLightSource)
 		lightposition = glm::vec3(-worldSize, worldSize/2, -worldSize);
@@ -210,9 +213,8 @@ void World::draw(double dt)
 	pyramid_shader->changeVec3(cam->position,"viewPos");
 
 	for (int i = 0; i < POCETPYRAMID; i++)
-	{
 		pyramid[i]->draw(pyramid_shader, cam);
-	}
+
 
 	/* boxiky - 1. polovina je s parallax mappingem, 2. je s mechem */
 	parallax_box_shader->use();		//	BRICK SHADER
@@ -379,7 +381,7 @@ void World::draw(double dt)
 	}
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	for(int i = 0;i < POCETPORTALU;i++)
+	for(int i = 0; i < POCETPORTALU; i++)
 	{
 		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
 		portal_gate_shader->changeFloat(angle, "angle");
@@ -389,15 +391,62 @@ void World::draw(double dt)
 	glDisable(GL_BLEND);
 }
 
+/* minimapa */
+void World::drawHud()
+{
+	glLineWidth(1);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
+
+	mono_shader->use();
+
+	/* kresli objekty - aréna, pyramidy, boxy, vlajky, portály, tanky, střely */
+	for (int i = 0; i < 4; i++)
+		borders[i]->draw(mono_shader, hud);
+
+	for (int i = 0; i < POCETPYRAMID; i++)
+		pyramid[i]->draw(mono_shader, hud);
+
+	for (int i = 0; i < POCETBOXU; i++)
+		box[i]->draw(mono_shader, hud);
+
+	boxbox->draw(mono_shader, hud);
+
+	for(int i = 0; i < POCETVLAJEK; i++)
+	{
+		flags[i]->flag_cloth->draw(mono_shader, hud);
+		//flags[i]->flag_pole->draw(mono_shader, hud);
+		//flags[i]->flag_sphere->draw(mono_shader, hud);
+	}
+
+	for(int i = 0;i < POCETPORTALU;i++)
+		portals[i]->portal_gate->draw(mono_shader, hud);
+
+	player->draw(mono_shader, hud);
+
+	for(auto s = player->shots.begin();s != player->shots.end();s++)
+	{
+		(*s)->projectile->draw(mono_shader, hud);
+	}
+
+	/* přepni zpátky na normální kreslení */
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+}
+
 void World::update(double delta)
 {
+	hud->update();
+
 	/* update camera */
 	if(cam->freecam)
+	{
 		cam->cameraUpdate(delta);
+	}
 
 	/* tank/player movement */
 	else
 	{
+
 		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, portals, worldSize);
 	}
@@ -452,6 +501,7 @@ World::~World()
 	delete general_shader;
 	delete parallax_box_shader;
 	delete opacity_shader;
+	delete mono_shader;
 
 	delete player;
 }

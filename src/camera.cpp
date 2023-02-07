@@ -110,5 +110,6 @@ void Camera::playerFollow(Player *tank, double camera_angle)
 void Camera::resize(float width, float height)
 {
 	projection = glm::perspective(glm::radians(45.0f), width / height, 0.1f, 1375.0f);
-
+	this->width = width;
+	this->height = height;
 }

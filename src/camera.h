@@ -21,11 +21,12 @@ public:
 	glm::mat4 view;
 	glm::mat4 projection;
 	bool freecam = true;
+	int width, height;
+
 private:
 	GLdouble oldTime;   //cas od minuleho framu
 	GLdouble dt;    //deltatime
 	GLfloat speedSave;  //ulozeni rychlosti
-	int width, height;
 	bool w, s, a, d, shift, ctrl, space;
 
 public:
@@ -36,7 +37,7 @@ public:
 	void cameraMatrices(const int w_width, const int w_height);  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
 	void playerFollow(Player *tank, double camera_angle);
-	void resize(float width, float height);
+	virtual void resize(float width, float height);
 };
 
 #endif // CAMERA_H

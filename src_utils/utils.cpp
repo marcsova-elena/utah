@@ -3,7 +3,7 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <math.h>
-
+/*
 void makeFrustum(double fovY, double aspectRatio, double front, double back)
 {
 	const double DEG2RAD = 3.14159265 / 180;
@@ -15,3 +15,4 @@ void makeFrustum(double fovY, double aspectRatio, double front, double back)
 	// params: left, right, bottom, top, near, far
 	glFrustum(-width, width, -height, height, front, back);
 }
+*/

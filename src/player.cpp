@@ -191,7 +191,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	/*kolize*/
+
+
+
+	/*-----------------------------------------KOLIZE--------------------------------------*/
+
+
+
+
 	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */
 	OBB tankOBB = blenderTank ? tank_collision_boxB->getOBB() : tank_body->getOBB();
 
@@ -218,12 +225,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	/*if(camera_move){
-		camera_adjust();
-	}*/
-
 	teleport(portals, POCETPORTALU);	//teleportace skrz portal
 
+	/*?????*/
 	old_pos = pos;
 	for(int i = 0;i < POCETBOXU;i++)	//s boxy
 	{
@@ -243,6 +247,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			}
 		}
 	}
+
 	if(old_pos.y < pos.y)
 	{
 		velocity.y = 0;
@@ -437,7 +442,7 @@ void Player::jump(double dt)
 }
 
 //jak se maj chovat kulky před teleportem a hranicí?
-void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Teleport* portals[],const int world_size)
+void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[],const int world_size)
 {
 	/* samostatnej pohyb */
 	for(it = shots.begin(); it != shots.end(); it++)
@@ -503,6 +508,26 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 					it--;
 				}
 			}
+
+	/* kolize střel s hranicemi */
+	for(int i = 0; i < 4; i++)	//se zdmi areny
+		for (it = shots.begin(); it != shots.end(); it++)
+			if(areColliding(borders[i]->getOBB(true), (*it)->projectile->getOBS()))
+			{
+				/* střela se odráží od stěn */
+				if(superPower == ODRAZSTRELA) //střela se odráží od stěn
+				{
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(borders[i]->getOBB(true), (*it)->projectile->getOBS())));
+				}
+
+				else /* i při superstřele maž */
+				{
+					delete *it;
+					it = shots.erase(it);
+					it--;
+				}
+			}
+
 
 	/* pokud střela vyletí hodně vysoko -> znič střelu */
 	for (it = shots.begin(); it != shots.end(); it++)

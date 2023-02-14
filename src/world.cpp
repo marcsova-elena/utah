@@ -394,11 +394,13 @@ void World::draw(double dt)
 /* minimapa */
 void World::drawHud()
 {
+	/* kresli objekty jen pomocí čar */
 	glLineWidth(1);
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 
 	mono_shader->use();
+	mono_shader->changeVec3({1.0, 1.0, 1.0}, "color"); /* barva většiny věci je bílá */
 
 	/* kresli objekty - aréna, pyramidy, boxy, vlajky, portály, tanky, střely */
 	for (int i = 0; i < 4; i++)
@@ -421,6 +423,9 @@ void World::drawHud()
 
 	for(int i = 0;i < POCETPORTALU;i++)
 		portals[i]->portal_gate->draw(mono_shader, hud);
+
+	/* tank a střely kresli zeleně */
+	mono_shader->changeVec3({0.0, 1.0, 0.0}, "color");
 
 	player->draw(mono_shader, hud);
 

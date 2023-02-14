@@ -476,6 +476,8 @@ World::~World()
 	delete skybox;
 	delete ground;
 	delete cam;
+	delete hud;
+	delete grass;
 
 	delete sky_texture;
 	delete ground_texture;
@@ -490,11 +492,14 @@ World::~World()
 	delete pFrame_texture;
 	delete brick_normal_texture;
 	delete metal_texture;
-
+	delete ground_normal_texture;
 	delete flag_normal;
 	delete flag_texture;
 	delete flag_opacity;
 	delete flag_depth_map;
+	delete depthBrick;
+	delete depthBrick_normal;
+	delete depthBrick_depth_map;
 
 	delete light_shader;
 	delete cubemap_shader;

@@ -50,6 +50,7 @@ public:
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw(Shader *shader, Camera *cam);
 	void drawInstanced(Shader* shader, Camera* cam, int instances);
+	void deleteVao();
 	virtual void makeDirty();
 
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);

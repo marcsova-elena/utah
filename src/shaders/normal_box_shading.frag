@@ -23,7 +23,7 @@ in mat3 TBN;
 
 vec2 new_uv;
 
-uniform Material material;
+uniform Material material = Material( vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), 16);
 uniform Light light;
 uniform vec2 uv_resize = vec2(1, 1);
 
@@ -60,7 +60,7 @@ void main()
     vec3 reflection = reflect(-light_positionTan, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
-    vec3 specular = light.specular * pow(cosAlpha, 16);
+    vec3 specular = light.specular * pow(cosAlpha, material.shininess);
 
     vec3 result = ambient + diffuse + specular;
 

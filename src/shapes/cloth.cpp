@@ -9,6 +9,8 @@
 
 Cloth::Cloth(int segments) : Shape()
 {
+	deleteVao();	//smaze vao, jinak se delaji furt nove frame buffery a program papa ramku
+
 	this->segments = segments;
 	numPoints = segments + 1;
 	va = new GLfloat[numPoints * numPoints * 17];

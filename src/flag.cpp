@@ -24,10 +24,10 @@ Flag::Flag(Player *player) : Group()
 }
 void Flag::drop(Player* player, double dt, int bottom) //doslova vlajku "vyhodi"
 {
-	static const glm::vec3 g = {0,0.3,0};	//5
+	static const glm::vec3 g = {0,10,0};	//5
 
-	velocity -= g*glm::vec3(dt, dt, dt);
-	this->move(velocity);
+	velocity -= g*dt;
+	this->move(velocity*dt);
 
 	if(this->position.y <= bottom)
 	{

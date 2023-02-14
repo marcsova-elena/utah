@@ -3,8 +3,6 @@
 Hud::Hud(): Camera(0,0,0)
 {
 
-
-
 }
 
 void Hud::update()

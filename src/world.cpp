@@ -245,9 +245,6 @@ void World::draw(double dt)
 	}
 
 	normal_box_shader->use();		//	BRICK SHADER
-	normal_box_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	normal_box_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	normal_box_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
 
 	normal_box_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
 	normal_box_shader->changeVec3({0.55, 0.55, 0.55},"light.diffuse");
@@ -446,7 +443,6 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
-
 		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, portals, worldSize);
 	}
@@ -454,7 +450,7 @@ void World::update(double delta)
 	/*	cloth simulation vlajek	*/
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
-		flags[i]->flag_cloth->update();
+		//flags[i]->flag_cloth->update();
 	}
 }
 

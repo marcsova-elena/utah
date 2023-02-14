@@ -51,7 +51,10 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	}
 
 }
+void Shape::deleteVao()
+{
 
+}
 void Shape::drawInstanced(Shader* shader, Camera* cam, int instances){
 	//zmena promennych v shaderu
 	shader->changeMat4(cam->view,"view");

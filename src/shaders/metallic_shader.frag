@@ -50,5 +50,9 @@ void main()
 
 	vec3 result = ambient + diffuse + specular;
 
+	/* nekresli podlahu */
+	if(normal.g < 0 && normal.g > - 2)
+		discard;
+
 	FragColor = vec4(result, 1.0);
 }

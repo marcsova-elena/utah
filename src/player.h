@@ -20,7 +20,7 @@
 #define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
 #define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
 #define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
-#define PRCEK 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
+#define PRCEK 8 /* tank is smoll*/
 #define GHOST 9 /*  Can drive through buildings. */																	    //HOTOVO
 #define RYCHLOOTOCKA 10 /*  Tank turns faster. Good for dodging. */
 #define RYCHLOSTRELA 11 /*  Shoots more often. Shells go faster but not as far. */
@@ -30,6 +30,7 @@
 #define ZLODEJ 15 /*   Steal flags. Small and fast but can't kill. */
 #define NIC 16 /*  You have found the useless flag. Use it wisely. */													//HOTOVO :D
 #define KRIDLA 17 /*  Tank can drive in midair. */
+#define HUBENY 26	/*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
 
 //spatny schopnosti
 #define JENVLEVO 18 /*  Can't turn right. */																		    //HOTOVO
@@ -79,9 +80,14 @@ public:
 	bool dropping_flag = false;
 	int flagNum;
 	int superPower = 0; /* číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0) */
-	int noPower = 25; /* počet výše definované superschopnosti */
-	float tloustikScale; /* kolikrát se zvětšíš, když jseš tlouštík */
+	int noPower = 26; /* počet výše definovaných superschopností */
+	float tloustikScale = 3; /* kolikrát se zvětšíš, když jseš tlouštík */
 	float prcekScale; /* kolikrát se zmenšíš, když jseš prcek */
+	glm::vec3 tank_originalscale;
+	glm::vec3 tankB_originalscale;
+	glm::vec3 tankB_collisionbscale;
+	glm::vec3 tankB_headscale;
+	glm::vec3 tankB_bodyscale;
 	std::vector<int> droppingFlagID;	/*Vaby se droply vsechny vyhozene vlajky */
 
 	std::list<Projectile*> shots;

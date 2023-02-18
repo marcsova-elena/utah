@@ -20,7 +20,7 @@
 #define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
 #define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
 #define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
-#define PRCEK 8 /* tank is smoll*/
+#define PRCEK 8 /* tank is smoll*/																						//HOTOVO
 #define GHOST 9 /*  Can drive through buildings. */																	    //HOTOVO
 #define RYCHLOOTOCKA 10 /*  Tank turns faster. Good for dodging. */
 #define RYCHLOSTRELA 11 /*  Shoots more often. Shells go faster but not as far. */

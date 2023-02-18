@@ -201,16 +201,8 @@ void World::draw(double dt)
 
 	/* pyramidy */	//PROCEDURALNI PYRAMIDY
 	pyramid_shader->use();		//	MARBLE SHADER
-	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	pyramid_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	pyramid_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	pyramid_shader->changeVec3({0.3, 0.3, 0.3},"light.diffuse");
-	pyramid_shader->changeVec3({1, 1, 1},"light.specular");
-
 	pyramid_shader->changeVec3(lightposition, "light.position");
-	pyramid_shader->changeVec3(cam->position,"viewPos");
+	pyramid_shader->changeVec3(cam->position, "viewPos");
 
 	for (int i = 0; i < POCETPYRAMID; i++)
 		pyramid[i]->draw(pyramid_shader, cam);
@@ -218,21 +210,8 @@ void World::draw(double dt)
 
 	/* boxiky - 1. polovina je s parallax mappingem, 2. je s mechem */
 	parallax_box_shader->use();		//	BRICK SHADER
-	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.ambient");
-	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.diffuse");
-	parallax_box_shader->changeVec3({0.4, 0.3, 0.035},"material.specular");
-
-	parallax_box_shader->changeVec3({0.5, 0.5, 0.5},"light.ambient");
-	parallax_box_shader->changeVec3({0.2, 0.2, 0.2},"light.diffuse");
-	parallax_box_shader->changeVec3({0.2, 0.2, 0.2},"light.specular");
-
-	parallax_box_shader->changeVec3(lightposition,"light_position");
-	parallax_box_shader->changeVec3(cam->position,"viewPos");
-
-	/*parallax_box_shader->texture(moss_texture, "mosstex");
-	parallax_box_shader->texture(brick_texture, "bricktex");
-	parallax_box_shader->texture(brick_normal_texture, "normal_map");*/
-
+	parallax_box_shader->changeVec3(lightposition, "light_position");
+	parallax_box_shader->changeVec3(cam->position, "viewPos");
 	parallax_box_shader->texture(depthBrick, "bricktex");
 	parallax_box_shader->texture(depthBrick_normal, "normal_map");
 	parallax_box_shader->texture(depthBrick_depth_map, "depth_map");
@@ -245,11 +224,6 @@ void World::draw(double dt)
 	}
 
 	normal_box_shader->use();		//	BRICK SHADER
-
-	normal_box_shader->changeVec3({0.7, 0.7, 0.7},"light.ambient");
-	normal_box_shader->changeVec3({0.55, 0.55, 0.55},"light.diffuse");
-	normal_box_shader->changeVec3({1, 1, 1},"light.specular");
-
 	normal_box_shader->changeVec3(lightposition,"light_position");
 	normal_box_shader->changeVec3(cam->position,"viewPos");
 
@@ -259,20 +233,11 @@ void World::draw(double dt)
 
 	for (int i = POCETBOXU / 2; i < POCETBOXU; i++)
 	{
-		//parallax_box_shader->changeVec2({box[i]->scale.x/8, box[i]->scale.y/8}, "uv_resize");
 		box[i]->draw(normal_box_shader, cam);
 	}
 
 	/* light_shader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
 	light_shader->use();
-	light_shader->changeVec3({0.275, 0.853, 0.34},"material.ambient");
-	light_shader->changeVec3({0.275, 0.853, 0.34},"material.diffuse");
-	light_shader->changeVec3({0.275, 0.853, 0.34},"material.specular");
-
-	light_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	light_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	light_shader->changeVec3({1, 1, 1},"light.specular");
-
 	light_shader->changeVec3(lightposition,"light_position");
 	light_shader->changeVec3(cam->position,"viewPos");
 
@@ -284,14 +249,6 @@ void World::draw(double dt)
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
 	metallic_shader->use();
-	metallic_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	metallic_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	metallic_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	metallic_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	metallic_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	metallic_shader->changeVec3({10, 10, 10},"light.specular");
-
 	metallic_shader->changeVec3(lightposition,"light.position");
 	metallic_shader->changeVec3(cam->position,"viewPos");
 
@@ -303,15 +260,6 @@ void World::draw(double dt)
 
 	/* vlajky - CLOTH*/		/*OPACITY SHADER*/
 	opacity_shader->use();
-
-	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	opacity_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	opacity_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	opacity_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	opacity_shader->changeVec3({1, 1, 1},"light.specular");
-
 	opacity_shader->changeVec3(lightposition,"light_position");
 	opacity_shader->changeVec3(cam->position,"viewPos");
 
@@ -330,14 +278,6 @@ void World::draw(double dt)
 
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	general_shader->use();
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.ambient");
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.diffuse");
-	general_shader->changeVec3({0.937, 0.729, 0.035},"material.specular");
-
-	general_shader->changeVec3({0.75, 0.75, 0.75},"light.ambient");
-	general_shader->changeVec3({0.5, 0.5, 0.5},"light.diffuse");
-	general_shader->changeVec3({1, 1, 1},"light.specular");
-
 	general_shader->changeVec3(lightposition,"light_position");
 	general_shader->changeVec3(cam->position,"viewPos");
 

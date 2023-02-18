@@ -24,7 +24,7 @@ in mat3 TBN;
 vec2 new_uv;
 
 uniform Material material = Material( vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), 16);
-uniform Light light;
+uniform Light light = Light(vec3(0.7, 0.7, 0.7), vec3(0.55, 0.55, 0.55), vec3(1, 1, 1) );
 uniform vec2 uv_resize = vec2(1, 1);
 
 out vec4 FragColor;

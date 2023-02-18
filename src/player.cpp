@@ -11,9 +11,9 @@ Player::Player(const int POCETVLAJEK)
 		tank_head = new Box(); //hlava
 		tank_body = new Box(); //tělo - spodní kolize
 		tank_barrel = new Box(); //hlaveň
-		tank_head->setPosition(0, 2.5, 0)->setScale(1.75, 1, 2);
-		tank_body->setPosition(0, 0.75, 0)->setScale(3, 0.75, 4);
-		tank_barrel->setPosition(0, 2.25, 5)->setScale(0.4, 0.4, 3);
+		tank_head->setPosition(0, 2.5, 0)->setScale(tank_headscale);
+		tank_body->setPosition(0, 0.75, 0)->setScale(tank_bodyscale);
+		tank_barrel->setPosition(0, 2.25, 5)->setScale(tank_barrelscale);
 		tank->add(tank_body);
 		turret->add(tank_head);
 		turret->add(tank_barrel);
@@ -68,9 +68,8 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
 					  const int world_size)
 {
-	/*	INPUT & TANK MOVEMENT	*/
-	if(t) pos = {0, 0, 0}; //vrat se na start
-	if(q && carryingFlag)	//vyhozeni prave drzici vlajky
+	/*	vyhozeni prave drzici vlajky	*/
+	if(q && carryingFlag)
 	{
 		droppingFlagID.push_back(flagNum);
 		dropping_flag = true;
@@ -85,13 +84,24 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			{
 				tankB->setScale(tankB_originalscale);
 				tank_collision_boxB->setScale(tankB_collisionbscale);
-				tank_headB->scale = tankB_headscale;
-				tank_bodyB->scale = tankB_bodyscale;
 			}
 			else
 				tank->setScale(tank_originalscale);
 		}
+		if(tank_headB->scale != tankB_headscale || tank_bodyB->scale != tankB_bodyscale)	//Blender tank vraceni velikosti
+		{
+			tank_headB->scale = tankB_headscale;
+			tank_bodyB->scale = tankB_bodyscale;
+			tank_collision_boxB->setScale(tankB_collisionbscale);
+		}
+		if(tank_head->scale != tank_headscale || tank_body->scale != tank_bodyscale)	//Blender tank vraceni velikosti
+		{
+			tank_head->scale = tank_headscale;
+			tank_body->scale = tank_bodyscale;
+			tank_barrel->scale = tank_barrelscale;
+		}
 	}
+
 	if(droppingFlagID.empty())
 		dropping_flag = false;
 	if(dropping_flag)	//updatuje animaci vyhozeni vlajky - - musi se projet for cyklem aby dopadly vsechny vyhozene vlajky
@@ -99,6 +109,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		for(auto i : droppingFlagID)
 			flags[i]->drop(this, dt, bottom);
 	}
+
+	/*	INPUT & TANK MOVEMENT	*/
+	if(t) pos = {0, 0, 0}; //vrat se na start
 
 	if(shift)	//zpomaleni shiftem
 	{
@@ -180,7 +193,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	jump(dt);
 
 
-	/* pokud jseš tlustej, tak jseš tlustej */
+	/*	superpowerky měnící velikost tanku	*/
 	if(superPower == TLOUSTIK)
 	{
 		if(blenderTank)
@@ -210,13 +223,24 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	/*if()
+	if(superPower == HUBENY)
 	{
-		/* když škáluješ celou groupu tank v jednom rozměru, tak se to deformuje */
-		/*tank_bodyB->setScale(prcekScale, 1.0, 1.0);
-		tank_headB->setScale(prcekScale, 1.0, 1.0);
-		tank_collision_boxB->setScale(prcekScale, 1.0, 1.0);
-	}*/
+		float thinscale = 0.01;
+		if(blenderTank)
+		{
+			/* když škáluješ celou groupu tank v jednom rozměru, tak se to deformuje */
+			tank_bodyB->setScale(thinscale, 1.0, 1.0);
+			tank_headB->setScale(thinscale, 1.0, 1.0);
+			tank_collision_boxB->setScale(thinscale, 1.0, 1.0);
+		}
+		else
+		{
+			tank->setScale(3, 1.5, 3);
+			tank_body->setScale(thinscale, 1.0, 1.0);
+			tank_head->setScale(thinscale, 1.0, 1.0);
+			tank_barrel->setScale(thinscale, 1.0, 1.0);
+		}
+	}
 
 
 	/*-----------------------------------------KOLIZE--------------------------------------*/

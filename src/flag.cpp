@@ -4,7 +4,7 @@
 Flag::Flag(Player *player) : Group()
 {
 	//superPower = rand() % player->noPower + 1;
-	superPower = 8;
+	superPower = 26;
 	flag_pole = new Cylinder(10);
 	flag_cloth = new Cloth(clothDetail);
 	flag_sphere = new Sphere(1);

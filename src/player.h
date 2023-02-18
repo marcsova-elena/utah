@@ -59,7 +59,7 @@ public:
 	Player(const int POCETVLAJEK);
 	~Player();
 
-	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -75,6 +75,15 @@ public:
 	ObjLoader* tank_bodyB; /* tělo - spodní kolize */
 	Box* tank_collision_boxB; /* box na výpočet kolize tanku */
 
+	glm::vec3 tank_originalscale;
+	glm::vec3 tankB_originalscale;
+	glm::vec3 tankB_collisionbscale;
+	glm::vec3 tankB_headscale;
+	glm::vec3 tankB_bodyscale;
+	glm::vec3 tank_headscale = {1.75, 1, 2};
+	glm::vec3 tank_bodyscale = {3, 0.75, 4};
+	glm::vec3 tank_barrelscale = {0.4, 0.4, 3};
+
 	//vlajky
 	bool carryingFlag = false;
 	bool dropping_flag = false;
@@ -83,11 +92,6 @@ public:
 	int noPower = 26; /* počet výše definovaných superschopností */
 	float tloustikScale = 3; /* kolikrát se zvětšíš, když jseš tlouštík */
 	float prcekScale; /* kolikrát se zmenšíš, když jseš prcek */
-	glm::vec3 tank_originalscale;
-	glm::vec3 tankB_originalscale;
-	glm::vec3 tankB_collisionbscale;
-	glm::vec3 tankB_headscale;
-	glm::vec3 tankB_bodyscale;
 	std::vector<int> droppingFlagID;	/*Vaby se droply vsechny vyhozene vlajky */
 
 	std::list<Projectile*> shots;

@@ -26,6 +26,9 @@ Shader::Shader(const char * vertexShaderPathToFile, const char * fragmentShaderP
 	printf("%s\n",fragmentShaderPathToFile);
 	GLuint fragment_shader = compileShader(GL_FRAGMENT_SHADER,fragment); //kompilovani fragment shaderu
 
+	delete vertex;
+	delete fragment;
+
 	glAttachShader(shader_program, vertex_shader);
 	glAttachShader(shader_program, fragment_shader);
 	glLinkProgram(shader_program); //linkovani

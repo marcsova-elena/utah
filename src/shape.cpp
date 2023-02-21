@@ -16,14 +16,12 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 	glBindVertexArray(vertex_array_object);	/* Následující příkazy budou pracovat s tímto objektem. */
 
 	/* Vytvoříme vertex buffer pro data vrcholů. */
-	GLuint vertex_buffer_object;
 	glGenBuffers(1, &vertex_buffer_object);
 
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_object);		/* Následující příkazy budou pracovat s tímto bufferem. */
 	glBufferData(GL_ARRAY_BUFFER, vertexSize, vertex_array, GL_STATIC_DRAW);	/* Nahrajeme data do paměti grafické karty, v programu pak mohou zaniknout. */
 
 	/* Vytvoříme element buffer pro pole indexů. */
-	GLuint element_buffer_object;
 	glGenBuffers(1, &element_buffer_object);
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer_object);	/* Následující příkazy budou pracovat s tímto bufferem. */

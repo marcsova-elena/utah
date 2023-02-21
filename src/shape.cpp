@@ -53,7 +53,9 @@ void Shape::init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, 
 }
 void Shape::deleteVao()
 {
-
+	glDeleteBuffers(1, &vertex_buffer_object);
+	glDeleteBuffers(1, &element_buffer_object);
+	glDeleteVertexArrays(1, &vertex_array_object);
 }
 void Shape::drawInstanced(Shader* shader, Camera* cam, int instances){
 	//zmena promennych v shaderu

@@ -34,6 +34,8 @@ private:
 	bool dirty = true;
 	glm::mat4 matrix;
 	OBB obb;
+	GLuint vertex_buffer_object;
+	GLuint element_buffer_object;
 
 public:
 	glm::vec3 position;

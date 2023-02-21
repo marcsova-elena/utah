@@ -255,13 +255,13 @@ void World::draw(double dt)
 	/* boxbox */
 	metallic_shader->texture(box_texture, "texture_map");
 	metallic_shader->texture(boxMetal_texture, "metal_map");
-	metallic_shader->changeVec2({1, 1},"uv_resize");
+	metallic_shader->changeVec2({1, 1}, "uv_resize");
 	boxbox->draw(metallic_shader, cam);
 
 	/* vlajky - CLOTH*/		/*OPACITY SHADER*/
 	opacity_shader->use();
-	opacity_shader->changeVec3(lightposition,"light_position");
-	opacity_shader->changeVec3(cam->position,"viewPos");
+	opacity_shader->changeVec3(lightposition, "light_position");
+	opacity_shader->changeVec3(cam->position, "viewPos");
 
 	opacity_shader->texture(flag_texture, "texture_map");
 	opacity_shader->texture(flag_normal, "normal_map");
@@ -278,8 +278,8 @@ void World::draw(double dt)
 
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	general_shader->use();
-	general_shader->changeVec3(lightposition,"light_position");
-	general_shader->changeVec3(cam->position,"viewPos");
+	general_shader->changeVec3(lightposition, "light_position");
+	general_shader->changeVec3(cam->position, "viewPos");
 
 	general_shader->texture(wall_texture);
 	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju

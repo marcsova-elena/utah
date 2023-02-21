@@ -331,11 +331,13 @@ void World::draw(double dt)
 /* minimapa */
 void World::drawHud()
 {
+	/* kresli objekty jen pomocí čar */
 	glLineWidth(1);
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 
 	mono_shader->use();
+	mono_shader->changeVec3({1.0, 1.0, 1.0}, "color"); /* barva většiny věci je bílá */
 
 	/* kresli objekty - aréna, pyramidy, boxy, vlajky, portály, tanky, střely */
 	for (int i = 0; i < 4; i++)
@@ -358,6 +360,9 @@ void World::drawHud()
 
 	for(int i = 0;i < POCETPORTALU;i++)
 		portals[i]->portal_gate->draw(mono_shader, hud);
+
+	/* tank a střely kresli zeleně */
+	mono_shader->changeVec3({0.0, 1.0, 0.0}, "color");
 
 	player->draw(mono_shader, hud);
 
@@ -384,13 +389,13 @@ void World::update(double delta)
 	else
 	{
 		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
-		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, portals, worldSize);
+		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, worldSize);
 	}
 
 	/*	cloth simulation vlajek	*/
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
-		//flags[i]->flag_cloth->update();
+		flags[i]->flag_cloth->update();
 	}
 }
 
@@ -407,6 +412,8 @@ World::~World()
 	delete skybox;
 	delete ground;
 	delete cam;
+	delete hud;
+	delete grass;
 
 	delete sky_texture;
 	delete ground_texture;
@@ -421,11 +428,14 @@ World::~World()
 	delete pFrame_texture;
 	delete brick_normal_texture;
 	delete metal_texture;
-
+	delete ground_normal_texture;
 	delete flag_normal;
 	delete flag_texture;
 	delete flag_opacity;
 	delete flag_depth_map;
+	delete depthBrick;
+	delete depthBrick_normal;
+	delete depthBrick_depth_map;
 
 	delete light_shader;
 	delete cubemap_shader;

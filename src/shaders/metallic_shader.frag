@@ -22,8 +22,8 @@ in vec2 uv;
 vec2 new_uv;
 
 uniform vec3 viewPos;
-uniform Material material;
-uniform Light light;
+uniform Material material = Material( vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), 8 );
+uniform Light light = Light( vec3(0, 0, 0), vec3(0.75, 0.75, 0.75), vec3(0.5, 0.5, 0.5), vec3(10, 10, 10) );
 uniform vec2 uv_resize = vec2(1, 1);
 
 out vec4 FragColor;
@@ -46,7 +46,7 @@ void main()
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
 
     vec3 metalColor = vec3(texture(metal_map, new_uv));
-	vec3 specular = light.specular * vec3(texture2D(texture_map, new_uv)) * pow(cosAlpha, 2) * metalColor;
+	vec3 specular = light.specular * vec3(texture2D(texture_map, new_uv)) * pow(cosAlpha, material.shininess) * metalColor;
 
 	vec3 result = ambient + diffuse + specular;
 

@@ -21,8 +21,8 @@ in mat3 TBN;
 in vec3 light_positionTan;
 in vec3 viewPosTan;
 
-uniform Material material;
-uniform Light light;
+uniform Material material = Material( vec3(0.275, 0.853, 0.34), vec3(0.275, 0.853, 0.34), vec3(0.275, 0.853, 0.34), 32);
+uniform Light light = Light( vec3(0.75, 0.75, 0.75), vec3(0.5, 0.5, 0.5), vec3(1, 1, 1) );
 uniform vec2 uv_resize = vec2(1, 1);
 
 out vec4 FragColor;
@@ -49,7 +49,7 @@ void main()
     vec3 reflection = reflect(-light_positionTan, norm); //vektor odrazu, reflect - reflektuje (zrcadlí) vektor okolo normálu
 	vec3 viewDir = viewPosTan - frag_pos;
 	float cosAlpha = max(dot(normalize(viewDir), normalize(reflection)), 0);
-	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, 32);
+	vec3 specular = light.specular * vec3(texture2D(texture_map, uv * uv_resize)) * pow(cosAlpha, material.shininess);
 
     vec3 result = ambient + diffuse + specular;
 

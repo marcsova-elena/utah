@@ -135,6 +135,7 @@ void Cloth::update()
 			i->satisfy();
 	}
 
+	deleteVao();
 	write();
 	int atributes[] = {3, 3, 2, 3, 3, 3};
 	init(va, ia, sizeof(GLfloat) * numPoints * numPoints * 17,

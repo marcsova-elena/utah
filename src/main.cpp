@@ -254,17 +254,13 @@ int main()
 }
 
 /* todo :
- * 		zmenšovací okno hry? jako to má Tom
  *
  *		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
- *
- *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *
  *		zoom - scrollováním
  *
  *		kamera nahoru a dolu pomocí hýbání myši, jako to má tom
  *
- *		vlajky (https://www.geeks3d.com/shader-library/)
  *
  *	VYPOCITAT TANGENTU A BITENGANTU V OBJ LODAER
  *		- https://stackoverflow.com/questions/22736543/tangent-space-tangent-binormal-calculation
@@ -272,13 +268,20 @@ int main()
  *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *		nápad - air strike
  *
+ *		hlavní menu
+ *		jezírka
+ *		config file
+ *
  *
  * bugs:
  *
  *		narážení tankem do rohů budov
  *
- *		škálování mega rozbitý
  *
  *		když skočíš na vršek hranice arény, tak můžeš vyjet
+ *
+ *		strileni skrz portal
+ *
+ *		kdyz hrac vyskoci, zmizi z radaru
  *
  */

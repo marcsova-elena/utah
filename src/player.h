@@ -20,7 +20,7 @@
 #define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
 #define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
 #define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
-#define PRCEK 8 /*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
+#define PRCEK 8 /* tank is smoll*/																						//HOTOVO
 #define GHOST 9 /*  Can drive through buildings. */																	    //HOTOVO
 #define RYCHLOOTOCKA 10 /*  Tank turns faster. Good for dodging. */
 #define RYCHLOSTRELA 11 /*  Shoots more often. Shells go faster but not as far. */
@@ -30,6 +30,7 @@
 #define ZLODEJ 15 /*   Steal flags. Small and fast but can't kill. */
 #define NIC 16 /*  You have found the useless flag. Use it wisely. */													//HOTOVO :D
 #define KRIDLA 17 /*  Tank can drive in midair. */
+#define HUBENY 26	/*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
 
 //spatny schopnosti
 #define JENVLEVO 18 /*  Can't turn right. */																		    //HOTOVO
@@ -52,13 +53,13 @@ private:
 	int bottom = 0;
 	double camera_angle = -0.2;
 	bool camera_move = true;
-	const float flagjumpheight = 0.25;	//nemenit -> velice hezka konstanta
+	const float flagjumpheight = 30;	//nemenit -> velice hezka konstanta	//0.25
 public:
 	double camera_limit = -0.5;
 	Player(const int POCETVLAJEK);
 	~Player();
 
-	const bool blenderTank = true; //zvol si na začátku jestli chceš mít
+	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -74,13 +75,22 @@ public:
 	ObjLoader* tank_bodyB; /* tělo - spodní kolize */
 	Box* tank_collision_boxB; /* box na výpočet kolize tanku */
 
+	glm::vec3 tank_originalscale;
+	glm::vec3 tankB_originalscale;
+	glm::vec3 tankB_collisionbscale;
+	glm::vec3 tankB_headscale;
+	glm::vec3 tankB_bodyscale;
+	glm::vec3 tank_headscale = {1.75, 1, 2};
+	glm::vec3 tank_bodyscale = {3, 0.75, 4};
+	glm::vec3 tank_barrelscale = {0.4, 0.4, 3};
+
 	//vlajky
 	bool carryingFlag = false;
 	bool dropping_flag = false;
 	int flagNum;
 	int superPower = 0; /* číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0) */
-	int noPower = 25; /* počet výše definované superschopnosti */
-	float tloustikScale; /* kolikrát se zvětšíš, když jseš tlouštík */
+	int noPower = 26; /* počet výše definovaných superschopností */
+	float tloustikScale = 3; /* kolikrát se zvětšíš, když jseš tlouštík */
 	float prcekScale; /* kolikrát se zmenšíš, když jseš prcek */
 	std::vector<int> droppingFlagID;	/*Vaby se droply vsechny vyhozene vlajky */
 

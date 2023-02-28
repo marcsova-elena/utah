@@ -402,7 +402,7 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
 	{
 		if(velocity.y == 0)
-			velocity = {0, 1, 0};
+			velocity = {0, 50, 0};
 	}
 
 }
@@ -472,10 +472,11 @@ void Player::camera_adjust(){
 void Player::jump(double dt)
 {
 	/* chybi vysvetleni, g je asi gravitace? kdyz jses prcek, tak jses lehci a skaces vys, kdyz jsi fatty, tak naopak */
-	static const glm::vec3 g = {0, 1.0 * superPower == TLOUSTIK ? 2.0 : superPower == PRCEK ? 1 / 2.0 : 1, 0};	//5
+	//static const glm::vec3 g = {0, 1 * superPower == TLOUSTIK ? 2.0 : superPower == PRCEK ? 1 / 2.0 : 1, 0};	//5
+	static const glm::vec3 g = {0, 40, 0};
 
 	velocity -= g * dt;
-	pos += velocity;
+	pos += velocity * dt;
 
 	if(pos.y <= bottom)
 	{
@@ -502,7 +503,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 		{
 			glm::vec3 dist = portals[i]->position - (*it)->pos;
 
-			if((dist.x * dist.x + dist.z * dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+			if((dist.x * dist.x + dist.z * dist.z) < pow(portals[i]->radius, 2) && pos.y < portals[i]->scale.y)	//pythagorovka
 			{
 				float d1 = portals[i]->distance((*it)->pos);	//vzdalenost stredu kulky od primky tvorici portal
 				float d2 = portals[i]->distance((*it)->pos + (*it)->deltaShot);	//kulka po framu

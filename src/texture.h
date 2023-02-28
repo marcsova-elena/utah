@@ -7,12 +7,16 @@
 class Texture
 {
 private:
-	unsigned int texture;
 public:
+	unsigned int texture;
 	GLenum pUnit;
 	Texture(const char *pathToFile, GLenum pUnit = GL_TEXTURE0, GLint reuse = GL_REPEAT);
+	Texture(int texWidth, int texHeight, GLenum pUnit = GL_TEXTURE0);
+
 
 	void bind();
+	void resize(int texWidth, int texHeight);
+
 };
 
 struct TexturePack

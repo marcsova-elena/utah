@@ -15,7 +15,7 @@ Framebuffer::Framebuffer(int width, int height)
 	 *   Pro hloubku a stencil (s ním se naučíme později) použijeme místo textury rychlejší renderbuffer,
 	 *   protože z něj nepotřebujeme číst, s ním si bude grafická karta pracovat jen interně:
 	 */
-	unsigned int rbo;
+
 	glGenRenderbuffers(1, &rbo);
 	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
@@ -40,10 +40,11 @@ void Framebuffer::unbind()
 
 void Framebuffer::resize(unsigned int width, unsigned int height)
 {
-	bind();
+	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
 
 	texture->resize(width, height);
 
 	glViewport(0, 0, width, height);
+
 }

@@ -38,9 +38,35 @@ Texture::Texture(const char* pathToFile, GLenum pUnit, GLint reuse)
 	stbi_image_free(data);
 }
 
+Texture::Texture(int texWidth, int texHeight, GLenum pUnit)
+{
+	glGenTextures(1, &texture);
+
+	glActiveTexture(pUnit);
+	this->pUnit = pUnit;
+
+	glBindTexture(GL_TEXTURE_2D, texture);
+
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+
+}
+
 //aktivovani textury
 void Texture::bind()
 {
 	glActiveTexture(pUnit);
 	glBindTexture(GL_TEXTURE_2D, texture);
+}
+
+/* změna velikosti textury když měníme velikost okna */
+void Texture::resize(int texWidth, int texHeight)
+{
+	bind();
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+
 }

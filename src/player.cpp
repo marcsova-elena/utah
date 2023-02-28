@@ -503,7 +503,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 		{
 			glm::vec3 dist = portals[i]->position - (*it)->pos;
 
-			if((dist.x * dist.x + dist.z * dist.z) < 36 && pos.y < portals[i]->scale.y)	//pythagorovka
+			if((dist.x * dist.x + dist.z * dist.z) < pow(portals[i]->radius, 2) && pos.y < portals[i]->scale.y)	//pythagorovka
 			{
 				float d1 = portals[i]->distance((*it)->pos);	//vzdalenost stredu kulky od primky tvorici portal
 				float d2 = portals[i]->distance((*it)->pos + (*it)->deltaShot);	//kulka po framu

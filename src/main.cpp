@@ -309,4 +309,6 @@ int main()
  *
  *		kdyz hrac vyskoci, zmizi z radaru
  *
+ *		zmenit kolizi se stenami sveta
+ *
  */

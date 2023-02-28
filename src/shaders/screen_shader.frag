@@ -4,8 +4,37 @@ out vec4 FragColor;
 in vec2 TexCoords;
 
 uniform sampler2D screenTexture;
+uniform float time;
+
+float rand(float n)
+{
+	return fract(sin(n) * 43758.5453123);
+}
 
 void main()
 {
-	FragColor = texture(screenTexture, TexCoords);
+	/* černobílý obraz */
+//	float color = dot(vec3(texture(screenTexture, TexCoords)), vec3(0.25, 0.6, 0.15));
+//	FragColor = vec4(color, color, color, 1);
+
+	/* zelený obraz */
+//	float color = dot(vec3(texture(screenTexture, TexCoords)), vec3(0.25, 0.6, 0.15));
+//	color = smoothstep(0.15, 0.95, color) + rand(pow(TexCoords.x * 1000.0 * TexCoords.y + time*100, 1.0 / 2)) / 5 : 0.0;
+//	FragColor = vec4(0, color, 0, 1);
+
+//	/* apokalypsa - černé čáry */
+//	float color = dot(vec3(texture(screenTexture, TexCoords)), vec3(0.25, 0.6, 0.15));
+//	color = (int(TexCoords.y * 1000) % 3 != 0) ? smoothstep(0.15, 0.95, color) + rand(pow(TexCoords.x * 1000.0 * TexCoords.y + time*100, 1.0 / 2)) / 5 : 0.0;
+//	FragColor = vec4(0, color, 0, 1);
+
+//	/* noir obraz */
+//	float color = dot(vec3(texture(screenTexture, TexCoords)), vec3(0.25, 0.6, 0.15));
+//	color = smoothstep(0.15, 0.95, color);
+//	FragColor = vec4(color, color, color, 1);
+
+	/* inverzní obraz */
+	FragColor = 1 - texture(screenTexture, TexCoords);
+
+	/* defaultní obraz */
+//	FragColor = texture(screenTexture, TexCoords);
 }

@@ -14,7 +14,7 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 bool cursor_grabbed = false;
-bool fullscreen = false;
+bool fullscreen = true;
 int xpos;
 int ypos;
 
@@ -209,6 +209,7 @@ void render(double dt)
 
 	screen_shader->use();
 	screen_shader->texture(frame_buffer->texture, "screenTexture");
+	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */

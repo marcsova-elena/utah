@@ -34,6 +34,8 @@ private:
 	bool dirty = true;
 	glm::mat4 matrix;
 	OBB obb;
+	GLuint vertex_buffer_object;
+	GLuint element_buffer_object;
 
 public:
 	glm::vec3 position;
@@ -50,6 +52,7 @@ public:
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw(Shader *shader, Camera *cam);
 	void drawInstanced(Shader* shader, Camera* cam, int instances);
+	void deleteVao();
 	virtual void makeDirty();
 
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);

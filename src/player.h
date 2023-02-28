@@ -53,7 +53,7 @@ private:
 	int bottom = 0;
 	double camera_angle = -0.2;
 	bool camera_move = true;
-	const float flagjumpheight = 0.25;	//nemenit -> velice hezka konstanta
+	const float flagjumpheight = 30;	//nemenit -> velice hezka konstanta	//0.25
 public:
 	double camera_limit = -0.5;
 	Player(const int POCETVLAJEK);

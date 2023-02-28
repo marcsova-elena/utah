@@ -115,10 +115,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 
 	if(shift)	//zpomaleni shiftem
 	{
-		speed = 20;
+		speed = 20;	//20
 	}
 	else
-		speed = 40;
+		speed = 40;	//40
 
 	if(blenderTank)
 	{
@@ -179,10 +179,10 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	/* posuň polohu o poslední změnu polohy */
 	if(blenderTank)
 	{
-		tankB->setPosition(pos);
+		tankB->setPosition(pos*dt);
 	}
 	else
-		tank->setPosition(pos);
+		tank->setPosition(pos*dt);
 
 
 
@@ -474,7 +474,7 @@ void Player::jump(double dt)
 	/* chybi vysvetleni, g je asi gravitace? kdyz jses prcek, tak jses lehci a skaces vys, kdyz jsi fatty, tak naopak */
 	static const glm::vec3 g = {0, 1.0 * superPower == TLOUSTIK ? 2.0 : superPower == PRCEK ? 1 / 2.0 : 1, 0};	//5
 
-	velocity -= g * glm::vec3(dt, dt, dt);
+	velocity -= g * dt;
 	pos += velocity;
 
 	if(pos.y <= bottom)

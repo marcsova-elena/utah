@@ -6,7 +6,7 @@
 class Framebuffer
 {
 public:
-	unsigned int fbo;
+	unsigned int fbo, rbo;
 	Texture *texture;
 
 	Framebuffer(int width, int height);

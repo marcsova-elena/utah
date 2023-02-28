@@ -13,8 +13,8 @@ using namespace std;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-bool cursor_grabbed = true;
-bool fullscreen = true;
+bool cursor_grabbed = false;
+bool fullscreen = false;
 int xpos;
 int ypos;
 
@@ -186,6 +186,7 @@ void init()
 	glEnable(GL_DEPTH_TEST);
 
 	world = new World(500);
+	world->cam->resize(w_width, w_height);
 	screen = new Quad();
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	frame_buffer = new Framebuffer(w_width, w_height);
@@ -197,7 +198,7 @@ void render(double dt)
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	/* použití matic - view a projection */
-	world->cam->cameraMatrices(w_width, w_height);
+	world->cam->cameraMatrices(world->cam->width, world->cam->height);
 
 	world->draw(dt); //kresli celej svět
 	world->drawHud(); //kresli minimapu

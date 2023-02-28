@@ -10,6 +10,8 @@
 class Teleport : public Group
 {
 public:
+	int radius;
+
 	Teleport(int radius);
 	ObjLoader* portal_frame;
 	Quad* portal_gate;

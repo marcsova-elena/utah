@@ -6,16 +6,21 @@
 #include "utils.h"
 #include "sphere.h"
 #include "world.h"	//pyramid.h //texture.h //<glm/glm.hpp> //<glm/ext.hpp>
+#include "framebuffer.h"
 
 using namespace std;
 
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-bool cursor_grabbed = true;
+bool cursor_grabbed = false;
 bool fullscreen = true;
 int xpos;
 int ypos;
+
+Shader* screen_shader;
+Framebuffer* frame_buffer;
+Quad* screen;
 
 World* world;
 
@@ -105,6 +110,8 @@ void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
 	glViewport(0, 0, width, height);
 	world->cam->resize(width, height);
 	world->hud->resize(width, height);
+
+	frame_buffer->resize(width, height);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -128,7 +135,9 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 //		glfwWindowHint(GLFW_DECORATED, NULL); // Remove the border and titlebar..
 
-	// create window using GLFW
+	// create window using GLFWShader* screen_shader;
+	Framebuffer* frame_buffer;
+	Quad* screen;
 	if (!(glfw_window = fullscreen ? glfwCreateWindow(glfwGetVideoMode(glfwGetPrimaryMonitor())->width,
 													  glfwGetVideoMode(glfwGetPrimaryMonitor())->height, title.c_str(),
 													  glfwGetPrimaryMonitor(), nullptr): glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
@@ -177,14 +186,31 @@ void init()
 	glEnable(GL_DEPTH_TEST);
 
 	world = new World(500);
+	world->cam->resize(w_width, w_height);
+	screen = new Quad();
+	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
+	frame_buffer = new Framebuffer(w_width, w_height);
 }
 void render(double dt)
 {
+	// bindnu framebuffer
+	frame_buffer->bind();
+
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	/* použití matic - view a projection */
-	world->cam->cameraMatrices(w_width, w_height);
+	world->cam->cameraMatrices(world->cam->width, world->cam->height);
 
 	world->draw(dt); //kresli celej svět
 	world->drawHud(); //kresli minimapu
+
+	/* unbindnu framebuffer */
+	frame_buffer->unbind();
+
+
+	screen_shader->use();
+	screen_shader->texture(frame_buffer->texture, "screenTexture");
+	screen_shader->changeFloat(dt, "time");
+	screen->draw(screen_shader, world->cam);
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);
@@ -283,5 +309,7 @@ int main()
  *		strileni skrz portal
  *
  *		kdyz hrac vyskoci, zmizi z radaru
+ *
+ *		zmenit kolizi se stenami sveta
  *
  */

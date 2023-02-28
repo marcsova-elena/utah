@@ -9,9 +9,8 @@ Camera::Camera(GLfloat x, GLfloat y, GLfloat z)
 	w = false, s = false, a = false, d = false;
 	shift = false, space = false, ctrl = false;
 	speedSave = cam_speed;
-
-	w = false, s = false, a = false, d = false;
 }
+
 void Camera::cameraUpdate(double dt)
 {
 	//wsad - pohyb
@@ -84,7 +83,6 @@ void Camera::mouseInput(GLFWwindow* window, double mx, double my, double dt)
 void Camera::cameraMatrices(const int w_width, const int w_height)
 {
 	view = glm::lookAt(position, position + direction, up);
-	projection = glm::perspective(glm::radians(45.0f), 1280.0f / 720.0f, 0.1f, 1375.0f);
 }
 
 void Camera::playerFollow(Player *tank, double camera_angle)

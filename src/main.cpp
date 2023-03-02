@@ -14,7 +14,7 @@ GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
 bool cursor_grabbed = false;
-bool fullscreen = true;
+bool fullscreen = false;
 int xpos;
 int ypos;
 

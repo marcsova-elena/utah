@@ -222,11 +222,13 @@ void render(double dt)
 
 	/*	vykresleni obrazovky shaderem	*/
 	screen_shader->use();
+	screen_shader->changeInt(1, "mirrored");
 	screen_shader->texture(frame_buffer->texture, "screenTexture");
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);
 
 	glDisable(GL_DEPTH_TEST);
+	screen_shader->changeInt(-1, "mirrored");
 	screen_shader->changeMat4(mirror->getMatrix(), "model");
 	screen_shader->texture(mirror_buffer->texture, "screenTexture");
 	mirror->draw(screen_shader, world->cam);

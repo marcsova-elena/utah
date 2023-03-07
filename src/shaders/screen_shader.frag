@@ -6,6 +6,8 @@ in vec2 TexCoords;
 uniform sampler2D screenTexture;
 uniform float time;
 
+uniform int mirrored = 1;
+
 float rand(float n)
 {
 	return fract(sin(n) * 43758.5453123);

@@ -34,7 +34,7 @@ public:
 
 	void keyboardInput(int key, int action);    //input z klavesnice
 	void mouseInput(GLFWwindow* window, double mx, double my, double dt);  //input z mysi
-	void cameraMatrices(const int w_width, const int w_height);  //matice spojene s kamerou, takze view a projection
+	void cameraMatrices(bool invert = false);  //matice spojene s kamerou, takze view a projection
 	void cameraUpdate(double dt);
 	void playerFollow(Player *tank, double camera_angle);
 	virtual void resize(float width, float height);

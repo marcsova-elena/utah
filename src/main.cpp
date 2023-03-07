@@ -20,7 +20,9 @@ int ypos;
 
 Shader* screen_shader;
 Framebuffer* frame_buffer;
+Framebuffer* mirror_buffer;
 Quad* screen;
+Quad* mirror;
 
 World* world;
 
@@ -136,8 +138,6 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 //		glfwWindowHint(GLFW_DECORATED, NULL); // Remove the border and titlebar..
 
 	// create window using GLFWShader* screen_shader;
-	Framebuffer* frame_buffer;
-	Quad* screen;
 	if (!(glfw_window = fullscreen ? glfwCreateWindow(glfwGetVideoMode(glfwGetPrimaryMonitor())->width,
 													  glfwGetVideoMode(glfwGetPrimaryMonitor())->height, title.c_str(),
 													  glfwGetPrimaryMonitor(), nullptr): glfwCreateWindow(width, height, title.c_str(), NULL, NULL)))
@@ -188,8 +188,11 @@ void init()
 	world = new World(500);
 	world->cam->resize(w_width, w_height);
 	screen = new Quad();
+	mirror = new Quad();
+	mirror->setScale(0.3, 0.3, 1);
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	frame_buffer = new Framebuffer(w_width, w_height);
+	mirror_buffer = new Framebuffer(w_width, w_height);
 }
 void render(double dt)
 {
@@ -198,7 +201,7 @@ void render(double dt)
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	/* použití matic - view a projection */
-	world->cam->cameraMatrices(world->cam->width, world->cam->height);
+	world->cam->cameraMatrices();
 
 	world->draw(dt); //kresli celej svět
 	world->drawHud(); //kresli minimapu
@@ -207,10 +210,27 @@ void render(double dt)
 	frame_buffer->unbind();
 
 
+	/*	zrcadlo	*/
+	mirror_buffer->bind();
+
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	world->cam->cameraMatrices(true);
+	world->draw(dt);
+
+	mirror_buffer->unbind();
+
+
+	/*	vykresleni obrazovky shaderem	*/
 	screen_shader->use();
 	screen_shader->texture(frame_buffer->texture, "screenTexture");
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);
+
+	glDisable(GL_DEPTH_TEST);
+	screen_shader->changeMat4(mirror->getMatrix(), "model");
+	screen_shader->texture(mirror_buffer->texture, "screenTexture");
+	mirror->draw(screen_shader, world->cam);
+	glEnable(GL_DEPTH_TEST);
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */
 	glUseProgram(0);

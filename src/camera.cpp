@@ -80,9 +80,12 @@ void Camera::mouseInput(GLFWwindow* window, double mx, double my, double dt)
 
 	direction = {cos(mx)*cos(my), sin(my), sin(mx)*cos(my)};    //kalkulace toho, kam se kamera kouka podle mysi
 }
-void Camera::cameraMatrices(const int w_width, const int w_height)
+void Camera::cameraMatrices(bool invert)
 {
-	view = glm::lookAt(position, position + direction, up);
+	if(invert)
+		view = glm::lookAt(position, position - direction, up);
+	else
+		view = glm::lookAt(position, position + direction, up);
 }
 
 void Camera::playerFollow(Player *tank, double camera_angle)

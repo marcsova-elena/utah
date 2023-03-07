@@ -33,8 +33,8 @@ void main()
 //	FragColor = vec4(color, color, color, 1);
 
 	/* inverzní obraz */
-	FragColor = 1 - texture(screenTexture, TexCoords);
+	//FragColor = 1 - texture(screenTexture, TexCoords);
 
 	/* defaultní obraz */
-//	FragColor = texture(screenTexture, TexCoords);
+	FragColor = texture(screenTexture, TexCoords);
 }

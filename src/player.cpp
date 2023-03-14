@@ -520,12 +520,12 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	/* kolize střel s boxy */
 	for (int i = 0; i < POCETBOXU; i++)
 		for (it = shots.begin(); it != shots.end(); it++)
-			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBS()))
+			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
 				if(superPower == ODRAZSTRELA)
 				{
-					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBS())));
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBB())));
 				}
 
 				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
@@ -542,12 +542,12 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	/* kolize střel s pyramidami */
 	for (int i = 0; i < POCETPYRAMID; i++)
 		for (it = shots.begin(); it != shots.end(); it++)
-			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBS()))
+			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
 				if(superPower == ODRAZSTRELA) //střela se odráží od stěn
 				{
-					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBS())));
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBB())));
 				}
 
 				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
@@ -562,12 +562,12 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	/* kolize střel s hranicemi */
 	for(int i = 0; i < 4; i++)	//se zdmi areny
 		for (it = shots.begin(); it != shots.end(); it++)
-			if(areColliding(borders[i]->getOBB(true), (*it)->projectile->getOBS()))
+			if(areColliding(borders[i]->getOBB(true), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
 				if(superPower == ODRAZSTRELA) //střela se odráží od stěn
 				{
-					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(borders[i]->getOBB(true), (*it)->projectile->getOBS())));
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(borders[i]->getOBB(true), (*it)->projectile->getOBB())));
 				}
 
 				else /* i při superstřele maž */

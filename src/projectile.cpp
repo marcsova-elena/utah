@@ -7,7 +7,7 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos)
 {
 	pos = starting_pos;
 	shot_direct = shot_direction;
-	projectile = new Sphere; //new Box
+	projectile = new Box; //new Sphere
 
 	projectile->setPosition(pos)->setScale(3);
 

@@ -25,7 +25,8 @@ uniform Material material = Material( vec3(0.275, 0.853, 0.34), vec3(0.275, 0.85
 uniform Light light = Light( vec3(0.75, 0.75, 0.75), vec3(0.5, 0.5, 0.5), vec3(1, 1, 1) );
 uniform vec2 uv_resize = vec2(1, 1);
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 uniform sampler2D texture_map;
 uniform sampler2D normal_map;
@@ -54,4 +55,5 @@ void main()
     vec3 result = ambient + diffuse + specular;
 
     FragColor = vec4(result, 1.0);
+	BrightColor = vec4(0, 0, 0, 1);
 }

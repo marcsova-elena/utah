@@ -3,13 +3,15 @@
 #include "math.h"
 
 
-Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos)
+Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, glm::vec3 angle)
 {
 	pos = starting_pos;
 	shot_direct = shot_direction;
 	projectile = new Box; //new Sphere
 
-	projectile->setPosition(pos)->setScale(3);
+	projectile->rotate(angle); //nastav otoceni podle tanku
+	//projectile->deltaRotate(90, 90, 90);
+	projectile->setPosition(pos)->setScale(2);
 
 	//idea - z externiho souboru se nacte, jestli chce hrac pouzivat hranate nebo kulate strely
 	//stejne tak se nacte ze souboru velikost areny, coz bude nastavitelne

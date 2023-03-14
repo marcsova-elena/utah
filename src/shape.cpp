@@ -100,6 +100,15 @@ Shape* Shape::rotate(GLfloat angle, bool roll, bool pitch, bool yaw) //otoč pou
 	return this;
 }
 
+Shape* Shape::rotate(glm::vec3 angle)
+{
+	this->roll = angle.x;
+	this->pitch = angle.y;
+	this->yaw = angle.z;
+	makeDirty();
+	return this;
+}
+
 Shape *Shape::deltaRotate(GLfloat delta_roll, GLfloat delta_pitch, GLfloat delta_yaw){
 	this->roll += delta_roll;
 	this->pitch += delta_pitch;

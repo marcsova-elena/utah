@@ -57,6 +57,7 @@ public:
 
 	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
+	Shape* rotate(glm::vec3 angle);
 	Shape* deltaRotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
 	Shape* setPosition(GLfloat x, GLfloat y, GLfloat z);
 	Shape* setPosition(glm::vec3 position);

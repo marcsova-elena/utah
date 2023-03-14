@@ -13,7 +13,7 @@ public:
 	glm::vec3 pos;
 	glm::vec3 deltaShot;
 	Box /*Sphere*/ *projectile;
-	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos);
+	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw);
 
 	bool move(const int world_size, double dt);
 };

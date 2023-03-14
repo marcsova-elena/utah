@@ -179,9 +179,9 @@ glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak up
 
 		model = glm::translate(model, position); //umístění na x, y, z
 
-		model = glm::rotate(model, glm::radians(float(roll)), glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
+		model = glm::rotate(model, glm::radians(float(yaw)),   glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
 		model = glm::rotate(model, glm::radians(float(pitch)), glm::vec3(1, 0, 0)); //otočení kolem osy x = roll
-		model = glm::rotate(model, glm::radians(float(yaw)), glm::vec3(0, 1, 0)); //otočení kolem osy y = pitch
+		model = glm::rotate(model, glm::radians(float(roll)),  glm::vec3(0, 0, 1)); //otočení kolem osy z = yaw
 
 		/*
 		 * Škálování musí být před rotací (=v kódu poslední), aby se objekt nezdeformoval.

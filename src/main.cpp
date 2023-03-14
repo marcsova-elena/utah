@@ -214,13 +214,13 @@ void render(double dt)
 
 
 	/*	zrcadlo	*/
-	mirror_buffer->bind();
+//	mirror_buffer->bind();
 
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	world->cam->cameraMatrices(true);
-	world->draw(dt);
+//	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+//	world->cam->cameraMatrices(true);
+//	world->draw(dt);
 
-	mirror_buffer->unbind();
+//	mirror_buffer->unbind();
 
 
 	/*	vykresleni obrazovky shaderem	*/
@@ -234,7 +234,7 @@ void render(double dt)
 	screen_shader->changeInt(-1, "mirrored");
 	screen_shader->changeMat4(mirror->getMatrix(), "model");
 	screen_shader->texture(mirror_buffer->texture, "screenTexture");
-	mirror->draw(screen_shader, world->cam);
+//	mirror->draw(screen_shader, world->cam); //kresli zpětný zrcátko
 	glEnable(GL_DEPTH_TEST);
 
 	/* Zase deaktivuji, ať si ho omylem nepřepíši. */

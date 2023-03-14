@@ -21,6 +21,7 @@ int ypos;
 Shader* screen_shader;
 Framebuffer* frame_buffer;
 Framebuffer* mirror_buffer;
+Framebuffer* projectile_buffer;
 Quad* screen;
 Quad* mirror;
 
@@ -196,6 +197,7 @@ void init()
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	frame_buffer = new Framebuffer(w_width, w_height);
 	mirror_buffer = new Framebuffer(w_width, w_height);
+	projectile_buffer = new Framebuffer(w_width, w_height, 2);
 }
 void render(double dt)
 {
@@ -213,7 +215,7 @@ void render(double dt)
 	frame_buffer->unbind();
 
 
-	/*	zrcadlo	*/
+	/*	zrcadlo - framebuffer	*/
 //	mirror_buffer->bind();
 
 //	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -226,14 +228,14 @@ void render(double dt)
 	/*	vykresleni obrazovky shaderem	*/
 	screen_shader->use();
 	screen_shader->changeInt(1, "mirrored");
-	screen_shader->texture(frame_buffer->texture, "screenTexture");
+	screen_shader->texture(frame_buffer->textures[0], "screenTexture");
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);
 
 	glDisable(GL_DEPTH_TEST);
 	screen_shader->changeInt(-1, "mirrored");
 	screen_shader->changeMat4(mirror->getMatrix(), "model");
-	screen_shader->texture(mirror_buffer->texture, "screenTexture");
+	screen_shader->texture(mirror_buffer->textures[0], "screenTexture");
 //	mirror->draw(screen_shader, world->cam); //kresli zpětný zrcátko
 	glEnable(GL_DEPTH_TEST);
 

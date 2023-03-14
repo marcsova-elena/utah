@@ -3,7 +3,8 @@
 //#define OCTAVES 6
 #define NUM_OCTAVES 5
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 uniform float angle;
 uniform int num;	//color coded teleports based on connection
@@ -179,5 +180,6 @@ void main() {
 			            clamp(length(r.x),0.680,1.0));
 	}
 
-    gl_FragColor = vec4((f*f*f+.6*f*f+.5*f)*color,opacity);
+	FragColor = vec4((f*f*f+.6*f*f+.5*f)*color,opacity);
+	BrightColor = vec4(0, 0, 0, 1);
 }

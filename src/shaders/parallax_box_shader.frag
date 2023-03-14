@@ -27,7 +27,8 @@ uniform Material material = Material( vec3(0.4, 0.3, 0.035), vec3(0.4, 0.3, 0.03
 uniform Light light = Light( vec3(0.5, 0.5, 0.5), vec3(0.2, 0.2, 0.2), vec3(0.2, 0.2, 0.2) );
 uniform vec2 uv_resize = vec2(1, 1);
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 uniform sampler2D bricktex;
 uniform sampler2D normal_map;
@@ -117,4 +118,5 @@ void main()
 		discard;
 
 	FragColor = vec4(result, 1.0);
+	BrightColor = vec4(0, 0, 0, 1);
 }

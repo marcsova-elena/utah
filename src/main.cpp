@@ -26,7 +26,7 @@ Quad* mirror;
 
 World* world;
 
-const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna
+const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna pri spusteni (pokud fullscreen je false)
 const float render_distance = 1000.0f;	//kreslici vzdalenost
 
 double delta = 0;
@@ -187,9 +187,12 @@ void init()
 
 	world = new World(500);
 	world->cam->resize(w_width, w_height);
+	world->hud->resize(w_width, w_height);
+
 	screen = new Quad();
 	mirror = new Quad();
 	mirror->setScale(0.3, 0.3, 1);
+	mirror->setPosition(0, 1 - 0.3, 0);
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	frame_buffer = new Framebuffer(w_width, w_height);
 	mirror_buffer = new Framebuffer(w_width, w_height);

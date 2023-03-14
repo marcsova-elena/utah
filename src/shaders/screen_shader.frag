@@ -1,5 +1,7 @@
 #version 330 core
-out vec4 FragColor;
+
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 in vec2 TexCoords;
 
@@ -39,4 +41,5 @@ void main()
 
 	/* defaultní obraz */
 	FragColor = texture(screenTexture, TexCoords);
+	BrightColor = vec4(0, 0, 0, 1);
 }

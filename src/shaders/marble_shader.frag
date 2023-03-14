@@ -25,7 +25,9 @@ uniform vec3 viewPos;
 uniform Material material = Material( vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), vec3(0.937, 0.729, 0.035), 32);
 uniform Light light = Light(vec3(0, 0, 0), vec3(0.75, 0.75, 0.75), vec3(0.3, 0.3, 0.3), vec3(1, 1, 1) );
 uniform vec2 uv_resize = vec2(1, 1);
-out vec4 FragColor;
+
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 float random(in vec2 uv)
 {
@@ -104,4 +106,5 @@ void main()
 	col -= v3 * 0.2;
 
     FragColor = vec4(vec3(col),1.0) * vec4(result, 1.0);
+	BrightColor = vec4(0, 0, 0, 1);
 }

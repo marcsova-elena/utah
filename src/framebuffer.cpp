@@ -1,15 +1,21 @@
 #include "framebuffer.h"
 
-Framebuffer::Framebuffer(int width, int height)
+Framebuffer::Framebuffer(int width, int height, int num_textures)
 {	
+	this->num_textures = num_textures;
+
 	glGenFramebuffers(1, &fbo);
 	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 
 
 	/* Místo kreslení na obrazovku vytvoříme prázdnou texturu, do které budou směřovat barvy pixelů:*/
-	texture = new Texture(width, height);
+	/*	For cyklus pro více textur	*/
+	for(int i = 0;i < num_textures;i++)
+	{
+		textures[i] = new Texture(width, height);
 
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture->texture, 0);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, textures[i]->texture, 0);
+	}
 
 	/*
 	 *   Pro hloubku a stencil (s ním se naučíme později) použijeme místo textury rychlejší renderbuffer,
@@ -28,9 +34,14 @@ Framebuffer::Framebuffer(int width, int height)
 
 }
 
-void Framebuffer::bind()
+void Framebuffer::bind(int num_attachments)
 {
 	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+	if(num_attachments)	//zatím jen pro dva color attachmenty
+	{
+		unsigned int attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+		glDrawBuffers(num_attachments, attachments);
+	}
 }
 
 void Framebuffer::unbind()
@@ -43,7 +54,8 @@ void Framebuffer::resize(unsigned int width, unsigned int height)
 	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
 
-	texture->resize(width, height);
+	for(int i = 0;i < num_textures; i++)
+		textures[i]->resize(width, height);
 
 	glViewport(0, 0, width, height);
 

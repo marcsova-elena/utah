@@ -7,13 +7,14 @@ class Framebuffer
 {
 public:
 	unsigned int fbo, rbo;
-	Texture *texture;
+	Texture *textures[10];
+	int num_textures;
 
-	Framebuffer(int width, int height);
+	Framebuffer(int width, int height, int num_textures = 1);
 
 
 	void resize(unsigned int width, unsigned int height);
-	void bind();
+	void bind(int num_attachments = 0);
 	void unbind();
 };
 

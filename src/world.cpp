@@ -276,6 +276,17 @@ void World::draw(double dt)
 		//flags[i]->hitbox->draw(metallic_shader, cam);
 	}
 
+	/* střely */
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	mono_shader->use();
+	mono_shader->changeVec3({0.88, 0.094, 0.94}, "color");	//pozdeji custom barva nebo barva teamu
+	for(auto s = player->shots.begin();s != player->shots.end();s++)
+	{
+		(*s)->projectile->draw(mono_shader, cam);
+	}
+	glDisable(GL_BLEND);
+
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	general_shader->use();
 	general_shader->changeVec3(lightposition, "light_position");
@@ -294,12 +305,6 @@ void World::draw(double dt)
 //	general_shader->texture(tank_texture_dark);
 	general_shader->changeVec2({1, 1}, "uv_resize");
 	player->draw(general_shader, cam);
-
-	/* střely */
-	for(auto s = player->shots.begin();s != player->shots.end();s++)
-	{
-		(*s)->projectile->draw(general_shader, cam);
-	}
 
 	/* vlajky - flag pole a kulicka nahore */
 	general_shader->texture(metal_texture);

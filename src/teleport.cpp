@@ -12,7 +12,7 @@ Teleport::Teleport(int radius) : Group::Group()
 	portal_frame->setScale(radius);
 	portal_gate->setScale(radius);
 }
-float Teleport::distance(glm::vec3 pos)
+float Teleport::distance(glm::vec3 pos)	//počítá vzorečkem vzdálenost roviny a bodu
 {
 	float alpha = this->yaw / 180 * M_PI;
 	float a = -sin(alpha);
@@ -20,7 +20,7 @@ float Teleport::distance(glm::vec3 pos)
 	float c = -a*this->position.x - b*this->position.z;
 	return a*pos.x + b*pos.z + c;
 }
-std::array<OBB, 3> Teleport::getOBB()
+std::array<OBB, 3> Teleport::getOBB()	//kolizní hitbox portálu (hrany)
 {
 	std::array<OBB, 3> obb;
 

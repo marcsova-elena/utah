@@ -210,7 +210,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	if(superPower == PRCEK)
+	if(superPower == PRCEK)	//zmenší velikost
 	{
 		prcekScale = 1/3.0;
 		if(blenderTank)
@@ -223,7 +223,7 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		}
 	}
 
-	if(superPower == HUBENY)
+	if(superPower == HUBENY)	//udělá velice tenkým z jedné strany
 	{
 		float thinscale = 0.01;
 		if(blenderTank)
@@ -399,7 +399,7 @@ void Player::keyboardInput(int key, int action)
 	if(key == GLFW_KEY_Q && action == GLFW_PRESS) q = true;
 	if(key == GLFW_KEY_Q && action == GLFW_RELEASE) q = false;
 
-	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)
+	if(key == GLFW_KEY_SPACE && action == GLFW_PRESS)	//skok tanku
 	{
 		if(velocity.y == 0)
 			velocity = {0, 50, 0};

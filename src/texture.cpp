@@ -38,7 +38,7 @@ Texture::Texture(const char* pathToFile, GLenum pUnit, GLint reuse)
 	stbi_image_free(data);
 }
 
-Texture::Texture(int texWidth, int texHeight, GLenum pUnit)
+Texture::Texture(int texWidth, int texHeight, GLenum pUnit, GLenum format)
 {
 	glGenTextures(1, &texture);
 
@@ -47,7 +47,7 @@ Texture::Texture(int texWidth, int texHeight, GLenum pUnit)
 
 	glBindTexture(GL_TEXTURE_2D, texture);
 
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+	glTexImage2D(GL_TEXTURE_2D, 0, format, texWidth, texHeight, 0, format, GL_UNSIGNED_BYTE, NULL);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

@@ -11,7 +11,7 @@ public:
 	unsigned int texture;
 	GLenum pUnit;
 	Texture(const char *pathToFile, GLenum pUnit = GL_TEXTURE0, GLint reuse = GL_REPEAT);
-	Texture(int texWidth, int texHeight, GLenum pUnit = GL_TEXTURE0);
+	Texture(int texWidth, int texHeight, GLenum pUnit = GL_TEXTURE0, GLenum format = GL_RGB);
 
 
 	void bind();

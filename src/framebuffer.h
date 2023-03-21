@@ -10,7 +10,7 @@ public:
 	Texture *textures[10];
 	int num_textures;
 
-	Framebuffer(int width, int height, int num_textures = 1);
+	Framebuffer(int width, int height, GLenum format = GL_RGB, int num_textures = 1);
 
 
 	void resize(unsigned int width, unsigned int height);

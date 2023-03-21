@@ -86,6 +86,6 @@ void main()
 	kernelShading(blurKernel);*/
 
 	/* defaultní obraz */
-	//FragColor = texture(screenTexture, TexCoords);
+	FragColor = texture(screenTexture, TexCoords);
 	BrightColor = vec4(0, 0, 0, 1);
 }

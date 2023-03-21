@@ -1,6 +1,6 @@
 #include "framebuffer.h"
 
-Framebuffer::Framebuffer(int width, int height, int num_textures)
+Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures)
 {	
 	this->num_textures = num_textures;
 
@@ -12,7 +12,7 @@ Framebuffer::Framebuffer(int width, int height, int num_textures)
 	/*	For cyklus pro více textur	*/
 	for(int i = 0;i < num_textures;i++)
 	{
-		textures[i] = new Texture(width, height);
+		textures[i] = new Texture(width, height, GL_TEXTURE0 + i, format);
 
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, textures[i]->texture, 0);
 	}

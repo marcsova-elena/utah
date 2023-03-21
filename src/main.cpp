@@ -19,8 +19,11 @@ int xpos;
 int ypos;
 
 Shader* screen_shader;
+Shader* blur_shader;
+Shader* blender_shader;
 Framebuffer* frame_buffer;
 Framebuffer* mirror_buffer;
+Framebuffer* pingpong_buffers[2];	//buffery na několikanásobné rozmazání
 Quad* screen;
 Quad* mirror;
 
@@ -194,8 +197,13 @@ void init()
 	mirror->setScale(0.3, 0.3, 1);
 	mirror->setPosition(0, 1 - 0.3, 0);
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
+	blur_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/projectileBlend_shader.frag");
+	blender_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/blender_shader.frag");
 	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
 	mirror_buffer = new Framebuffer(w_width, w_height);
+
+	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1);
+	pingpong_buffers[1] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1);
 }
 void render(double dt)
 {
@@ -222,11 +230,35 @@ void render(double dt)
 
 //	mirror_buffer->unbind();
 
+	/* Rozmazání střel */
+	blur_shader->use();
+	int amount = 1;	//počet rozmazání
+	bool horizontal = true, first_iteration = true;
+	for(int i = 0; i < amount; i++)
+	{
+		pingpong_buffers[horizontal]->bind();
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		blur_shader->changeInt(horizontal, "horizontal");
+		blur_shader->texture(first_iteration ? frame_buffer->textures[0] : pingpong_buffers[!horizontal]->textures[0], "image");
+		screen->draw(blur_shader, world->cam);	//nakresli na screen quad
+
+		horizontal = !horizontal;
+		first_iteration = false;
+	}
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	/* Sečtení textur */
+	blender_shader->use();
+	blender_shader->texture(frame_buffer->textures[0], "scene");
+	blender_shader->texture(pingpong_buffers[1]->textures[0], "bloomBlur");
+	blender_shader->changeFloat(1.5 , "exposure");
+	screen->draw(blender_shader, world->cam);
 
 	/*	vykresleni obrazovky shaderem	*/
 	screen_shader->use();
 	screen_shader->changeInt(1, "mirrored");
-	screen_shader->texture(frame_buffer->textures[0], "screenTexture");
+	screen_shader->texture(pingpong_buffers[0]->textures[0] /*frame_buffer->textures[0]*/, "screenTexture");
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);
 

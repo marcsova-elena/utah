@@ -12,9 +12,8 @@ public:
 
 	Framebuffer(int width, int height, GLenum format = GL_RGB, int num_textures = 1);
 
-
 	void resize(unsigned int width, unsigned int height);
-	void bind(int num_attachments = 0);
+	void bind();
 	void unbind();
 };
 

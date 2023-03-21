@@ -328,6 +328,7 @@ int main()
  *
  *		narážení tankem do rohů budov
  *
+ *		při malé velikosti střel lze "prostřelit" zdi arény - easy fix
  *
  *		když skočíš na vršek hranice arény, tak můžeš vyjet
  *

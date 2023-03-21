@@ -49,7 +49,7 @@ void Framebuffer::unbind()
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void Framebuffer::resize(unsigned int width, unsigned int height)
+void Framebuffer::resize(unsigned int width, unsigned int height)	//např při změně velikosti okna
 {
 	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);

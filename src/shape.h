@@ -51,22 +51,22 @@ public:
 
 	void init(GLfloat vertex_array[], GLint index_array[], GLint vertexSize, GLint indexSize, int atributes[], int atributesSize);
 	virtual void draw(Shader *shader, Camera *cam);
-	void drawInstanced(Shader* shader, Camera* cam, int instances);
-	void deleteVao();
+	void drawInstanced(Shader* shader, Camera* cam, int instances);	//na kreslení více objektů
+	void deleteVao();	//mazání vao, aby se nepřeplňovala ramka - např v cloth simulaci
 	virtual void makeDirty();
 
-	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
+	Shape* rotate(GLfloat roll, GLfloat pitch, GLfloat yaw);	//setRotation - nastaví a kompletně přepíše rotaci
 	Shape* rotate(GLfloat angle, bool roll, bool pitch, bool yaw);
-	Shape* deltaRotate(GLfloat roll, GLfloat pitch, GLfloat yaw);
+	Shape* deltaRotate(GLfloat roll, GLfloat pitch, GLfloat yaw);	//delta rotace - přičte k rotaci aktuální
 	Shape* setPosition(GLfloat x, GLfloat y, GLfloat z);
 	Shape* setPosition(glm::vec3 position);
-	Shape* move(GLfloat x, GLfloat y, GLfloat z);	//delta change of postition
+	Shape* move(GLfloat x, GLfloat y, GLfloat z);	//delta změna pozice - přičte k pozici aktuální
 	Shape* move(glm::vec3 position);
-	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);
+	Shape* setScale(GLfloat sizeX, GLfloat scaleY, GLfloat scaleZ);	//nastaví a kompletně přepíše škálování
 	Shape* setScale(glm::vec3 scale);
 	Shape* setScale(GLfloat size);
 
-	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);
+	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);	//nastaví barvu a kompletně ji přepíše
 
 	glm::mat4 getMatrix();
 };

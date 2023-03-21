@@ -34,16 +34,15 @@ Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures)
 
 }
 
-void Framebuffer::bind(int num_attachments)
+void Framebuffer::bind()
 {
 	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-	if(num_attachments)	//zatím jen pro dva color attachmenty
+	if(num_textures)	//zatím jen pro dva color attachmenty
 	{
-		unsigned int attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
-		glDrawBuffers(num_attachments, attachments);
+		unsigned int attachments[] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+		glDrawBuffers(num_textures, attachments);
 	}
 }
-
 void Framebuffer::unbind()
 {
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);

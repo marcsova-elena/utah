@@ -32,5 +32,5 @@ void main()
 			result += texture(image, TexCoords - vec2(0.0, tex_offset.y * i)).rgb * weight[i];
 			}
 		}
-	FragColor = vec4(result, 1.0);
+	FragColor = vec4(1,1,1, 1.0);
 }

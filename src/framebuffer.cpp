@@ -1,4 +1,5 @@
 #include "framebuffer.h"
+#include <iostream>
 
 Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures)
 {	
@@ -28,6 +29,12 @@ Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures)
 	glBindRenderbuffer(GL_RENDERBUFFER, 0);
 
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+
+	if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+	{
+		std::cout << "Incomplete framebuffer" << std::endl;
+		exit(0);
+	}
 
 	/* Necheme-li do něj hned kreslit. */
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);

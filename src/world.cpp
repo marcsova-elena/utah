@@ -79,7 +79,7 @@ World::World(int size) //vytvoř objekty
 	skybox = new Box();
 
 
-	emptyDistance = 50; //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
+	emptyDistance = worldSize / 10; //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
 
 	/* vytvoř budovy (boxy) */
 	for (int i = 0; i < POCETBOXU; i++)
@@ -159,7 +159,6 @@ World::World(int size) //vytvoř objekty
 			portals[i]->rotate(float(angle), false, false, true);
 		}
 	}
-	//flags[0]->setPosition(0, 0, 0);
 
 	/* parovani portalu */
 	for(int i = 0; i < POCETPORTALU; i += 2)
@@ -172,7 +171,7 @@ World::World(int size) //vytvoř objekty
 	//boxbox
 	boxbox = new Box();
 	boxbox->setScale(10); //10
-	boxbox->setPosition(50, boxbox->scale.y, 0);
+	boxbox->setPosition(worldSize > 50 ? 30 : 10, boxbox->scale.y, 0); //at' se to nespawnuje někde v háji
 
 }
 

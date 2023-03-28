@@ -16,6 +16,7 @@ World::World(int size) //vytvoř objekty
 	normal_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/normal_box_shading.frag");
 	opacity_shader = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
 	mono_shader = new Shader("src/shaders/shading.vert", "src/shaders/mono_shader.frag");
+	hud_shader = new Shader("src/shaders/shading.vert", "src/shaders/hud_shader.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -341,39 +342,39 @@ void World::drawHud()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 
-	mono_shader->use();
-	mono_shader->changeVec3({1.0, 1.0, 1.0}, "color"); /* barva většiny věci je bílá */
+	hud_shader->use();
+	hud_shader->changeVec3({1.0, 1.0, 1.0}, "color"); /* barva většiny věci je bílá */
 
 	/* kresli objekty - aréna, pyramidy, boxy, vlajky, portály, tanky, střely */
 	for (int i = 0; i < 4; i++)
-		borders[i]->draw(mono_shader, hud);
+		borders[i]->draw(hud_shader, hud);
 
 	for (int i = 0; i < POCETPYRAMID; i++)
-		pyramid[i]->draw(mono_shader, hud);
+		pyramid[i]->draw(hud_shader, hud);
 
 	for (int i = 0; i < POCETBOXU; i++)
-		box[i]->draw(mono_shader, hud);
+		box[i]->draw(hud_shader, hud);
 
-	boxbox->draw(mono_shader, hud);
+	boxbox->draw(hud_shader, hud);
 
 	for(int i = 0; i < POCETVLAJEK; i++)
 	{
-		flags[i]->flag_cloth->draw(mono_shader, hud);
-		//flags[i]->flag_pole->draw(mono_shader, hud);
-		//flags[i]->flag_sphere->draw(mono_shader, hud);
+		flags[i]->flag_cloth->draw(hud_shader, hud);
+		//flags[i]->flag_pole->draw(hud_shader, hud);
+		//flags[i]->flag_sphere->draw(hud_shader, hud);
 	}
 
 	for(int i = 0;i < POCETPORTALU;i++)
-		portals[i]->portal_gate->draw(mono_shader, hud);
+		portals[i]->portal_gate->draw(hud_shader, hud);
 
 	/* tank a střely kresli zeleně */
-	mono_shader->changeVec3({0.0, 1.0, 0.0}, "color");
+	hud_shader->changeVec3({0.0, 1.0, 0.0}, "color");
 
-	player->draw(mono_shader, hud);
+	player->draw(hud_shader, hud);
 
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{
-		(*s)->projectile->draw(mono_shader, hud);
+		(*s)->projectile->draw(hud_shader, hud);
 	}
 
 	/* přepni zpátky na normální kreslení */
@@ -453,6 +454,7 @@ World::~World()
 	delete parallax_box_shader;
 	delete opacity_shader;
 	delete mono_shader;
+	delete hud_shader;
 
 	delete player;
 }

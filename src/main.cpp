@@ -239,7 +239,7 @@ void render(double dt)
 
 	/* Rozmazání střel */
 	blur_shader->use();
-	int amount = 5;	//počet rozmazání
+	int amount = 6;	//počet rozmazání
 	bool horizontal = true, first_iteration = true;
 	for(int i = 0; i < amount; i++)
 	{

@@ -106,11 +106,15 @@ public:
 	float tank_body_return_speed = 0.01;
 
 	void draw(Shader *shader, Camera *cam);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[], Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
+	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
+				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
+				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
-	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, const int world_size);
+	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
+						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox,
+						const int world_size);
 	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);

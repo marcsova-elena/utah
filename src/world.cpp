@@ -326,7 +326,7 @@ void World::draw(double dt)
 	{
 		portals[i]->portal_frame->draw(general_shader, cam);
 	}
-	general_shader->texture();
+	//general_shader->texture();
 	kamarádŽertoň->draw(general_shader, cam);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

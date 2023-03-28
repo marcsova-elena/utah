@@ -492,7 +492,7 @@ void Player::jump(double dt)
 }
 
 //jak se maj chovat kulky před teleportem a hranicí?
-void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[],const int world_size)
+void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, const int world_size)
 {
 	/* samostatnej pohyb */
 	for(it = shots.begin(); it != shots.end(); it++)
@@ -535,8 +535,25 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 					it = shots.erase(it);
 					it--;
 				}
+			}
 
+	/* kolize střel s boxboxem*/
+		for (it = shots.begin(); it != shots.end(); it++)
+			if(areColliding(boxbox->getOBB(), (*it)->projectile->getOBB()))
+			{
+				/* střela se odráží od stěn */
+				if(superPower == ODRAZSTRELA)
+				{
+					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(boxbox->getOBB(), (*it)->projectile->getOBB())));
+				}
 
+				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
+				else if(superPower != SUPERSTRELA)
+				{
+					delete *it;
+					it = shots.erase(it);
+					it--;
+				}
 			}
 
 	/* kolize střel s pyramidami */

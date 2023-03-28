@@ -22,6 +22,7 @@ Shader* screen_shader;
 Shader* blur_shader;
 Shader* blender_shader;
 Framebuffer* frame_buffer;
+Framebuffer* hdr_buffer;
 Framebuffer* mirror_buffer;
 Framebuffer* pingpong_buffers[2];	//buffery na několikanásobné rozmazání
 Quad* screen;
@@ -122,6 +123,7 @@ void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
 	world->hud->resize(width, height);
 
 	frame_buffer->resize(width, height);
+	hdr_buffer->resize(width, height);
 	pingpong_buffers[0]->resize(width, height);
 	pingpong_buffers[1]->resize(width, height);
 }
@@ -206,7 +208,8 @@ void init()
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	blur_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/projectileBlend_shader.frag");
 	blender_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/blender_shader.frag");
-	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
+	hdr_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
+	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE3);
 	mirror_buffer = new Framebuffer(w_width, w_height);
 
 	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2);
@@ -215,7 +218,7 @@ void init()
 void render(double dt)
 {
 	// bindnu framebuffer
-	frame_buffer->bind();
+	hdr_buffer->bind();
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	/* použití matic - view a projection */
@@ -225,7 +228,7 @@ void render(double dt)
 	world->drawHud(); //kresli minimapu
 
 	/* unbindnu framebuffer */
-	frame_buffer->unbind();
+	hdr_buffer->unbind();
 
 
 	/*	zrcadlo - framebuffer	*/
@@ -247,7 +250,7 @@ void render(double dt)
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		blur_shader->changeInt(horizontal, "horizontal");
-		blur_shader->texture(first_iteration ? frame_buffer->textures[1] : pingpong_buffers[!horizontal]->textures[0], "image");
+		blur_shader->texture(first_iteration ? hdr_buffer->textures[1] : pingpong_buffers[!horizontal]->textures[0], "image");
 		screen->draw(blur_shader, world->cam);	//nakresli na screen quad
 
 		horizontal = !horizontal;
@@ -257,17 +260,26 @@ void render(double dt)
 
 	/* Sečtení textur */
 	blender_shader->use();
-	blender_shader->texture(frame_buffer->textures[shownColorBuffer], "scene");
+	blender_shader->texture(hdr_buffer->textures[shownColorBuffer], "scene");
 	blender_shader->texture(pingpong_buffers[1]->textures[0], "bloomBlur");	//1
 	blender_shader->changeFloat(1.5 , "exposure");
+
+	/*framebuffer - kreslí se do něj výsledná scéna a poté se přidají extra efekty*/
+	frame_buffer->bind();
+
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
 	screen->draw(blender_shader, world->cam);
 
+	frame_buffer->unbind();
+
 	/*	vykresleni obrazovky shaderem	*/
-	/*screen_shader->use();
-	screen_shader->changeInt(1, "mirrored");
-	screen_shader->texture(pingpong_buffers[0]->textures[0], "screenTexture");
+	screen_shader->use();
+	//screen_shader->changeInt(1, "mirrored");
+	screen_shader->texture(frame_buffer->textures[0], "screenTexture");
 	screen_shader->changeFloat(dt, "time");
-	screen->draw(screen_shader, world->cam);*/
+	screen->draw(screen_shader, world->cam);
+
 
 	/*zrcátko část*/
 	/*glDisable(GL_DEPTH_TEST);

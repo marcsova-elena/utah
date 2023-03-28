@@ -78,7 +78,8 @@ public:
 	Shader* general_shader;		//texture + specular + normal
 	Shader* parallax_box_shader;
 	Shader* opacity_shader;	//texture + normal + opacitymap
-	Shader* mono_shader;
+	Shader* mono_shader; //růžová střela rozmazaná
+	Shader* hud_shader; //hud - minimapa
 
 	Player* player;
 

@@ -44,6 +44,8 @@ public:
 	Camera* cam;
 	Hud* hud;
 
+	ObjLoader* kamarádŽertoň;
+
 	Cubemap* sky_texture;
 	Texture* ground_texture;
 	Texture* ground_normal_texture;
@@ -56,6 +58,7 @@ public:
 	Texture* depthBrick;
 	Texture* depthBrick_normal;
 	Texture* depthBrick_depth_map;
+	Texture* žertoňovaTextura;
 
 	Texture* flag_texture;
 	Texture* flag_opacity;

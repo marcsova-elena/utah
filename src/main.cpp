@@ -33,6 +33,7 @@ const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna pri spust
 const float render_distance = 1000.0f;	//kreslici vzdalenost
 
 double delta = 0;
+bool shownColorBuffer = 0;
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -54,6 +55,10 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 			glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 			cursor_grabbed = true;
 		}
+	}
+	if(key == GLFW_KEY_P && action == GLFW_PRESS)
+	{
+		shownColorBuffer = !shownColorBuffer;
 	}
 
 	if(key == GLFW_KEY_F && action == GLFW_PRESS)
@@ -117,6 +122,8 @@ void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
 	world->hud->resize(width, height);
 
 	frame_buffer->resize(width, height);
+	pingpong_buffers[0]->resize(width, height);
+	pingpong_buffers[1]->resize(width, height);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -202,8 +209,8 @@ void init()
 	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
 	mirror_buffer = new Framebuffer(w_width, w_height);
 
-	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1);
-	pingpong_buffers[1] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1);
+	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2);
+	pingpong_buffers[1] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2);
 }
 void render(double dt)
 {
@@ -232,7 +239,7 @@ void render(double dt)
 
 	/* Rozmazání střel */
 	blur_shader->use();
-	int amount = 1;	//počet rozmazání
+	int amount = 5;	//počet rozmazání
 	bool horizontal = true, first_iteration = true;
 	for(int i = 0; i < amount; i++)
 	{
@@ -240,7 +247,7 @@ void render(double dt)
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		blur_shader->changeInt(horizontal, "horizontal");
-		blur_shader->texture(first_iteration ? frame_buffer->textures[0] : pingpong_buffers[!horizontal]->textures[0], "image");
+		blur_shader->texture(first_iteration ? frame_buffer->textures[1] : pingpong_buffers[!horizontal]->textures[0], "image");
 		screen->draw(blur_shader, world->cam);	//nakresli na screen quad
 
 		horizontal = !horizontal;
@@ -250,18 +257,19 @@ void render(double dt)
 
 	/* Sečtení textur */
 	blender_shader->use();
-	blender_shader->texture(frame_buffer->textures[0], "scene");
-	blender_shader->texture(pingpong_buffers[1]->textures[0], "bloomBlur");
+	blender_shader->texture(frame_buffer->textures[shownColorBuffer], "scene");
+	blender_shader->texture(pingpong_buffers[1]->textures[0], "bloomBlur");	//1
 	blender_shader->changeFloat(1.5 , "exposure");
 	screen->draw(blender_shader, world->cam);
 
 	/*	vykresleni obrazovky shaderem	*/
-	screen_shader->use();
+	/*screen_shader->use();
 	screen_shader->changeInt(1, "mirrored");
-	screen_shader->texture(pingpong_buffers[0]->textures[0] /*frame_buffer->textures[0]*/, "screenTexture");
+	screen_shader->texture(pingpong_buffers[0]->textures[0], "screenTexture");
 	screen_shader->changeFloat(dt, "time");
-	screen->draw(screen_shader, world->cam);
+	screen->draw(screen_shader, world->cam);*/
 
+	/*zrcátko část*/
 	/*glDisable(GL_DEPTH_TEST);
 	screen_shader->changeInt(-1, "mirrored");
 	screen_shader->changeMat4(mirror->getMatrix(), "model");

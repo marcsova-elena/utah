@@ -13,7 +13,7 @@ using namespace std;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
-bool cursor_grabbed = false;
+bool cursor_grabbed = true; //pokud false, tak se na začátku musí dvakrát zmáčknout g, aby se ukázal kurzor
 bool fullscreen = false;
 int xpos;
 int ypos;

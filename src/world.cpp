@@ -316,7 +316,7 @@ void World::draw(double dt)
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
 		flags[i]->flag_pole->draw(general_shader, cam);
-		//flags[i]->flag_sphere->draw(general_shader, cam);
+		flags[i]->flag_sphere->draw(general_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
 		//flags[i]->hitbox->draw(metallic_shader, cam);
 	}
 	/* portaly */	/* MUSI SE KRESLIT POSLEDNI */

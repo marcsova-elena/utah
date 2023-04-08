@@ -376,6 +376,7 @@ int main()
  *
  *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *		nápad - air strike
+ *		nápad - při vlajce neviditelnost se sám hráč vidí průhledně, ale ostatní ho nevidějí vůbec - potřebný multiplayer
  *
  *		hlavní menu
  *		jezírka

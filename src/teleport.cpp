@@ -1,6 +1,6 @@
 #include "teleport.h"
 
-Teleport::Teleport(int radius) : Group::Group()
+Teleport::Teleport(int radius, int num) : Group::Group()
 {
 	this->radius = radius;
 	portal_frame = new ObjLoader("data/teleport.obj");	//nacte blender model portalu
@@ -11,6 +11,13 @@ Teleport::Teleport(int radius) : Group::Group()
 	this->add(portal_gate);
 	portal_frame->setScale(radius);
 	portal_gate->setScale(radius);
+
+	if(num < 2) color = {0.1, 1.0, 1.0};	//svetle modra
+	else if(num < 4) color = {1.0, 0.1, 1.0};	//fialova
+	else if(num < 6) color = {0.1, 1.0, 0.1};	//svetle zelena
+	else if(num < 8) color = {1.0, 1.0, 0.1};//žlutá
+	else if(num < 10) color = {0.5, 0.5, 0.5};	//bílá
+	else color = {1.0, 0.1, 0.1};	//červená
 }
 float Teleport::distance(glm::vec3 pos)	//počítá vzorečkem vzdálenost roviny a bodu
 {

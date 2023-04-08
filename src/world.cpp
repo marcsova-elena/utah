@@ -130,7 +130,7 @@ World::World(int size) //vytvoř objekty
 		int positionX = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 		int positionZ = (rand() % (worldSizeRad - emptyDistance) + emptyDistance) * pow(-1, rand() % 2);
 
-		portals[i] = new Teleport(radius);
+		portals[i] = new Teleport(radius, i);
 		portals[i]->setPosition(positionX, 0, positionZ);
 
 		//nahodne otoceni nekterych kostek
@@ -328,15 +328,19 @@ void World::draw(double dt)
 	}
 	//general_shader->texture();
 	kamarádŽertoň->draw(general_shader, cam);
+
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
+
 	for(int i = 0; i < POCETPORTALU; i++)
 	{
-		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
 		portal_gate_shader->changeFloat(angle, "angle");
 		portal_gate_shader->changeInt(i, "num");
 		portals[i]->portal_gate->draw(portal_gate_shader, cam);
 	}
+
 	glDisable(GL_BLEND);
 }
 
@@ -371,7 +375,13 @@ void World::drawHud()
 	}
 
 	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		if(portals[i]->revealed)
+			hud_shader->changeVec3(portals[i]->color, "color");
+		else
+			hud_shader->changeVec3({1.0, 1.0, 1.0}, "color");
 		portals[i]->portal_gate->draw(hud_shader, hud);
+	}
 
 	/* tank a střely kresli zeleně */
 	hud_shader->changeVec3({0.0, 1.0, 0.0}, "color");

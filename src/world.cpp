@@ -277,7 +277,8 @@ void World::draw(double dt)
 
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
-		flags[i]->flag_cloth->draw(opacity_shader, cam);
+		if(player->superPower != NEVIDITELNOST || i != player->flagNum) //vlajka se nekreslí pokud je hráč neviditelný
+			flags[i]->flag_cloth->draw(opacity_shader, cam);
 		//flags[i]->hitbox->draw(metallic_shader, cam);
 	}
 
@@ -315,9 +316,12 @@ void World::draw(double dt)
 	general_shader->texture(metal_texture);
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
-		flags[i]->flag_pole->draw(general_shader, cam);
-		flags[i]->flag_sphere->draw(general_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
-		//flags[i]->hitbox->draw(metallic_shader, cam);
+		if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
+		{
+			flags[i]->flag_pole->draw(general_shader, cam);
+			flags[i]->flag_sphere->draw(general_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
+			//flags[i]->hitbox->draw(metallic_shader, cam);
+		}
 	}
 	/* portaly */	/* MUSI SE KRESLIT POSLEDNI */
 	general_shader->texture(pFrame_texture);
@@ -386,7 +390,7 @@ void World::drawHud()
 	/* tank a střely kresli zeleně */
 	hud_shader->changeVec3({0.0, 1.0, 0.0}, "color");
 
-	player->draw(hud_shader, hud);
+	player->draw(hud_shader, hud, true);
 
 	for(auto s = player->shots.begin();s != player->shots.end();s++)
 	{

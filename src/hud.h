@@ -8,6 +8,7 @@ class Hud : public Camera
 public:
 	Hud();
 	void update();
+	bool maximize = false;
 };
 
 #endif // HUD_H

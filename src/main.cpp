@@ -79,6 +79,12 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 		}
 	}
 
+	/* Zvětšení minimapy */
+	if(key == GLFW_KEY_Z && action == GLFW_PRESS)
+	{
+		world->hud->maximize = !world->hud->maximize;
+	}
+
 	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{

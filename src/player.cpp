@@ -619,8 +619,11 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 			float d2 = portals[i]->distance(pos + glm::vec3(speed_x, 0, speed_z));	//tank po framu
 			if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je tank po posunu za portalem (z obou stran)
 			{
-
+				/* tank projel portálem a je teleportován */
 				pos = portals[i]->connectedPortal->position;
+
+				portals[i]->revealed = true;	//hráč teď na minimapě vidí, že jsou tyto portály propojeny
+				portals[i]->connectedPortal->revealed = true;
 
 				if(blenderTank)
 				{

@@ -84,7 +84,7 @@ public:
 	Shader* opacity_shader;	//texture + normal + opacitymap
 	Shader* mono_shader; //růžová střela rozmazaná
 	Shader* hud_shader; //hud - minimapa
-	Shader* lake_shader; //jezirka
+	Shader* simplex_shader; //jezirka
 
 	Player* player;
 
@@ -98,9 +98,10 @@ public:
 	World(int size);
 	~World();
 
-	void draw(double dt);
+	void draw(double dt, bool drawGround = true);
 	void drawHud();
 	void update(double delta);
+	void drawOnlyGround();
 };
 
 #endif // WORLD_H

@@ -21,9 +21,13 @@ int ypos;
 Shader* screen_shader;
 Shader* blur_shader;
 Shader* blender_shader;
+Shader* lake_shader;
+
 Framebuffer* frame_buffer;
 Framebuffer* hdr_buffer;
 Framebuffer* mirror_buffer;
+Framebuffer* lakeBottom_buffer;	//framebuffer, ve kterém se kreslí dno jezírka
+Framebuffer* lakeReflection_buffer;	//framebuffer, ve kterém se kreslí reflekce okolí v jezírku
 Framebuffer* pingpong_buffers[2];	//buffery na několikanásobné rozmazání
 Quad* screen;
 Quad* mirror;
@@ -132,6 +136,9 @@ void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
 	hdr_buffer->resize(width, height);
 	pingpong_buffers[0]->resize(width, height);
 	pingpong_buffers[1]->resize(width, height);
+
+	lakeBottom_buffer->resize(width, height);
+	lakeReflection_buffer->resize(width, height);
 }
 
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
@@ -197,6 +204,15 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 	return true;
 }
 
+void drawScene(double dt, bool drawGround = true)
+{
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+	/* použití matic - view a projection */
+	world->cam->cameraMatrices();
+	world->draw(dt, drawGround); //kresli celej svět
+}
+
 void init()
 {
 	/* Zapneme Z-buffer */
@@ -214,24 +230,120 @@ void init()
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	blur_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/projectileBlend_shader.frag");
 	blender_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/blender_shader.frag");
+	lake_shader = new Shader("src/shaders/shading.vert", "src/shaders/lake_shader.frag");
 	hdr_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
 	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE3);
 	mirror_buffer = new Framebuffer(w_width, w_height);
+	lakeBottom_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE4);
+	lakeReflection_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE5);
 
-	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2);
-	pingpong_buffers[1] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2);
+	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2, false);
+	pingpong_buffers[1] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2, false);
 }
 void render(double dt)
 {
+	/*	JEZÍRKA	*/
+	glEnable(GL_STENCIL_TEST);
+	glStencilMask(0xFF);
+
+	/* Odraz */
+	lakeReflection_buffer->bind();
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	{
+		/* Hodnotu přepíšeme vždy bez ohledu na Z buffer. */
+		glStencilOp(GL_REPLACE, GL_REPLACE, GL_REPLACE);
+
+		/* Nyní nechceme stencil buffer testovat, ale přepsat vždy na 1. */
+		glStencilFunc(GL_ALWAYS, 1, 0xFF);
+
+		/* Do color a z-bufferů nyní nekreslíme, jen do stencilu. */
+		glColorMask(0x00, 0x00, 0x00, 0x00);
+		glDepthMask(GL_FALSE);
+
+		/*
+		 *   Nakreslíme tvar jezírek pomocí shaderu kreslícího simplexový
+		 *   šum. On prostě kreslí pixely, kde snoise(uv) >= 0.55, ostatní
+		 *   discardne, proto nic nenakreslí do stencilu mimo samotných jezírek.
+		 */
+
+		world->simplex_shader->use();
+		world->lake->draw(world->simplex_shader, world->cam);
+
+		/* Opět zapneme kreslení barev a z-bufferu. */
+		glDepthMask(GL_TRUE);
+		glColorMask(0xFF, 0xFF, 0xFF, 0xFF);
+
+		/* Stencil nyní ochráníme proti zápisu. */
+		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+		/*
+		 *   A zapneme jeho testování, aby posloužil jako šablona.
+		 *   Kreslit se bude jen tam, kde je ve stencilu jednička.
+		 */
+		glStencilFunc(GL_EQUAL, 1, 0xFF);	// kreslit chci, kdyz najdu jednicku
+
+		/* Ozrcadlíme svět podle osy Y a vykreslíme ho. */
+		world->cam->view = glm::scale(world->cam->view, glm::vec3(1.0f, -1.0f, 1.0f));
+		drawScene(dt, false);	//1 - nekreslit zem
+		world->cam->view = glm::scale(world->cam->view, glm::vec3(1.0f, -1.0f, 1.0f));
+	}
+	lakeReflection_buffer->unbind();
+
+	/* Refrakce - pohled pod hladinu -> dno */
+	lakeBottom_buffer->bind();
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	{
+		/* Hodnotu přepíšeme vždy bez ohledu na Z buffer. */
+		glStencilOp(GL_REPLACE, GL_REPLACE, GL_REPLACE);
+
+		/* Nyní nechceme stencil buffer testovat, ale přepsat vždy na 1. */
+		glStencilFunc(GL_ALWAYS, 1, 0xFF);
+
+		/* Do color a z-bufferů nyní nekreslíme, jen do stencilu. */
+		glColorMask(0x00, 0x00, 0x00, 0x00);
+		glDepthMask(GL_FALSE);
+
+		/*
+		 *   Nakreslíme tvar jezírek pomocí shaderu kreslícího simplexový
+		 *   šum. On prostě kreslí pixely, kde snoise(uv) >= 0.55, ostatní
+		 *   discardne, proto nic nenakreslí do stencilu mimo samotných jezírek.
+		 */
+
+		world->simplex_shader->use();
+		world->lake->draw(world->simplex_shader, world->cam);
+
+		/* Opět zapneme kreslení barev a z-bufferu. */
+		glDepthMask(GL_TRUE);
+		glColorMask(0xFF, 0xFF, 0xFF, 0xFF);
+
+		/* Stencil nyní ochráníme proti zápisu. */
+		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+		/*
+		 *   A zapneme jeho testování, aby posloužil jako šablona.
+		 *   Kreslit se bude jen tam, kde je ve stencilu jednička.
+		 */
+		glStencilFunc(GL_EQUAL, 1, 0xFF);	// kreslit chci, kdyz najdu jednicku
+		world->drawOnlyGround();
+	}
+	lakeBottom_buffer->unbind();
+	glDisable(GL_STENCIL_TEST);
+
+
+	world->drawHud(); //kresli minimapu	//kdyžtak dát zpět idk
+
 	// bindnu framebuffer
 	hdr_buffer->bind();
 
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	/* použití matic - view a projection */
-	world->cam->cameraMatrices();
+	drawScene(dt);
 
-	world->draw(dt); //kresli celej svět
-	world->drawHud(); //kresli minimapu
+	/* Vodní hladina do scény */
+	lake_shader->use();
+	lake_shader->changeFloat(dt / 10, "angle");
+	lake_shader->texture(lakeReflection_buffer->textures[0], "reflectionMap");
+	lake_shader->texture(lakeBottom_buffer->textures[0], "refractionMap");
+
+	world->lake->draw(lake_shader, world->cam);
 
 	/* unbindnu framebuffer */
 	hdr_buffer->unbind();
@@ -253,7 +365,7 @@ void render(double dt)
 	for(int i = 0; i < amount; i++)
 	{
 		pingpong_buffers[horizontal]->bind();
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 		blur_shader->changeInt(horizontal, "horizontal");
 		blur_shader->texture(first_iteration ? hdr_buffer->textures[1] : pingpong_buffers[!horizontal]->textures[0], "image");
@@ -273,7 +385,7 @@ void render(double dt)
 	/*framebuffer - kreslí se do něj výsledná scéna a poté se přidají extra efekty*/
 	frame_buffer->bind();
 
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	screen->draw(blender_shader, world->cam);
 

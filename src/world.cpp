@@ -17,7 +17,7 @@ World::World(int size) //vytvoř objekty
 	opacity_shader = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
 	mono_shader = new Shader("src/shaders/shading.vert", "src/shaders/mono_shader.frag");
 	hud_shader = new Shader("src/shaders/shading.vert", "src/shaders/hud_shader.frag");
-	lake_shader = new Shader("src/shaders/shading.vert", "src/shaders/lake_shader.frag");
+	simplex_shader = new Shader("src/shaders/shading.vert", "src/shaders/simplex_shader.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -198,7 +198,7 @@ World::World(int size) //vytvoř objekty
 
 }
 
-void World::draw(double dt)
+void World::draw(double dt, bool drawGround)
 {
 	/* světlo */
 	const int lightradius = 20;	//20
@@ -264,16 +264,10 @@ void World::draw(double dt)
 		box[i]->draw(normal_box_shader, cam);
 	}
 
-	/* light_shader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
-	light_shader->use();
-	light_shader->changeVec3(lightposition,"light_position");
-	light_shader->changeVec3(cam->position,"viewPos");
-
+	/* light_shader = už jen ground :( */		//	LIGHT SHADER - JEN STINY + NORMAL
 	/* ground */
-	light_shader->texture(ground_texture, "texture_map");
-	light_shader->texture(ground_normal_texture, "normal_map");
-	light_shader->changeVec2({50,50}, "uv_resize"); //zmen uv souradnice zeme
-	ground->draw(light_shader, cam);
+	if(drawGround)
+		drawOnlyGround();
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
 	metallic_shader->use();
@@ -315,10 +309,6 @@ void World::draw(double dt)
 		(*s)->projectile->draw(mono_shader, cam);
 	}
 	glDisable(GL_BLEND);
-
-	lake_shader->use();
-	lake_shader->changeVec3({1, 1, 1}, "color");
-	lake->draw(lake_shader, cam);
 
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	general_shader->use();
@@ -455,6 +445,18 @@ void World::update(double delta)
 	}
 }
 
+void World::drawOnlyGround()
+{
+	light_shader->use();
+	light_shader->changeVec3(lightposition, "light_position");
+	light_shader->changeVec3(cam->position, "viewPos");
+
+	light_shader->texture(ground_texture, "texture_map");
+	light_shader->texture(ground_normal_texture, "normal_map");
+	light_shader->changeVec2({50,50}, "uv_resize"); //zmen uv souradnice zeme
+	ground->draw(light_shader, cam);
+}
+
 World::~World()
 {
 	for(auto i : box)	delete i;
@@ -505,7 +507,7 @@ World::~World()
 	delete opacity_shader;
 	delete mono_shader;
 	delete hud_shader;
-	delete lake_shader;
+	delete simplex_shader;
 
 	delete player;
 }

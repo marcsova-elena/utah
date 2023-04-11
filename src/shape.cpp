@@ -170,6 +170,12 @@ void Shape::makeDirty()
 	dirty = true;
 }
 
+//Shape* Shape::preRender(std::function<void(Shader* shader)> callback)
+//{
+
+//	return this;
+//}
+
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací
 {
 	if(dirty){

@@ -29,6 +29,7 @@ public:
 	Quad *borders[4];
 
 	Quad *grass;
+	Quad *lake;
 
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
@@ -83,6 +84,7 @@ public:
 	Shader* opacity_shader;	//texture + normal + opacitymap
 	Shader* mono_shader; //růžová střela rozmazaná
 	Shader* hud_shader; //hud - minimapa
+	Shader* lake_shader; //jezirka
 
 	Player* player;
 

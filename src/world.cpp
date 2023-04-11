@@ -17,6 +17,7 @@ World::World(int size) //vytvoř objekty
 	opacity_shader = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
 	mono_shader = new Shader("src/shaders/shading.vert", "src/shaders/mono_shader.frag");
 	hud_shader = new Shader("src/shaders/shading.vert", "src/shaders/hud_shader.frag");
+	lake_shader = new Shader("src/shaders/shading.vert", "src/shaders/lake_shader.frag");
 
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
@@ -62,6 +63,11 @@ World::World(int size) //vytvoř objekty
 	player = new Player(POCETVLAJEK);
 
 	/* arena */
+	lake = new Quad();
+	lake->setPosition(0, 0, 0);
+	lake->rotate(90, false, true, false);
+	lake->setScale(worldSize, worldSize, 1);
+
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
 	ground->rotate(90, false, true, false);
@@ -301,6 +307,10 @@ void World::draw(double dt)
 	}
 	glDisable(GL_BLEND);
 
+	lake_shader->use();
+	lake_shader->changeVec3({1, 1, 1}, "color");
+	lake->draw(lake_shader, cam);
+
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	general_shader->use();
 	general_shader->changeVec3(lightposition, "light_position");
@@ -486,6 +496,7 @@ World::~World()
 	delete opacity_shader;
 	delete mono_shader;
 	delete hud_shader;
+	delete lake_shader;
 
 	delete player;
 }

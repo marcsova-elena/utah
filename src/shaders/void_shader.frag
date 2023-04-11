@@ -94,7 +94,7 @@ void main() {
 	        vec3(0.681,0.132,1.000),
 			clamp(length(r.x),-0.104,1.0));*/
 
-	if(num < 2)
+	if(num < 2)	//vybledla svetle modra
 	{
 		color = mix(vec3(0.101961,0.619608,0.666667),
 		            vec3(0.666667,0.666667,0.498039),
@@ -108,7 +108,7 @@ void main() {
 		            vec3(0.666667,1,1),
 		            clamp(length(r.x),0.0,1.0));
 	}
-	else if(num < 4)
+	else if(num < 4) //fialova - nether portal
 	{
 		color = mix(vec3(0.845,0.196,0.792),
 		        vec3(0.625,0.101,0.596),
@@ -122,7 +122,7 @@ void main() {
 		        vec3(0.681,0.132,1.000),
 		        clamp(length(r.x),-0.104,1.0));
 	}
-	else if(num < 6)
+	else if(num < 6) //svetle zelena
 	{
 		color = mix(vec3(0.035,0.345,0.205),
 		                vec3(0.259,0.420,0.041),
@@ -137,7 +137,7 @@ void main() {
 			            clamp(length(r.x),0.0,1.0));
 			//uv += uv * abs(sin(angle*0.05)*3.0);	//dela takovy cool effect
 	}
-	else if(num < 8)
+	else if(num < 8) //žlutá
 	{
 		color = mix(vec3(0.790,0.589,0.308),
 		                vec3(0.667,0.576,0.285),
@@ -151,7 +151,7 @@ void main() {
 			            vec3(1.000,0.983,0.170),
 			            clamp(length(r.x),0.0,1.0));
 	}
-	else if(num < 10)
+	else if(num < 10) //bílá
 	{
 		color = mix(vec3(0.575,0.569,0.569),
 		                vec3(0.540,0.667,0.667),
@@ -165,7 +165,7 @@ void main() {
 			            vec3(0.990,1.000,1.000),
 			            clamp(length(r.x),0.0,1.0));
 	}
-	else
+	else	//červená
 	{
 		color = mix(vec3(0.465,0.084,0.093),
 		                vec3(0.720,0.026,0.081),

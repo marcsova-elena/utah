@@ -67,6 +67,7 @@ public:
 	Shape* setScale(GLfloat size);
 
 	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);	//nastaví barvu a kompletně ji přepíše
+	//Shape* preRender(std::function<void(Shader* shader)> callback)
 
 	glm::mat4 getMatrix();
 };

@@ -86,6 +86,9 @@ public:
 
 	Player* player;
 
+	Texture* shrek_texture;
+	ObjLoader* shrek;
+
 	int worldSize, emptyDistance;
 	float angle = 0;
 

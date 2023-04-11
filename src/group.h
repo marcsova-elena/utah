@@ -3,12 +3,12 @@
 
 #include "shape.h"
 #include "shader.h"
-#include <list>
+#include <vector>
 
 class Group : public Shape
 {
 public:
-	std::list<Shape*> shapes;
+	std::vector<Shape*> shapes;
 	glm::mat4 model_matrix;
 	virtual bool isGroup() {return true;}
 

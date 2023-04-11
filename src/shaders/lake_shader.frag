@@ -83,7 +83,11 @@ float snoise(vec2 v) {
 
 void main()
 {
-	if (snoise(uv * 3) < 0.55) //nekresli jezírka (=kresli okolí) x kresli jezírka
+	/*
+	 *	nekresli jezírka (=kresli okolí) x kresli jezírka
+	 *	čím větší konstanta, tím míň (menší objem) jezer
+	 */
+	if (snoise(uv * 3) < 0.75)
 		discard;
 	FragColor = vec4(color, 1);
 

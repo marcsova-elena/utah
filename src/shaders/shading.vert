@@ -18,6 +18,7 @@ out vec2 uv;
 out mat3 TBN;
 out vec3 viewPosTan;
 out vec3 light_positionTan;
+out vec4 clipSpace;
 
 void main()
 {
@@ -38,4 +39,6 @@ void main()
     light_positionTan = TBN * light_position;
 	viewPosTan = TBN * viewPos;
 	frag_pos = TBN * frag_pos;
+	clipSpace = gl_Position;
+
 }

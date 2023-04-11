@@ -1,7 +1,7 @@
 #include "framebuffer.h"
 #include <iostream>
 
-Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures, GLenum unit)
+Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures, GLenum unit, bool depthAndStencil)
 {	
 	this->num_textures = num_textures;
 
@@ -23,12 +23,14 @@ Framebuffer::Framebuffer(int width, int height, GLenum format, int num_textures,
 	 *   protože z něj nepotřebujeme číst, s ním si bude grafická karta pracovat jen interně:
 	 */
 
-	glGenRenderbuffers(1, &rbo);
-	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
-	glBindRenderbuffer(GL_RENDERBUFFER, 0);
-
-	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+	if(depthAndStencil)
+	{
+		glGenRenderbuffers(1, &rbo);
+		glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+		glBindRenderbuffer(GL_RENDERBUFFER, 0);
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+	}
 
 	if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 	{

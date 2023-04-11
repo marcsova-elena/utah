@@ -1,9 +1,9 @@
 #ifndef OBJLOADER_H
 #define OBJLOADER_H
 
-#include "shape.h"
+#include "group.h"
 
-class ObjLoader : public Shape
+class ObjLoader : public Group
 {
 public:
 	ObjLoader(const char *path);

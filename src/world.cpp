@@ -49,6 +49,14 @@ World::World(int size) //vytvoř objekty
 	kamarádŽertoň = new ObjLoader("data/tuxpenguin_v2.obj");
 	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
 
+	//random objekty - shrek
+	shrek_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+	shrek = new ObjLoader("data/blender/shrek/source/Shrek 2_0.obj");
+	shrek->setPosition(-15, 0, 0);
+
+
+
+
 	cam = new Camera(0, 5, 0);
 	hud = new Hud();
 	player = new Player(POCETVLAJEK);
@@ -328,6 +336,11 @@ void World::draw(double dt)
 	}
 	//general_shader->texture();
 	kamarádŽertoň->draw(general_shader, cam);
+
+	general_shader->texture(shrek_texture, "texture_map");
+	shrek->draw(general_shader, cam);
+
+
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	for(int i = 0; i < POCETPORTALU; i++)

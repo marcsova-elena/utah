@@ -88,7 +88,8 @@ public:
 
 	Player* player;
 
-	Texture* shrek_texture;
+	Texture* shrekHead_texture;
+	Texture* shrekBody_texture;
 	ObjLoader* shrek;
 
 	int worldSize, emptyDistance;

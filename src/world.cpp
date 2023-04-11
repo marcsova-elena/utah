@@ -51,9 +51,18 @@ World::World(int size) //vytvoř objekty
 	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
 
 	//random objekty - shrek
-	shrek_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+	shrekHead_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+	shrekBody_texture = new Texture("data/blender/shrek/textures/ShrekBody_Col.png");
+
 	shrek = new ObjLoader("data/blender/shrek/source/Shrek 2_0.obj");
 	shrek->setPosition(-15, 0, 0);
+	shrek->setScale(1/4.0);
+	shrek->shapes[2]->preRender([this](Shader* shader){
+		shader->texture(shrekHead_texture, "texture_map");
+	});
+	shrek->shapes[3]->preRender([this](Shader* shader){
+		shader->texture(shrekBody_texture, "texture_map");
+	});
 
 
 
@@ -351,7 +360,7 @@ void World::draw(double dt)
 	//general_shader->texture();
 	kamarádŽertoň->draw(general_shader, cam);
 
-	general_shader->texture(shrek_texture, "texture_map");
+
 	shrek->draw(general_shader, cam);
 
 	glEnable(GL_BLEND);

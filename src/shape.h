@@ -5,6 +5,8 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
+#include <list>
+#include <functional>
 
 #include "shader.h"
 #include "camera.h"
@@ -46,6 +48,8 @@ public:
 	Shape* parent = NULL;
 	GLint numShape;
 
+	std::list<std::function<void(Shader* shader)>> prerender_callback;
+
 
 	Shape();
 
@@ -67,7 +71,7 @@ public:
 	Shape* setScale(GLfloat size);
 
 	Shape* setColor(GLfloat r, GLfloat g, GLfloat b);	//nastaví barvu a kompletně ji přepíše
-	//Shape* preRender(std::function<void(Shader* shader)> callback)
+	Shape* preRender(std::function<void(Shader* shader)> callback);
 
 	glm::mat4 getMatrix();
 };

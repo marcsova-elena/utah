@@ -51,18 +51,21 @@ Player::~Player()
 	delete tank;
 	delete tankB;
 }
-void Player::draw(Shader* shader, Camera* cam)
+void Player::draw(Shader* shader, Camera* cam, bool isRadar)
 {
-	if(blenderTank)
+	if(superPower != NEVIDITELNOST || isRadar)
 	{
-		tank_headB->draw(shader, cam);
-		tank_bodyB->draw(shader, cam);
-		//tankB->draw(shader, cam); //kdyby se kreslil celej tank, tak to kresli i collision box, coz nechceme
-	}
-	else
-		tank->draw(shader, cam);
+		if(blenderTank)
+		{
+			tank_headB->draw(shader, cam);
+			tank_bodyB->draw(shader, cam);
+			//tankB->draw(shader, cam); //kdyby se kreslil celej tank, tak to kresli i collision box, coz nechceme
+		}
+		else
+			tank->draw(shader, cam);
 
-	//tank_collision_box->draw(shader, cam);
+		//tank_collision_box->draw(shader, cam);
+	}
 }
 void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
 					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
@@ -119,6 +122,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	}
 	else
 		speed = 40;	//40
+
+	if(superPower == RYCHLOST)
+		speed *= 1.3;
 
 	if(blenderTank)
 	{
@@ -619,8 +625,11 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 			float d2 = portals[i]->distance(pos + glm::vec3(speed_x, 0, speed_z));	//tank po framu
 			if((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0))	//jestli je tank po posunu za portalem (z obou stran)
 			{
-
+				/* tank projel portálem a je teleportován */
 				pos = portals[i]->connectedPortal->position;
+
+				portals[i]->revealed = true;	//hráč teď na minimapě vidí, že jsou tyto portály propojeny
+				portals[i]->connectedPortal->revealed = true;
 
 				if(blenderTank)
 				{

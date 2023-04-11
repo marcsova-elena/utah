@@ -79,6 +79,12 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 		}
 	}
 
+	/* Zvětšení minimapy */
+	if(key == GLFW_KEY_Z && action == GLFW_PRESS)
+	{
+		world->hud->maximize = !world->hud->maximize;
+	}
+
 	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
@@ -370,6 +376,7 @@ int main()
  *
  *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *		nápad - air strike
+ *		nápad - při vlajce neviditelnost se sám hráč vidí průhledně, ale ostatní ho nevidějí vůbec - potřebný multiplayer
  *
  *		hlavní menu
  *		jezírka

@@ -15,9 +15,9 @@
 //dobry schopnosti
 #define SUPERSTRELA 1 /* střela prochází stěnama (defaultní střela zaniká při nárazu) */						    //HOTOVO
 #define ODRAZSTRELA 2 /* střela se odráží od stěn*/																    //HOTOVO
-#define RYCHLOST 3 /*  Tank is quick and nimble making it easier to dodge. */
+#define RYCHLOST 3 /*  Tank is quick and nimble making it easier to dodge. */										//HOTOVO
 #define PONORENI 4 /*  Tank burrows underground, impervious to normal shots, but can be steamrolled by anyone! */
-#define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */
+#define NEVIDITELNOST 5 /*  Makes your tank invisible out-the-window. Still visible on radar. */					//HOTOVO *poznamka - check main
 #define GENOCIDA 6 /*  Killing one tank kills that tank's whole team. */
 #define NEVIDITELNASTRELA 7 /*  Your shots don't appear on other radars. Can still see them out window. */
 #define PRCEK 8 /* tank is smoll*/																						//HOTOVO
@@ -105,7 +105,7 @@ public:
 	float turret_speed = 0.04;	//0.04
 	float tank_body_return_speed = 0.01;
 
-	void draw(Shader *shader, Camera *cam);
+	void draw(Shader *shader, Camera *cam, bool isRadar = false);
 	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);

@@ -29,6 +29,7 @@ Framebuffer* mirror_buffer;
 Framebuffer* lakeBottom_buffer;	//framebuffer, ve kterém se kreslí dno jezírka
 Framebuffer* lakeReflection_buffer;	//framebuffer, ve kterém se kreslí reflekce okolí v jezírku
 Framebuffer* pingpong_buffers[2];	//buffery na několikanásobné rozmazání
+
 Quad* screen;
 Quad* mirror;
 
@@ -206,7 +207,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 void drawScene(double dt, bool drawGround = true)
 {
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	/* použití matic - view a projection */
 	world->cam->cameraMatrices();
@@ -224,16 +225,16 @@ void init()
 	world->hud->resize(w_width, w_height);
 
 	screen = new Quad();
-	mirror = new Quad();
-	mirror->setScale(0.3, 0.3, 1);
-	mirror->setPosition(0, 1 - 0.3, 0);
+	//mirror = new Quad();
+	//mirror->setScale(0.3, 0.3, 1);
+	//mirror->setPosition(0, 1 - 0.3, 0);
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	blur_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/projectileBlend_shader.frag");
 	blender_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/blender_shader.frag");
 	lake_shader = new Shader("src/shaders/shading.vert", "src/shaders/lake_shader.frag");
 	hdr_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
 	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE3);
-	mirror_buffer = new Framebuffer(w_width, w_height);
+	//mirror_buffer = new Framebuffer(w_width, w_height);
 	lakeBottom_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE4);
 	lakeReflection_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE5);
 
@@ -248,6 +249,7 @@ void render(double dt)
 
 	/* Odraz */
 	lakeReflection_buffer->bind();
+	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	{
 		/* Hodnotu přepíšeme vždy bez ohledu na Z buffer. */
@@ -291,6 +293,7 @@ void render(double dt)
 
 	/* Refrakce - pohled pod hladinu -> dno */
 	lakeBottom_buffer->bind();
+	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	{
 		/* Hodnotu přepíšeme vždy bez ohledu na Z buffer. */
@@ -335,6 +338,7 @@ void render(double dt)
 	// bindnu framebuffer
 	hdr_buffer->bind();
 
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	drawScene(dt);
 
 	/* Vodní hladina do scény */
@@ -395,6 +399,8 @@ void render(double dt)
 	screen_shader->use();
 	//screen_shader->changeInt(1, "mirrored");
 	screen_shader->texture(frame_buffer->textures[0], "screenTexture");
+//	screen_shader->texture(lakeReflection_buffer->textures[0], "screenTexture");
+
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);
 
@@ -508,5 +514,7 @@ int main()
  *		kdyz hrac vyskoci, zmizi z radaru
  *
  *		zmenit kolizi se stenami sveta
+ *
+ *		když hráč ovláda kameru, může střílet
  *
  */

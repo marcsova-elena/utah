@@ -10,9 +10,10 @@ private:
 public:
 	unsigned int texture;
 	GLenum pUnit;
+	GLenum format;
+
 	Texture(const char *pathToFile, GLenum pUnit = GL_TEXTURE0, GLint reuse = GL_REPEAT);
 	Texture(int texWidth, int texHeight, GLenum pUnit = GL_TEXTURE0, GLenum format = GL_RGB);
-
 
 	void bind();
 	void resize(int texWidth, int texHeight);
@@ -24,6 +25,7 @@ struct TexturePack
 	Texture* base_color_texture;
 	Texture* metal_texture;
 	Texture* normal_texture;
+
 	TexturePack(const char* base_color_path, const char* metal_path, const char* normal_path)
 	{
 		base_color_texture = new Texture(base_color_path);

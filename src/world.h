@@ -1,5 +1,8 @@
 #ifndef WORLD_H
 #define WORLD_H
+
+#include <unordered_map>
+#include <string>
 #include <list>
 #include "pyramid.h"
 #include "shader.h"
@@ -27,6 +30,7 @@ public:
 
 	Quad *ground;
 	Quad *borders[4];
+	Quad ponds;
 
 	Quad *grass;
 
@@ -39,6 +43,9 @@ public:
 
 	Box* boxbox;
 
+	std::unordered_map<std::string, BaseTexture*> textures;
+	std::unordered_map<std::string, Shader*> shaders;
+
 	glm::vec3 lightposition;
 
 	Camera* cam;
@@ -47,42 +54,6 @@ public:
 	ObjLoader* kamarádŽertoň;
 
 	Cubemap* sky_texture;
-	Texture* ground_texture;
-	Texture* ground_normal_texture;
-	Texture* moss_texture;
-	Texture* box_texture;
-	Texture* boxMetal_texture;
-	Texture* brick_normal_texture;
-	Texture* brick_texture;
-	Texture* grass_texture;
-	Texture* depthBrick;
-	Texture* depthBrick_normal;
-	Texture* depthBrick_depth_map;
-	Texture* žertoňovaTextura;
-
-	Texture* flag_texture;
-	Texture* flag_opacity;
-	Texture* flag_normal;
-	Texture* flag_depth_map;
-
-	TexturePack* wall_texture;
-	TexturePack* tank_texture_light;
-	TexturePack* tank_texture_dark;
-	TexturePack* pFrame_texture;
-	TexturePack* metal_texture;
-
-	Shader* light_shader;		//jen stiny, normal
-	Shader* cubemap_shader;		//shader na cubemapy
-	Shader* png_shader;		//pruhledny shader
-	Shader* portal_gate_shader;		//voidShader, pro portaly
-	Shader* pyramid_shader;	//light_shader + proceduralne generovany mramor
-	Shader* metallic_shader;		//pro box uprostred, texture + specular
-	Shader* normal_box_shader;	//pro brick boxy, texture + moss + normal
-	Shader* general_shader;		//texture + specular + normal
-	Shader* parallax_box_shader;
-	Shader* opacity_shader;	//texture + normal + opacitymap
-	Shader* mono_shader; //růžová střela rozmazaná
-	Shader* hud_shader; //hud - minimapa
 
 	Player* player;
 

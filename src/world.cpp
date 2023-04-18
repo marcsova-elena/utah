@@ -16,7 +16,7 @@ World::World(int size) //vytvoř objekty
 	shaders["opacity_shader"] = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
 	shaders["mono_shader"] = new Shader("src/shaders/shading.vert", "src/shaders/mono_shader.frag");
 	shaders["hud_shader"] = new Shader("src/shaders/shading.vert", "src/shaders/hud_shader.frag");
-
+	shaders["simplex_shader"] = new Shader("src/shaders/shading.vert", "src/shaders/simplex_shader.frag");
 
 	textures["sky_texture"] = new Cubemap("data/skybox/%d.jpg");
 
@@ -48,15 +48,30 @@ World::World(int size) //vytvoř objekty
 	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
 
 	//random objekty - shrek
-	textures["shrek_texture"] = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+
+	textures["shrekHead_texture"] = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+	textures["shrekBody_texture"] = new Texture("data/blender/shrek/textures/ShrekBody_Col.png");
+
 	shrek = new ObjLoader("data/blender/shrek/source/Shrek 2_0.obj");
 	shrek->setPosition(-15, 0, 0);
+	shrek->setScale(1/4.0);
+	shrek->shapes[2]->preRender([this](Shader* shader){
+		shader->texture(shrekHead_texture, "texture_map");
+	});
+	shrek->shapes[3]->preRender([this](Shader* shader){
+		shader->texture(shrekBody_texture, "texture_map");
+	});
 
 	cam = new Camera(0, 5, 0);
 	hud = new Hud();
 	player = new Player(POCETVLAJEK);
 
 	/* arena */
+	lake = new Quad();
+	lake->setPosition(0, 0, 0);
+	lake->rotate(90, false, true, false);
+	lake->setScale(worldSize, worldSize, 1);
+
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
 	ground->rotate(90, false, true, false);
@@ -177,7 +192,7 @@ World::World(int size) //vytvoř objekty
 
 }
 
-void World::draw(double dt)
+void World::draw(double dt, bool drawGround)
 {
 	/* světlo */
 	const int lightradius = 20;	//20
@@ -243,16 +258,11 @@ void World::draw(double dt)
 		box[i]->draw(shaders["normal_box_shader"], cam);
 	}
 
-	/* light_shader = ground, borders, portals */		//	LIGHT SHADER - JEN STINY + NORMAL
-	shaders["light_shader"]->use();
-	shaders["light_shader"]->changeVec3(lightposition,"light_position");
-	shaders["light_shader"]->changeVec3(cam->position,"viewPos");
 
+	/* light_shader = už jen ground :( */		//	LIGHT SHADER - JEN STINY + NORMAL
 	/* ground */
-	shaders["light_shader"]->texture(textures["ground_texture"], "texture_map");
-	shaders["light_shader"]->texture(textures["ground_normal_texture"], "normal_map");
-	shaders["light_shader"]->changeVec2({50,50}, "uv_resize"); //zmen uv souradnice zeme
-	ground->draw(shaders["light_shader"], cam);
+	if(drawGround)
+		drawOnlyGround();
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
 	shaders["metallic_shader"]->use();
@@ -335,8 +345,9 @@ void World::draw(double dt)
 	//general_shader->texture();
 	kamarádŽertoň->draw(shaders["general_shader"], cam);
 
-	shaders["general_shader"]->texture(textures["shrek_texture"], "texture_map");
-	shrek->draw(shaders["general_shader"], cam);
+
+	//shaders["general_shader"]->texture(textures["shrek_texture"], "texture_map");
+	//shrek->draw(shaders["general_shader"], cam);
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -430,6 +441,18 @@ void World::update(double delta)
 	}
 }
 
+void World::drawOnlyGround()
+{
+	shaders["light_shader"]->use();
+	shaders["light_shader"]->changeVec3(lightposition, "light_position");
+	shaders["light_shader"]->changeVec3(cam->position, "viewPos");
+
+	shaders["light_shader"]->texture(textures["ground_texture"], "texture_map");
+	shaders["light_shader"]->texture(textures["ground_normal_texture"], "normal_map");
+	shaders["light_shader"]->changeVec2({50,50}, "uv_resize"); //zmen uv souradnice zeme
+	ground->draw(shaders["light_shader"], cam);
+}
+
 World::~World()
 {
 	for(auto i : box)	delete i;
@@ -451,6 +474,7 @@ World::~World()
 	for(auto s : shaders){
 		delete s.second;
 	}
+
 
 	for(auto t : textures){
 		delete t.second;

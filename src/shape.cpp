@@ -55,13 +55,17 @@ void Shape::deleteVao()
 	glDeleteBuffers(1, &element_buffer_object);
 	glDeleteVertexArrays(1, &vertex_array_object);
 }
-void Shape::drawInstanced(Shader* shader, Camera* cam, int instances){
+void Shape::drawInstanced(Shader* shader, Camera* cam, int instances)
+{
+	shader->use();
+	for(auto &it: prerender_callback) it(shader);
+
 	//zmena promennych v shaderu
 	shader->changeMat4(cam->view,"view");
 	shader->changeMat4(cam->projection,"projection");
 	shader->changeMat4(getMatrix(), "model");
 
-	glBindVertexArray(vertex_array_object);	/*	aktivace vao	*/
+	glBindVertexArray(vertex_array_object);	/* aktivace vao */
 
 	glDrawElementsInstanced(GL_TRIANGLES, numShape, GL_UNSIGNED_INT, 0, instances);
 
@@ -70,12 +74,15 @@ void Shape::drawInstanced(Shader* shader, Camera* cam, int instances){
 
 void Shape::draw(Shader* shader, Camera* cam)
 {
+	shader->use();
+	for(auto &it: prerender_callback) it(shader);
+
 	//zmena promennych v shaderu
 	shader->changeMat4(cam->view,"view");
 	shader->changeMat4(cam->projection,"projection");
 	shader->changeMat4(getMatrix(), "model");
 
-	glBindVertexArray(vertex_array_object);	/*	aktivace vao	*/
+	glBindVertexArray(vertex_array_object);	/* aktivace vao */
 
 	glDrawElements(GL_TRIANGLES, numShape, GL_UNSIGNED_INT, 0);
 
@@ -168,6 +175,12 @@ Shape* Shape::setColor(GLfloat r, GLfloat g, GLfloat b)	//nastaveni barvy tremi 
 void Shape::makeDirty()
 {
 	dirty = true;
+}
+
+Shape* Shape::preRender(std::function<void(Shader* shader)> callback)
+{
+	prerender_callback.push_back(callback);
+	return this;
 }
 
 glm::mat4 Shape::getMatrix() //vytvoření modelové matice - deklarace a pak upravení podle daných transformací

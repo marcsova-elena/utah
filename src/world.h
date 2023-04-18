@@ -33,6 +33,7 @@ public:
 	Quad ponds;
 
 	Quad *grass;
+	Quad *lake;
 
 	Box *box[POCETBOXU];
 	Pyramid *pyramid[POCETPYRAMID];
@@ -54,10 +55,10 @@ public:
 	ObjLoader* kamarádŽertoň;
 
 	Cubemap* sky_texture;
-
 	Player* player;
 
-	Texture* shrek_texture;
+	Texture* shrekHead_texture;
+	Texture* shrekBody_texture;
 	ObjLoader* shrek;
 
 	int worldSize, emptyDistance;
@@ -66,9 +67,10 @@ public:
 	World(int size);
 	~World();
 
-	void draw(double dt);
+	void draw(double dt, bool drawGround = true);
 	void drawHud();
 	void update(double delta);
+	void drawOnlyGround();
 };
 
 #endif // WORLD_H

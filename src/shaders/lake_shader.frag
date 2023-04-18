@@ -20,6 +20,6 @@ void main()
 	vec4 refraction = texture(refractionMap, ndc);
 	if(reflection.a < 0.1) discard;
 
-    FragColor = mix(reflection, refraction, dot(normalize(viewPosTan - frag_pos), vec3(0, 1, 0)));
+    FragColor = mix(reflection, refraction, 0*dot(normalize(viewPosTan - frag_pos), vec3(0, 1, 0)));
 	BrightColor = vec4(0, 0, 0, 0);
 }

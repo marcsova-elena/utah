@@ -31,7 +31,7 @@ Texture::Texture(const char* pathToFile, GLenum pUnit, GLint reuse)
 	}
 
 	/* Nahrajeme obrázek do textury v grafické kartě a vygenerujeme mipmapy. */
-	int format = nrChannels == 4 ? GL_RGBA : (nrChannels == 3 ? GL_RGB : GL_RED);
+	format = nrChannels == 4 ? GL_RGBA : (nrChannels == 3 ? GL_RGB : GL_RED);
 	glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 8.0f);
@@ -40,6 +40,7 @@ Texture::Texture(const char* pathToFile, GLenum pUnit, GLint reuse)
 
 Texture::Texture(int texWidth, int texHeight, GLenum pUnit, GLenum format)
 {
+	this->format = format;
 	glGenTextures(1, &texture);
 
 	glActiveTexture(pUnit);
@@ -47,7 +48,7 @@ Texture::Texture(int texWidth, int texHeight, GLenum pUnit, GLenum format)
 
 	glBindTexture(GL_TEXTURE_2D, texture);
 
-	glTexImage2D(GL_TEXTURE_2D, 0, format, texWidth, texHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+	glTexImage2D(GL_TEXTURE_2D, 0, format, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

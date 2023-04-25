@@ -71,7 +71,6 @@ ObjLoader::ObjLoader(const char* path) : Group()
 			for(int i = 0;i < 3;i++)
 			{
 				sscanf(line + offset, "%d/%d/%d", &v, &t, &n);
-//				printf("%d: %f, %f, %f - ", index / 3, vertex[v - 1].x, vertex[v - 1].y, vertex[v - 1].z);
 				vertex_array.push_back(vertex[v - 1].x);
 				vertex_array.push_back(vertex[v - 1].y);
 				vertex_array.push_back(vertex[v - 1].z);
@@ -97,8 +96,6 @@ ObjLoader::ObjLoader(const char* path) : Group()
 					offset++;
 				}
 			}
-			printf("\n");
-
 		}
 	}
 

@@ -286,7 +286,7 @@ void render(double dt)
 
 		/* Ozrcadlíme svět podle osy Y a vykreslíme ho. */
 		world->cam->view = glm::scale(world->cam->view, glm::vec3(1.0f, -1.0f, 1.0f));
-		drawScene(dt, false);	//1 - nekreslit zem
+		drawScene(dt, false);	//nekreslit zem
 		world->cam->view = glm::scale(world->cam->view, glm::vec3(1.0f, -1.0f, 1.0f));
 	}
 	lakeReflection_buffer->unbind();
@@ -398,8 +398,8 @@ void render(double dt)
 	/*	vykresleni obrazovky shaderem	*/
 	screen_shader->use();
 	//screen_shader->changeInt(1, "mirrored");
-	screen_shader->texture(frame_buffer->textures[0], "screenTexture");
-//	screen_shader->texture(lakeReflection_buffer->textures[0], "screenTexture");
+	//screen_shader->texture(frame_buffer->textures[0], "screenTexture");
+	screen_shader->texture(lakeReflection_buffer->textures[0], "screenTexture");
 
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);

@@ -68,6 +68,6 @@ void Texture::bind()
 void Texture::resize(int texWidth, int texHeight)
 {
 	bind();
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+	glTexImage2D(GL_TEXTURE_2D, 0, format, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
 
 }

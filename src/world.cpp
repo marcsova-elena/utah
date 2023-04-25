@@ -454,7 +454,7 @@ void World::drawOnlyGround()
 	light_shader->texture(ground_texture, "texture_map");
 	light_shader->texture(ground_normal_texture, "normal_map");
 	light_shader->changeVec2({50,50}, "uv_resize"); //zmen uv souradnice zeme
-	//ground->draw(light_shader, cam);
+	ground->draw(light_shader, cam);
 }
 
 World::~World()

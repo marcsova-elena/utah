@@ -39,32 +39,41 @@ World::World(int size) //vytvoř objekty
 	flag_normal = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg", GL_TEXTURE2);
 	flag_depth_map = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png", GL_TEXTURE3);
 
-	//žertoňovaTextura = new Texture("data")
-
 	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg");
 	tank_texture_light = new TexturePack("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg");
 	tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
 	pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg");
 	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg", "data/Metal_006_SD/Metal_006_normal.jpg");
 
-	kamarádŽertoň = new ObjLoader("data/tuxpenguin_v2.obj");
-	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
 
-	//random objekty - shrek
-	shrekHead_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+
+	//random objekty - shrek, žertoň
 	shrekBody_texture = new Texture("data/blender/shrek/textures/ShrekBody_Col.png");
+	shrekBody_normalTexture = new Texture("data/blender/shrek/textures/ShrekBody_Nrm.png");
+	shrekHead_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
+	shrekHead_normalTexture = new Texture("data/blender/shrek/textures/ShrekHead_Nrm.png");
 
 	shrek = new ObjLoader("data/blender/shrek/source/Shrek 2_0.obj");
 	shrek->setPosition(-15, 0, 0);
 	shrek->setScale(1/4.0);
 	shrek->shapes[2]->preRender([this](Shader* shader){
 		shader->texture(shrekHead_texture, "texture_map");
+		//shader->texture(shrekHead_normalTexture, "normal_map");
 	});
 	shrek->shapes[3]->preRender([this](Shader* shader){
 		shader->texture(shrekBody_texture, "texture_map");
+		//shader->texture(shrekBody_normalTexture, "normal_map");
 	});
 
-
+	kamarádŽertoň = new ObjLoader("data/blender/Tux/tuxpenguin_v2.obj");
+	žertoňovaTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png");
+	žertoňovaNormalTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png");
+	kamarádŽertoň->setPosition(worldSize > 50 ? 30 : 10, 20, 0); //kresli tucnaka na boxbox
+	kamarádŽertoň->setScale(10.0);
+	kamarádŽertoň->shapes[0]->preRender([this](Shader* shader){
+		shader->texture(žertoňovaTextura, "texture_map");
+		//shader->texture(žertoňovaNormalTextura, "normal_map");
+	});
 
 
 	cam = new Camera(0, 5, 0);
@@ -347,11 +356,9 @@ void World::draw(double dt, bool drawGround)
 	{
 		portals[i]->portal_frame->draw(general_shader, cam);
 	}
-	//general_shader->texture();
-	kamarádŽertoň->draw(general_shader, cam);
-
 
 	shrek->draw(general_shader, cam);
+	kamarádŽertoň->draw(general_shader, cam);
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -494,6 +501,10 @@ World::~World()
 	delete depthBrick;
 	delete depthBrick_normal;
 	delete depthBrick_depth_map;
+	delete shrekHead_texture;
+	delete shrekBody_texture;
+	delete shrekHead_normalTexture;
+	delete shrekBody_normalTexture;
 
 	delete light_shader;
 	delete cubemap_shader;

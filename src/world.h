@@ -45,7 +45,7 @@ public:
 	Camera* cam;
 	Hud* hud;
 
-	ObjLoader* kamarádŽertoň;
+
 
 	Cubemap* sky_texture;
 	Texture* ground_texture;
@@ -59,7 +59,6 @@ public:
 	Texture* depthBrick;
 	Texture* depthBrick_normal;
 	Texture* depthBrick_depth_map;
-	Texture* žertoňovaTextura;
 
 	Texture* flag_texture;
 	Texture* flag_opacity;
@@ -88,9 +87,15 @@ public:
 
 	Player* player;
 
+	/* objekty z objloaderu */
+	ObjLoader* shrek;
 	Texture* shrekHead_texture;
 	Texture* shrekBody_texture;
-	ObjLoader* shrek;
+	Texture* shrekHead_normalTexture;
+	Texture* shrekBody_normalTexture;
+	ObjLoader* kamarádŽertoň; //tučňák
+	Texture* žertoňovaTextura;
+	Texture* žertoňovaNormalTextura;
 
 	int worldSize, emptyDistance;
 	float angle = 0;

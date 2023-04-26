@@ -210,7 +210,6 @@ void drawScene(double dt, bool drawGround = true)
 	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	/* použití matic - view a projection */
-	world->cam->cameraMatrices();
 	world->draw(dt, drawGround); //kresli celej svět
 }
 
@@ -243,6 +242,8 @@ void init()
 }
 void render(double dt)
 {
+	world->cam->cameraMatrices();
+	
 	/*	JEZÍRKA	*/
 	glEnable(GL_STENCIL_TEST);
 	glStencilMask(0xFF);
@@ -344,6 +345,7 @@ void render(double dt)
 	/* Vodní hladina do scény */
 	lake_shader->use();
 	lake_shader->changeFloat(dt / 10, "angle");
+	lake_shader->changeVec3(world->cam->position, "viewPos");
 	lake_shader->texture(lakeReflection_buffer->textures[0], "reflectionMap");
 	lake_shader->texture(lakeBottom_buffer->textures[0], "refractionMap");
 
@@ -398,8 +400,8 @@ void render(double dt)
 	/*	vykresleni obrazovky shaderem	*/
 	screen_shader->use();
 	//screen_shader->changeInt(1, "mirrored");
-	//screen_shader->texture(frame_buffer->textures[0], "screenTexture");
-	screen_shader->texture(lakeReflection_buffer->textures[0], "screenTexture");
+	screen_shader->texture(frame_buffer->textures[0], "screenTexture");
+	//screen_shader->texture(lakeReflection_buffer->textures[0], "screenTexture");
 
 	screen_shader->changeFloat(dt, "time");
 	screen->draw(screen_shader, world->cam);

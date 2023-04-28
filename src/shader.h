@@ -4,7 +4,6 @@
 #include <glm/glm.hpp>
 #include <stdio.h>
 #include "texture.h"
-#include "cubemap.h"
 
 class Shader
 {
@@ -17,15 +16,13 @@ private:
 public:
 	Shader(const char * vertexPath,const char * fragmentPath);
 
-	void changeFloat(float model, char * name);
-	void changeInt(int model, char * name);
-	void changeMat4(glm::mat4 model, char * name);
-	void changeVec3(glm::vec3 model, char * name);
-	void changeVec2(glm::vec2 model, char * name);
-	void texture(Texture* texture, char *name);
-	void texture(Cubemap* cubemap, char *name);
-	void texture(TexturePack* texturepack);
-	void use();
+	Shader* changeFloat(float model, char * name);
+	Shader* changeInt(int model, char * name);
+	Shader* changeMat4(glm::mat4 model, char * name);
+	Shader* changeVec3(glm::vec3 model, char * name);
+	Shader* changeVec2(glm::vec2 model, char * name);
+	Shader* texture(BaseTexture* texture, char *name);
+	Shader *use();
 };
 
 #endif // SHADER_H

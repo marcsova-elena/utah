@@ -3,8 +3,9 @@
 
 #include <GL/glew.h>
 #include "stb_image.h"
+#include "texture.h"
 
-class Cubemap
+class Cubemap: public BaseTexture
 {
 public:
 	unsigned int texture;

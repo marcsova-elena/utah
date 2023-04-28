@@ -269,8 +269,8 @@ void render(double dt)
 		 *   discardne, proto nic nenakreslí do stencilu mimo samotných jezírek.
 		 */
 
-		world->simplex_shader->use();
-		world->lake->draw(world->simplex_shader, world->cam);
+		world->shaders["simplex_shader"]->use();
+		world->lake->draw(world->shaders["simplex_shader"], world->cam);
 
 		/* Opět zapneme kreslení barev a z-bufferu. */
 		glDepthMask(GL_TRUE);
@@ -313,8 +313,9 @@ void render(double dt)
 		 *   discardne, proto nic nenakreslí do stencilu mimo samotných jezírek.
 		 */
 
-		world->simplex_shader->use();
-		world->lake->draw(world->simplex_shader, world->cam);
+		world->shaders["simplex_shader"]->use();
+		world->lake->draw(world->shaders["simplex_shader"], world->cam);
+
 
 		/* Opět zapneme kreslení barev a z-bufferu. */
 		glDepthMask(GL_TRUE);

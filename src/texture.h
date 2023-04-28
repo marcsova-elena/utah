@@ -4,7 +4,15 @@
 #include <GL/glew.h>
 #include "stb_image.h"
 
-class Texture
+class BaseTexture{
+public:
+	GLenum pUnit;
+	virtual void bind(){
+	}
+
+};
+
+class Texture: public BaseTexture
 {
 private:
 public:
@@ -20,7 +28,7 @@ public:
 
 };
 
-struct TexturePack
+struct TexturePack: public BaseTexture
 {
 	Texture* base_color_texture;
 	Texture* metal_texture;

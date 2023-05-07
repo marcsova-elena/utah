@@ -148,9 +148,13 @@ void Shader::texture(Cubemap *cubemap, char *name)
 }
 void Shader::texture(TexturePack *texturepack)
 {
-	this->texture(texturepack->base_color_texture, "texture_map");
-	this->texture(texturepack->metal_texture, "metal_map");
-	this->texture(texturepack->normal_texture, "normal_map");
+	this->texture(texturepack->albedo, "albedoMap");
+	this->texture(texturepack->normal, "normalMap");
+	this->texture(texturepack->metallic, "metallicMap");
+	this->texture(texturepack->roughness, "roughnessMap");
+	this->texture(texturepack->ao, "aoMap");
+	this->texture(texturepack->opacity, "opacityMap");
+	this->texture(texturepack->depth, "depthMap");
 }
 void Shader::use()
 {

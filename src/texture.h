@@ -22,15 +22,25 @@ public:
 
 struct TexturePack
 {
-	Texture* base_color_texture;
-	Texture* metal_texture;
-	Texture* normal_texture;
+	Texture* albedo;
+	Texture* normal;
+	Texture* metallic;
+	Texture* roughness;
+	Texture* ao;
+	Texture* opacity;
+	Texture* depth;
 
-	TexturePack(const char* base_color_path, const char* metal_path, const char* normal_path)
+	TexturePack(const char* albedo_path, const char* normal_path,
+				const char* metallic_path, const char* roughness_path,
+				const char* ao_path, const char* opacity_path, const char* depth_path)
 	{
-		base_color_texture = new Texture(base_color_path);
-		metal_texture = new Texture(metal_path, GL_TEXTURE1);
-		normal_texture = new Texture(normal_path, GL_TEXTURE2);
+		albedo = new Texture(albedo_path);
+		normal = new Texture(normal_path, GL_TEXTURE1);
+		metallic = new Texture(metallic_path, GL_TEXTURE2);
+		roughness = new Texture(roughness_path, GL_TEXTURE3);
+		ao = new Texture(ao_path, GL_TEXTURE4);
+		opacity = new Texture(opacity_path, GL_TEXTURE5);
+		depth = new Texture(depth_path, GL_TEXTURE6);
 	}
 };
 

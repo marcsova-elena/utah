@@ -5,6 +5,7 @@ World::World(int size) //vytvoř objekty
 	worldSize = size;
 
 	//shadery
+	pbr_shader = new Shader("src/shaders/pbr.vert", "src/shaders/pbr.frag");
 	light_shader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
@@ -22,8 +23,12 @@ World::World(int size) //vytvoř objekty
 	sky_texture = new Cubemap("data/skybox/%d.jpg");
 
 	brick_texture = new Texture("data/Tileable_Bricks_01_Diffuse.png");
-	ground_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
-	ground_normal_texture = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_normal.jpg", GL_TEXTURE1);
+	ground_albedo = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg");
+	ground_normal = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_normal.jpg", GL_TEXTURE1);
+	ground_metallic = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_ambientOcclusion.jpg", GL_TEXTURE2);
+	ground_roughness = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_roughness.jpg", GL_TEXTURE3);
+	ground_ao = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_ambientOcclusion.jpg", GL_TEXTURE4);
+	ground_opacity = new Texture("data/Ground_Dirt_007_SD/Ground_Dirt_007_ambientOcclusion.jpg", GL_TEXTURE5);
 	grass_texture = new Texture("data/grass.png", GL_TEXTURE0, GL_CLAMP_TO_EDGE);
 	moss_texture = new Texture("data/Surface_Imperfection_001_SD/Surface_Imperfection_001_basecolor.jpg", GL_TEXTURE1);
 	box_texture = new Texture("data/container2.png");
@@ -41,11 +46,21 @@ World::World(int size) //vytvoř objekty
 
 	//žertoňovaTextura = new Texture("data")
 
-	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg");
-	tank_texture_light = new TexturePack("data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Color.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_Metalness.jpg", "data/PaintedMetal006_2K-JPG/PaintedMetal006_2K_NormalGL.jpg");
-	tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
-	pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg");
-	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg", "data/Metal_006_SD/Metal_006_normal.jpg");
+	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg",
+								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_roughness.jpg",
+								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_ambientOcclusion.jpg", "data/Concrete_Wall_008_SD/white.jpg",
+								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_height.png");
+	tank_texture_light = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
+										 "data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/Metal_006_SD/white.jpg",
+										 "data/Metal_006_SD/Metal_006_height.png");
+	//tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
+	pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg",
+									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_roughness.jpg",
+									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_ambientOcclusion.jpg", "data/Metal_Hammered_002_SD/white.jpg",
+									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_height.png");
+	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
+									"data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/Metal_006_SD/white.jpg",
+									"data/Metal_006_SD/Metal_006_height.png");
 
 	kamarádŽertoň = new ObjLoader("data/tuxpenguin_v2.obj");
 	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
@@ -79,7 +94,7 @@ World::World(int size) //vytvoř objekty
 
 	ground = new Quad();
 	ground->setPosition(0, 0, 0);
-	ground->rotate(90, false, true, false);
+	ground->rotate(-90, false, true, false);
 	ground->setScale(worldSize, worldSize, 1);
 
 	for (int i = 0; i < 4; i++)
@@ -203,9 +218,12 @@ void World::draw(double dt, bool drawGround)
 	/* světlo */
 	const int lightradius = 20;	//20
 	if(staticLightSource)
-		lightposition = glm::vec3(-worldSize, worldSize/2, -worldSize);
+		lightposition = glm::vec3(-worldSize, worldSize/2, -worldSize);	//worldSize/2
 	else
 		lightposition = glm::vec3(sin(angle/2) * lightradius, 10, cos(angle/2)* lightradius);
+
+	lightposition = {0, 10, 0};
+
 	angle += dt * 0.5;	//angle += dt * 6.28;
 
 	/* skybox */
@@ -264,10 +282,57 @@ void World::draw(double dt, bool drawGround)
 		box[i]->draw(normal_box_shader, cam);
 	}
 
-	/* light_shader = už jen ground :( */		//	LIGHT SHADER - JEN STINY + NORMAL
+	/*	PBR SHADER - Physically Based Rendering	*/
+
 	/* ground */
 	if(drawGround)
 		drawOnlyGround();
+
+	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
+	pbr_shader->use();
+
+	pbr_shader->changeVec3(lightposition, "lightPositions");
+	pbr_shader->changeVec3({255, 255, 255}, "lightColors");
+	pbr_shader->changeVec3(cam->position, "viewPos");
+
+	pbr_shader->texture(wall_texture);
+
+	pbr_shader->changeVec2({50, 1}, "uv_repeat"); //zmen uv souradnice okraju
+	for (int i = 0; i < 4; i++)
+	{
+		borders[i]->draw(pbr_shader, cam);
+		pbr_shader->changeMat4(borders[i]->getMatrix(), "model");
+	}
+
+	/* tank světlej x tmavej */
+	pbr_shader->texture(tank_texture_light);
+//	pbr_shader->texture(tank_texture_dark);
+	pbr_shader->changeVec2({1, 1}, "uv_repeat");
+	player->draw(pbr_shader, cam);
+
+	/* vlajky - flag pole a kulicka nahore */
+	pbr_shader->texture(metal_texture);
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
+		{
+			flags[i]->flag_pole->draw(pbr_shader, cam);
+			flags[i]->flag_sphere->draw(pbr_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
+			//flags[i]->hitbox->draw(metallic_shader, cam);
+		}
+	}
+	/* portaly */	/* MUSI SE KRESLIT POSLEDNI */
+	pbr_shader->texture(pFrame_texture);
+
+	for(int i = 0;i < POCETPORTALU;i++)
+	{
+		portals[i]->portal_frame->draw(pbr_shader, cam);
+	}
+	//general_shader->texture();
+	kamarádŽertoň->draw(pbr_shader, cam);
+
+
+	shrek->draw(pbr_shader, cam);
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
 	metallic_shader->use();
@@ -299,7 +364,7 @@ void World::draw(double dt, bool drawGround)
 		//flags[i]->hitbox->draw(metallic_shader, cam);
 	}
 
-	/* střely */
+	/* střely a portály */
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	mono_shader->use();
@@ -308,55 +373,6 @@ void World::draw(double dt, bool drawGround)
 	{
 		(*s)->projectile->draw(mono_shader, cam);
 	}
-	glDisable(GL_BLEND);
-
-	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
-	general_shader->use();
-	general_shader->changeVec3(lightposition, "light_position");
-	general_shader->changeVec3(cam->position, "viewPos");
-
-	general_shader->texture(wall_texture);
-	general_shader->changeVec2({50, 1}, "uv_resize"); //zmen uv souradnice okraju
-	for (int i = 0; i < 4; i++)
-	{
-		borders[i]->draw(general_shader, cam);
-		general_shader->changeMat4(borders[i]->getMatrix(), "model");
-	}
-
-	/* tank světlej x tmavej */
-	general_shader->texture(tank_texture_light);
-//	general_shader->texture(tank_texture_dark);
-	general_shader->changeVec2({1, 1}, "uv_resize");
-	player->draw(general_shader, cam);
-
-	/* vlajky - flag pole a kulicka nahore */
-	general_shader->texture(metal_texture);
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
-		{
-			flags[i]->flag_pole->draw(general_shader, cam);
-			flags[i]->flag_sphere->draw(general_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
-			//flags[i]->hitbox->draw(metallic_shader, cam);
-		}
-	}
-	/* portaly */	/* MUSI SE KRESLIT POSLEDNI */
-	general_shader->texture(pFrame_texture);
-
-	for(int i = 0;i < POCETPORTALU;i++)
-	{
-		portals[i]->portal_frame->draw(general_shader, cam);
-	}
-	//general_shader->texture();
-	kamarádŽertoň->draw(general_shader, cam);
-
-
-	shrek->draw(general_shader, cam);
-
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-
 	for(int i = 0; i < POCETPORTALU; i++)
 	{
 		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
@@ -364,7 +380,6 @@ void World::draw(double dt, bool drawGround)
 		portal_gate_shader->changeInt(i, "num");
 		portals[i]->portal_gate->draw(portal_gate_shader, cam);
 	}
-
 	glDisable(GL_BLEND);
 }
 
@@ -447,14 +462,20 @@ void World::update(double delta)
 
 void World::drawOnlyGround()
 {
-	light_shader->use();
-	light_shader->changeVec3(lightposition, "light_position");
-	light_shader->changeVec3(cam->position, "viewPos");
+	pbr_shader->use();
+	pbr_shader->changeVec3(lightposition, "lightPositions");
+	pbr_shader->changeVec3({255, 255, 255}, "lightColors");
+	pbr_shader->changeVec3(cam->position, "viewPos");
 
-	light_shader->texture(ground_texture, "texture_map");
-	light_shader->texture(ground_normal_texture, "normal_map");
-	light_shader->changeVec2({50,50}, "uv_resize"); //zmen uv souradnice zeme
-	ground->draw(light_shader, cam);
+	pbr_shader->texture(ground_albedo, "albedoMap");
+	pbr_shader->texture(ground_normal, "normalMap");
+	pbr_shader->texture(ground_metallic, "metallicMap");
+	pbr_shader->texture(ground_roughness, "roughnessMap");
+	pbr_shader->texture(ground_ao, "aoMap");
+	pbr_shader->texture(ground_opacity, "opacityMap");
+
+	pbr_shader->changeVec2({50,50}, "uv_repeat"); //zmen uv souradnice zeme
+	ground->draw(pbr_shader, cam);
 }
 
 World::~World()
@@ -474,7 +495,7 @@ World::~World()
 	delete grass;
 
 	delete sky_texture;
-	delete ground_texture;
+	delete ground_albedo;
 	delete wall_texture;
 	delete brick_texture;
 	delete moss_texture;
@@ -486,7 +507,7 @@ World::~World()
 	delete pFrame_texture;
 	delete brick_normal_texture;
 	delete metal_texture;
-	delete ground_normal_texture;
+	delete ground_normal;
 	delete flag_normal;
 	delete flag_texture;
 	delete flag_opacity;

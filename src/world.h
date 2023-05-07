@@ -48,8 +48,14 @@ public:
 	ObjLoader* kamarádŽertoň;
 
 	Cubemap* sky_texture;
-	Texture* ground_texture;
-	Texture* ground_normal_texture;
+
+	Texture* ground_albedo;
+	Texture* ground_normal;
+	Texture* ground_metallic;
+	Texture* ground_roughness;
+	Texture* ground_ao;
+	Texture* ground_opacity;
+
 	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;
@@ -72,6 +78,7 @@ public:
 	TexturePack* pFrame_texture;
 	TexturePack* metal_texture;
 
+	Shader* pbr_shader;	//physically based rendering
 	Shader* light_shader;		//jen stiny, normal
 	Shader* cubemap_shader;		//shader na cubemapy
 	Shader* png_shader;		//pruhledny shader

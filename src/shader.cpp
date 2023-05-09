@@ -118,7 +118,12 @@ void Shader::changeVec3(glm::vec3 vec, char* name)//zmen uniform promennou vec3
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform3f(loc, vec.x, vec.y, vec.z);
 }
-
+void Shader::changeVec3Array(glm::vec3 vec, char* name, int n)
+{
+	char str[128];
+	sprintf(str, name, n);
+	changeVec3(vec, str);
+}
 void Shader::changeFloat(float model, char * name)	 //zmen uniform promennou float
 {
 	GLint loc = glGetUniformLocation(shader_program, name);

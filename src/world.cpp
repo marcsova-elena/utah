@@ -39,11 +39,6 @@ World::World(int size) //vytvoř objekty
 	depthBrick_normal = new Texture("data/harshbricks-bl/harshbricks-normal.png", GL_TEXTURE1);
 	depthBrick_depth_map = new Texture("data/harshbricks-bl/harshbricks-height5-16.png", GL_TEXTURE2);
 
-	flag_texture = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_basecolor.jpg");
-	flag_opacity = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_opacity.jpg", GL_TEXTURE1);
-	flag_normal = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg", GL_TEXTURE2);
-	flag_depth_map = new Texture("data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png", GL_TEXTURE3);
-
 	//žertoňovaTextura = new Texture("data")
 
 	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg",
@@ -61,6 +56,10 @@ World::World(int size) //vytvoř objekty
 	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
 									"data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/Metal_006_SD/white.jpg",
 									"data/Metal_006_SD/Metal_006_height.png");
+	flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_basecolor.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg",
+										"data/Fabric_polyester_003_SD/white.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_roughness.jpg",
+										"data/Fabric_polyester_003_SD/Fabric_polyester_003_ambientOcclusion.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_opacity.jpg",
+										"data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png");
 
 	kamarádŽertoň = new ObjLoader("data/tuxpenguin_v2.obj");
 	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
@@ -222,7 +221,7 @@ void World::draw(double dt, bool drawGround)
 	else
 		lightposition = glm::vec3(sin(angle/2) * lightradius, 10, cos(angle/2)* lightradius);
 
-	lightposition = {0, 10, 0};
+	lightposition = {0, 50, 0};
 
 	angle += dt * 0.5;	//angle += dt * 6.28;
 
@@ -291,8 +290,8 @@ void World::draw(double dt, bool drawGround)
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	pbr_shader->use();
 
-	pbr_shader->changeVec3(lightposition, "lightPositions");
-	pbr_shader->changeVec3({255, 255, 255}, "lightColors");
+	pbr_shader->changeVec3(lightposition, "lightPositions[0]");
+	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");
 	pbr_shader->changeVec3(cam->position, "viewPos");
 
 	pbr_shader->texture(wall_texture);
@@ -321,6 +320,25 @@ void World::draw(double dt, bool drawGround)
 			//flags[i]->hitbox->draw(metallic_shader, cam);
 		}
 	}
+
+	/* vlajky - CLOTH*/
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	pbr_shader->texture(flagCloth_texture);
+
+	pbr_shader->changeVec2({0.1, 0.1}, "uv_repeat");
+	pbr_shader->changeBool(true, "discardAlpha");
+
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		if(player->superPower != NEVIDITELNOST || i != player->flagNum) //vlajka se nekreslí pokud je hráč neviditelný
+			flags[i]->flag_cloth->draw(pbr_shader, cam);
+		//flags[i]->hitbox->draw(metallic_shader, cam);
+	}
+	pbr_shader->changeBool(false, "discardAlpha");
+	glDisable(GL_BLEND);
+
 	/* portaly */	/* MUSI SE KRESLIT POSLEDNI */
 	pbr_shader->texture(pFrame_texture);
 
@@ -344,25 +362,6 @@ void World::draw(double dt, bool drawGround)
 	metallic_shader->texture(boxMetal_texture, "metal_map");
 	metallic_shader->changeVec2({1, 1}, "uv_resize");
 	boxbox->draw(metallic_shader, cam);
-
-	/* vlajky - CLOTH*/		/*OPACITY SHADER*/
-	opacity_shader->use();
-	opacity_shader->changeVec3(lightposition, "light_position");
-	opacity_shader->changeVec3(cam->position, "viewPos");
-
-	opacity_shader->texture(flag_texture, "texture_map");
-	opacity_shader->texture(flag_normal, "normal_map");
-	opacity_shader->texture(flag_opacity, "opacity_map");
-	opacity_shader->texture(flag_depth_map, "depth_map");
-
-	opacity_shader->changeVec2({0.1, 0.1},"uv_resize");
-
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		if(player->superPower != NEVIDITELNOST || i != player->flagNum) //vlajka se nekreslí pokud je hráč neviditelný
-			flags[i]->flag_cloth->draw(opacity_shader, cam);
-		//flags[i]->hitbox->draw(metallic_shader, cam);
-	}
 
 	/* střely a portály */
 	glEnable(GL_BLEND);
@@ -508,10 +507,7 @@ World::~World()
 	delete brick_normal_texture;
 	delete metal_texture;
 	delete ground_normal;
-	delete flag_normal;
-	delete flag_texture;
-	delete flag_opacity;
-	delete flag_depth_map;
+	delete flagCloth_texture;
 	delete depthBrick;
 	delete depthBrick_normal;
 	delete depthBrick_depth_map;

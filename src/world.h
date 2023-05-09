@@ -67,16 +67,12 @@ public:
 	Texture* depthBrick_depth_map;
 	Texture* žertoňovaTextura;
 
-	Texture* flag_texture;
-	Texture* flag_opacity;
-	Texture* flag_normal;
-	Texture* flag_depth_map;
-
 	TexturePack* wall_texture;
 	TexturePack* tank_texture_light;
 	TexturePack* tank_texture_dark;
 	TexturePack* pFrame_texture;
 	TexturePack* metal_texture;
+	TexturePack* flagCloth_texture;
 
 	Shader* pbr_shader;	//physically based rendering
 	Shader* light_shader;		//jen stiny, normal

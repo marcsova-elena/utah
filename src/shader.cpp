@@ -107,52 +107,57 @@ GLuint Shader::compileShader(int GL_VERTEX_SHADER_or_GL_FRAGMENT_SHADER,const ch
 	return  shader;
 }
 
-void Shader::changeMat4(glm::mat4 model, char* name)	//pred zmenou uniform promenne zavolat shader use
+Shader * Shader::changeMat4(glm::mat4 model, char* name)	//pred zmenou uniform promenne zavolat shader use
 {
 	GLint loc = glGetUniformLocation(shader_program, name); //najde promennou name
 	glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(model));
 }
 
-void Shader::changeVec3(glm::vec3 vec, char* name)//zmen uniform promennou vec3
+Shader * Shader::changeVec3(glm::vec3 vec, char* name)//zmen uniform promennou vec3
 {
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform3f(loc, vec.x, vec.y, vec.z);
+	return this;
 }
 
-void Shader::changeFloat(float model, char * name)	 //zmen uniform promennou float
+Shader * Shader::changeFloat(float model, char * name)	 //zmen uniform promennou float
 {
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform1f(loc, model);
+	return this;
 }
-void Shader::changeInt(int model, char *name)
+Shader * Shader::changeInt(int model, char *name)
 {
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform1i(loc, model);
+	return this;
 }
-void Shader::changeVec2(glm::vec2 vec, char * name)
+Shader * Shader::changeVec2(glm::vec2 vec, char * name)
 {
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform2f(loc, vec.x, vec.y);
+	return this;
 }
-void Shader::texture(Texture *texture, char* name)
-{
-	texture->bind();
-	GLint loc = glGetUniformLocation(shader_program, name);
-	glUniform1i(loc, texture->pUnit - GL_TEXTURE0);
+
+
+Shader * Shader::texture(BaseTexture * texture, char * name){
+	TexturePack *derived = dynamic_cast<TexturePack*> (texture);
+
+	//pokud se povedlo pretypovani, tedy je to TexturePack
+	if(derived != nullptr){
+		this->texture(derived->base_color_texture, "texture_map");
+		this->texture(derived->metal_texture, "metal_map");
+		this->texture(derived->normal_texture, "normal_map");
+	}else{
+		texture->bind();
+		GLint loc = glGetUniformLocation(shader_program, name);
+		glUniform1i(loc, texture->pUnit - GL_TEXTURE0);
+	}
+	return this;
 }
-void Shader::texture(Cubemap *cubemap, char *name)
-{
-	cubemap->bind();
-	GLint loc = glGetUniformLocation(shader_program, name);
-	glUniform1i(loc, cubemap->pUnit - GL_TEXTURE0);
-}
-void Shader::texture(TexturePack *texturepack)
-{
-	this->texture(texturepack->base_color_texture, "texture_map");
-	this->texture(texturepack->metal_texture, "metal_map");
-	this->texture(texturepack->normal_texture, "normal_map");
-}
-void Shader::use()
+
+Shader * Shader::use()
 {
 	glUseProgram(shader_program);
+	return this;
 }

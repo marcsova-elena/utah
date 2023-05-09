@@ -271,6 +271,7 @@ void render(double dt)
 
 		world->simplex_shader->use();
 		world->lake->draw(world->simplex_shader, world->cam);
+		world->lake->setPosition(0, 0.01, 0);
 
 		/* Opět zapneme kreslení barev a z-bufferu. */
 		glDepthMask(GL_TRUE);
@@ -491,15 +492,12 @@ int main()
  *		kamera nahoru a dolu pomocí hýbání myši, jako to má tom
  *
  *
- *	VYPOCITAT TANGENTU A BITENGANTU V OBJ LODAER
- *		- https://stackoverflow.com/questions/22736543/tangent-space-tangent-binormal-calculation
- *
  *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *		nápad - air strike
  *		nápad - při vlajce neviditelnost se sám hráč vidí průhledně, ale ostatní ho nevidějí vůbec - potřebný multiplayer
  *
  *		hlavní menu
- *		jezírka
+ *		jezírka (hloubka)
  *		config file
  *
  *
@@ -513,10 +511,8 @@ int main()
  *
  *		strileni skrz portal
  *
- *		kdyz hrac vyskoci, zmizi z radaru
- *
  *		zmenit kolizi se stenami sveta
  *
- *		když hráč ovláda kameru, může střílet
+ *		když hráč ovláda kameru, může střílet - easy fix
  *
  */

@@ -32,5 +32,12 @@ bool Projectile::move(const int world_size, double dt)
 
 	return false;
 }
+void Projectile::lightShader(Shader* shader, int n)	//posila informace pbr shaderu; strela je light source
+{
+	if(n > 63)	//limit pole v pbr fragu
+		return;
 
+	shader->changeVec3Array(pos, "lightPositions[%d]", n);
+	shader->changeVec3Array(color, "lightColors[%d]", n);
+}
 

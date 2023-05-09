@@ -19,8 +19,9 @@ uniform sampler2D depth_map;
 uniform float height_scale = 0.05;
 
 // lights
-uniform vec3 lightPositions[4];
-uniform vec3 lightColors[4];
+uniform vec3 lightPositions[64];
+uniform vec3 lightColors[64];
+uniform int numOfLights;
 
 uniform vec3 viewPos;
 
@@ -154,14 +155,14 @@ void main()
 
 	// reflectance equation
 	vec3 Lo = vec3(0.0);
-	for(int i = 0; i < 4; ++i)
+	for(int i = 0; i < numOfLights; ++i)
 	{
 	    // calculate per-light radiance
 		vec3 L = normalize(lightPositions[i] - WorldPos);
 		vec3 H = normalize(V + L);
 		float distance = length(lightPositions[i] - WorldPos);
 		float attenuation = 1.0 / (distance * distance);
-		vec3 radiance = lightColors[i] * attenuation;
+		vec3 radiance = lightColors[i] * attenuation * 100;
 
         // Cook-Torrance BRDF
 		float NDF = DistributionGGX(N, H, roughness);

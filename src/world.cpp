@@ -290,8 +290,19 @@ void World::draw(double dt, bool drawGround)
 	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
 	pbr_shader->use();
 
-	pbr_shader->changeVec3(lightposition, "lightPositions[0]");
+	pbr_shader->changeVec3(lightposition, "lightPositions[0]");	//hlavni pozice svetla - slunicko je 0
 	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");
+
+	//osvetleni od strel
+	int count = 0;
+	if(player->shots.size())
+		for(auto s = player->shots.begin();s != player->shots.end();s++)
+		{
+			count++;
+			(*s)->lightShader(pbr_shader, count);
+		}
+	pbr_shader->changeInt(player->shots.size() + 1, "numOfLights");
+
 	pbr_shader->changeVec3(cam->position, "viewPos");
 
 	pbr_shader->texture(wall_texture);
@@ -367,11 +378,12 @@ void World::draw(double dt, bool drawGround)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	mono_shader->use();
-	mono_shader->changeVec3({0.88, 0.094, 0.94}, "color");	//pozdeji custom barva nebo barva teamu
-	for(auto s = player->shots.begin();s != player->shots.end();s++)
-	{
-		(*s)->projectile->draw(mono_shader, cam);
-	}
+	if(player->shots.size())
+		for(auto s = player->shots.begin();s != player->shots.end();s++)
+		{
+			mono_shader->changeVec3((*s)->color, "color");
+			(*s)->projectile->draw(mono_shader, cam);
+		}
 	for(int i = 0; i < POCETPORTALU; i++)
 	{
 		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!

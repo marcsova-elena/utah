@@ -352,6 +352,7 @@ void World::draw(double dt, bool drawGround)
 
 	/* portaly */	/* MUSI SE KRESLIT POSLEDNI */
 	pbr_shader->texture(pFrame_texture);
+	pbr_shader->changeVec2({1, 1}, "uv_repeat");
 
 	for(int i = 0;i < POCETPORTALU;i++)
 	{

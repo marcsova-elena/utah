@@ -221,7 +221,7 @@ void World::draw(double dt, bool drawGround)
 	else
 		lightposition = glm::vec3(sin(angle/2) * lightradius, 10, cos(angle/2)* lightradius);
 
-	lightposition = {0, 50, 0};
+	lightposition = {0, 75, 0};
 
 	angle += dt * 0.5;	//angle += dt * 6.28;
 

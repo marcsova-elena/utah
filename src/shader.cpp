@@ -129,6 +129,11 @@ void Shader::changeInt(int model, char *name)
 	GLint loc = glGetUniformLocation(shader_program, name);
 	glUniform1i(loc, model);
 }
+void Shader::changeBool(bool model, char *name)
+{
+	GLint loc = glGetUniformLocation(shader_program, name);
+	glUniform1i(loc, model);
+}
 void Shader::changeVec2(glm::vec2 vec, char * name)
 {
 	GLint loc = glGetUniformLocation(shader_program, name);

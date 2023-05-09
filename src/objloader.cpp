@@ -67,33 +67,71 @@ ObjLoader::ObjLoader(const char* path) : Group()
 		}
 		if(line[0] == 'f'  && line[1] == ' ')
 		{
-			int offset = 2;
-			for(int i = 0;i < 3;i++)
+			GLint offset = 2; //posun o "f "
+			GLint v[4], t[4], n[4];
+			bool jen3vrcholy = false;
+
+			/* naskenuj celý řádek a zjisti, jestli to má 3 nebo 4 vrcholy*/
+			for (int i = 0; i < 4; i++)
 			{
-				sscanf(line + offset, "%d/%d/%d", &v, &t, &n);
-				vertex_array.push_back(vertex[v - 1].x);
-				vertex_array.push_back(vertex[v - 1].y);
-				vertex_array.push_back(vertex[v - 1].z);
-				vertex_array.push_back(r);
-				vertex_array.push_back(g);
-				vertex_array.push_back(b);
-				vertex_array.push_back(uv[t - 1].x);
-				vertex_array.push_back(uv[t - 1].y);
-				vertex_array.push_back(vnormal[n - 1].x);
-				vertex_array.push_back(vnormal[n - 1].y);
-				vertex_array.push_back(vnormal[n - 1].z);
+				sscanf(line + offset, "%d/%d/%d", &v[i], &t[i], &n[i]);
 
-				index_array.push_back(index);
-				index++;
-
-				for(unsigned int i = offset; i < strlen(line);i++)
+				for(unsigned int j = offset; j <= strlen(line); j++) //posuň se za další mezeru
 				{
+					if(i == 2 && j == strlen(line)) //pokud jsi po 3. vrcholu na konci řádku
+						jen3vrcholy = true;
+
 					if(line[offset] == ' ')
 					{
 						offset++;
 						break;
 					}
 					offset++;
+				}
+			}
+
+			/* načti vrcholy 0, 1, 2 */
+			for(int i = 0; i < 3; i++)
+			{
+				vertex_array.push_back(vertex[v[i] - 1].x);
+				vertex_array.push_back(vertex[v[i] - 1].y);
+				vertex_array.push_back(vertex[v[i] - 1].z);
+				vertex_array.push_back(r);
+				vertex_array.push_back(g);
+				vertex_array.push_back(b);
+				vertex_array.push_back(uv[t[i] - 1].x);
+				vertex_array.push_back(uv[t[i] - 1].y);
+				vertex_array.push_back(vnormal[n[i] - 1].x);
+				vertex_array.push_back(vnormal[n[i] - 1].y);
+				vertex_array.push_back(vnormal[n[i] - 1].z);
+
+				index_array.push_back(index);
+				index++;
+			}
+
+			/* načti vrcholy 0, 2, 3 */
+			if (!jen3vrcholy)
+			{
+				for(int i = 0; i < 4; i++)
+				{
+					vertex_array.push_back(vertex[v[i] - 1].x);
+					vertex_array.push_back(vertex[v[i] - 1].y);
+					vertex_array.push_back(vertex[v[i] - 1].z);
+					vertex_array.push_back(r);
+					vertex_array.push_back(g);
+					vertex_array.push_back(b);
+					vertex_array.push_back(uv[t[i] - 1].x);
+					vertex_array.push_back(uv[t[i] - 1].y);
+					vertex_array.push_back(vnormal[n[i] - 1].x);
+					vertex_array.push_back(vnormal[n[i] - 1].y);
+					vertex_array.push_back(vnormal[n[i] - 1].z);
+
+					index_array.push_back(index);
+					index++;
+
+					/* po vrcholu 0 je na řadě vrchol 2 (přeskakuješ vrchol 1) */
+					if (i == 0)
+						i++;
 				}
 			}
 		}

@@ -6,6 +6,10 @@ layout (location = 1) out vec4 BrightColor;
 in vec2 TexCoords;
 in vec3 WorldPos;
 in vec3 Normal;
+in vec3 fragPos;
+in vec3 viewPosTan;
+in vec3 lightPosTan;
+in mat3 TBN;
 
 // material parameters
 uniform sampler2D albedoMap;
@@ -26,17 +30,18 @@ uniform int numOfLights;
 uniform vec3 viewPos;
 
 uniform vec2 uv_repeat;
+vec2 new_uv;
 uniform bool discardAlpha = false;
 uniform bool doParallaxMap = false;
 
 const float PI = 3.14159265359;
+
 // ----------------------------------------------------------------------------
 // Easy trick to get tangent-normals to world-space to keep PBR code simplified.
 // Don't worry if you don't get what's going on; you generally want to do normal
 // mapping the usual way for performance anways; I do plan make a note of this
 // technique somewhere later in the normal mapping tutorial.
 vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
-
 {
 
 	// number of depth layers
@@ -77,14 +82,14 @@ vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 	return finalTexCoords;
 }
 
-vec3 getNormalFromMap()
+vec3 getNormalFromMap(vec2 new_uv)
 {
-	vec3 tangentNormal = texture(normalMap, TexCoords * uv_repeat).xyz * 2.0 - 1.0;
+    vec3 tangentNormal = texture(normalMap, new_uv).xyz * 2.0 - 1.0;
 
 	vec3 Q1  = dFdx(WorldPos);
 	vec3 Q2  = dFdy(WorldPos);
-	vec2 st1 = dFdx(TexCoords * uv_repeat);
-	vec2 st2 = dFdy(TexCoords * uv_repeat);
+	vec2 st1 = dFdx(new_uv);
+	vec2 st2 = dFdy(new_uv);
 
 	vec3 N   = normalize(Normal);
 	vec3 T  = normalize(Q1*st2.t - Q2*st1.t);
@@ -136,17 +141,27 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0)
 // ----------------------------------------------------------------------------
 void main()
 {
-	//vec3 viewDir = normalize(viewPosTan - frag_pos)
-	//uv_repeat = parallaxMapping(uv_repeat, view)
+    new_uv = TexCoords * uv_repeat;	//nové uv souřadnice
 
-	vec3 albedo     = pow(texture(albedoMap, TexCoords * uv_repeat).rgb, vec3(2.2));
-	float metallic  = texture(metallicMap, TexCoords * uv_repeat).r;
-	float roughness = texture(roughnessMap, TexCoords * uv_repeat).r;
-	float ao        = texture(aoMap, TexCoords * uv_repeat).r;
-	float opacity   = texture(opacityMap, TexCoords * uv_repeat).r;
+    //PARALLAX MAPPING
+	vec3 viewDir = normalize(viewPosTan - fragPos);
+	new_uv = parallaxMapping(new_uv, viewDir);
 
-	vec3 N = getNormalFromMap();
-	vec3 V = normalize(viewPos - WorldPos);
+    if(new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0)
+	    discard;
+
+    vec3 albedo     = pow(texture(albedoMap, TexCoords * new_uv).rgb, vec3(2.2));
+	float metallic  = texture(metallicMap, TexCoords * new_uv).r;
+	float roughness = texture(roughnessMap, TexCoords * new_uv).r;
+	float ao        = texture(aoMap, TexCoords * new_uv).r;
+	float opacity   = texture(opacityMap, TexCoords * new_uv).r;
+
+    //opacity
+	if(discardAlpha && opacity < 0.1)
+	    discard;
+
+    vec3 N = gl_FrontFacing ? getNormalFromMap(new_uv) : -getNormalFromMap(new_uv);
+	vec3 V = normalize(viewPos - fragPos);
 
 	// calculate reflectance at normal incidence; if dia-electric (like plastic) use F0
 	// of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)

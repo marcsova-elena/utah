@@ -57,7 +57,7 @@ World::World(int size) //vytvoř objekty
 									"data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/Metal_006_SD/white.jpg",
 									"data/Metal_006_SD/Metal_006_height.png");
 	flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_basecolor.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg",
-										"data/Fabric_polyester_003_SD/white.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_roughness.jpg",
+										"data/Fabric_polyester_003_SD/black.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_roughness.jpg",
 										"data/Fabric_polyester_003_SD/Fabric_polyester_003_ambientOcclusion.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_opacity.jpg",
 										"data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png");
 
@@ -287,11 +287,12 @@ void World::draw(double dt, bool drawGround)
 	if(drawGround)
 		drawOnlyGround();
 
-	/* borders */			//	TEXTURE + NORMAL + SPECULAR SHADER
+	/* borders */
 	pbr_shader->use();
 
 	pbr_shader->changeVec3(lightposition, "lightPositions[0]");	//hlavni pozice svetla - slunicko je 0
 	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");
+	pbr_shader->changeVec3(cam->position, "viewPos");
 
 	//osvetleni od strel
 	int count = 0;
@@ -304,8 +305,8 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->changeInt(player->shots.size() + 1, "numOfLights");
 
 	pbr_shader->changeVec3(cam->position, "viewPos");
-
-	pbr_shader->texture(wall_texture);
+	pbr_shader->changeBool(true, "doParallaxMap");
+	pbr_shader->texture(wall_texture);	//stena
 
 	pbr_shader->changeVec2({50, 1}, "uv_repeat"); //zmen uv souradnice okraju
 	for (int i = 0; i < 4; i++)

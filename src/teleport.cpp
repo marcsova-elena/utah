@@ -3,7 +3,7 @@
 Teleport::Teleport(int radius, int num) : Group::Group()
 {
 	this->radius = radius;
-	portal_frame = new ObjLoader("data/teleport.obj");	//nacte blender model portalu
+	portal_frame = new ObjLoader("data/blender/teleport.obj");	//nacte blender model portalu
 	portal_gate = new Quad();
 	portal_gate->setPosition(0, radius, 0);
 

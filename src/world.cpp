@@ -39,7 +39,6 @@ World::World(int size) //vytvoř objekty
 	depthBrick_normal = new Texture("data/harshbricks-bl/harshbricks-normal.png", GL_TEXTURE1);
 	depthBrick_depth_map = new Texture("data/harshbricks-bl/harshbricks-height5-16.png", GL_TEXTURE2);
 
-	//žertoňovaTextura = new Texture("data")
 
 	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg",
 								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_roughness.jpg",
@@ -61,8 +60,17 @@ World::World(int size) //vytvoř objekty
 										"data/Fabric_polyester_003_SD/Fabric_polyester_003_ambientOcclusion.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_opacity.jpg",
 										"data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png");
 
-	kamarádŽertoň = new ObjLoader("data/tuxpenguin_v2.obj");
-	kamarádŽertoň->setPosition(glm::vec3(15, 0, 0));
+	kamarádŽertoň = new ObjLoader("data/blender/Tux/tuxpenguin_v2.obj");
+	žertoňovaTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png");
+	žertoňovaNormalTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png");
+	kamarádŽertoň->setPosition(worldSize > 50 ? 30 : 10, 20, 0); //kresli tucnaka na boxbox
+	kamarádŽertoň->setScale(10.0);
+	kamarádŽertoň->shapes[0]->preRender([this](Shader* shader){
+		shader->texture(žertoňovaTextura, "texture_map");
+		//shader->texture(žertoňovaNormalTextura, "normal_map");
+	});
+
+
 
 	//random objekty - shrek
 	shrekHead_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");

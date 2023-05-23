@@ -110,7 +110,12 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 
 void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int mods)
 {
-	world->player->mouseClick(window, button, action, mods);
+	/* když nejsi v tanku, tak nereaguj na stisk myši, jinak jo a střílej
+	 * !! může být problém, že když nejsi v tanku, tak to nereaguje vůbec na kliknutí
+	 * (kdybychom chtěli reakcí na stisk myši dělat i něco jinýho než střely, jako třeba zoomování),
+	 * ale pokud už nebudem dělat žádnou jinou reakci, tak to není problém */
+	if(!world->cam->freecam)
+		world->player->mouseClick(window, button, action, mods);
 }
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)

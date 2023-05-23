@@ -193,7 +193,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
 	//cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
-	cout << "Renderer: NVIDIA GeForce 3080 Ti" << endl;// trošku troll, vždycky 3080
+	cout << "Renderer: NVIDIA GeForce 4090" << endl;// trošku troll, vždycky 4090
 	cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
 	cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
 

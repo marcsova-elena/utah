@@ -14,7 +14,7 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat
 	 * o 45 stupňů (aby u tebe byl roh)
 	 */
 	projectile->rotate(45, 45, yaw);
-	//projectile->setPosition(pos)->setScale(1);
+	projectile->setPosition(pos)->setScale(1);
 
 	//idea - z externiho souboru se nacte, jestli chce hrac pouzivat hranate nebo kulate strely
 	//stejne tak se nacte ze souboru velikost areny, coz bude nastavitelne

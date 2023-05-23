@@ -437,11 +437,8 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 		float scaleFactor = superPower == TLOUSTIK ? tloustikScale : superPower == PRCEK ? prcekScale : 1;
 		if(blenderTank)
 		{
-			/*v našem modelu tanku je hlaveň ve výšce 3.05*/
-			glm::vec3 shift = {sin(glm::radians(turretB->yaw)), 3.05 * scaleFactor, cos(glm::radians(turretB->yaw))};
-
-			shift.x *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
-			shift.z *= tank_bodyB->scale.z * 2 + tank_headB->scale.z;
+			/* shift posouvá počáteční umístění střely na konec hlavně */
+			glm::vec3 shift = {sin(glm::radians(turretB->yaw)) * 11.5, 3.05 * scaleFactor, cos(glm::radians(turretB->yaw)) * 11.5};
 
 			/* první argument je směr, druhej je startovní pozice */
 			shots.push_back(new Projectile({

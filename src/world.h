@@ -49,22 +49,9 @@ public:
 
 	Cubemap* sky_texture;
 
-	Texture* ground_albedo;
-	Texture* ground_normal;
-	Texture* ground_metallic;
-	Texture* ground_roughness;
-	Texture* ground_ao;
-	Texture* ground_opacity;
-
-	Texture* moss_texture;
 	Texture* box_texture;
 	Texture* boxMetal_texture;
-	Texture* brick_normal_texture;
-	Texture* brick_texture;
 	Texture* grass_texture;
-	Texture* depthBrick;
-	Texture* depthBrick_normal;
-	Texture* depthBrick_depth_map;
 	Texture* žertoňovaTextura;
 
 	TexturePack* wall_texture;
@@ -73,6 +60,8 @@ public:
 	TexturePack* pFrame_texture;
 	TexturePack* metal_texture;
 	TexturePack* flagCloth_texture;
+	TexturePack* ground_texture;
+	TexturePack* brick_texture;
 
 	Shader* pbr_shader;	//physically based rendering
 	Shader* light_shader;		//jen stiny, normal

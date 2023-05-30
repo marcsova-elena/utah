@@ -6,16 +6,11 @@ World::World(int size) //vytvoř objekty
 
 	//shadery
 	pbr_shader = new Shader("src/shaders/pbr.vert", "src/shaders/pbr.frag");
-	light_shader = new Shader("src/shaders/shading.vert","src/shaders/shading.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
 	portal_gate_shader = new Shader("src/shaders/shading.vert", "src/shaders/void_shader.frag");
 	pyramid_shader = new Shader("src/shaders/shading.vert", "src/shaders/marble_shader.frag");
 	metallic_shader = new Shader("src/shaders/shading.vert", "src/shaders/metallic_shader.frag");
-	general_shader = new Shader("src/shaders/shading.vert", "src/shaders/general_shader.frag");
-	parallax_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/parallax_box_shader.frag");
-	normal_box_shader = new Shader("src/shaders/shading.vert", "src/shaders/normal_box_shading.frag");
-	opacity_shader = new Shader("src/shaders/shading.vert", "src/shaders/opacity_shader.frag");
 	mono_shader = new Shader("src/shaders/shading.vert", "src/shaders/mono_shader.frag");
 	hud_shader = new Shader("src/shaders/shading.vert", "src/shaders/hud_shader.frag");
 	simplex_shader = new Shader("src/shaders/shading.vert", "src/shaders/simplex_shader.frag");
@@ -503,16 +498,11 @@ World::~World()
 	delete ground_texture;
 	delete brick_texture;
 
-	delete light_shader;
 	delete cubemap_shader;
 	delete png_shader;
 	delete portal_gate_shader;
 	delete pyramid_shader;
 	delete metallic_shader;
-	delete normal_box_shader;
-	delete general_shader;
-	delete parallax_box_shader;
-	delete opacity_shader;
 	delete mono_shader;
 	delete hud_shader;
 	delete simplex_shader;

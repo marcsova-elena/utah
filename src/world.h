@@ -62,16 +62,11 @@ public:
 	TexturePack* brick_texture;
 
 	Shader* pbr_shader;	//physically based rendering
-	Shader* light_shader;		//jen stiny, normal
 	Shader* cubemap_shader;		//shader na cubemapy
-	Shader* png_shader;		//pruhledny shader
 	Shader* portal_gate_shader;		//voidShader, pro portaly
 	Shader* pyramid_shader;	//light_shader + proceduralne generovany mramor
 	Shader* metallic_shader;		//pro box uprostred, texture + specular
-	Shader* normal_box_shader;	//pro brick boxy, texture + moss + normal
-	Shader* general_shader;		//texture + specular + normal
-	Shader* parallax_box_shader;
-	Shader* opacity_shader;	//texture + normal + opacitymap
+	Shader* png_shader;	//tráva
 	Shader* mono_shader; //růžová střela rozmazaná
 	Shader* hud_shader; //hud - minimapa
 	Shader* simplex_shader; //jezirka

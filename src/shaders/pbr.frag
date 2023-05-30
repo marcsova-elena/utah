@@ -3,25 +3,28 @@
 layout (location = 0) out vec4 FragColor;
 layout (location = 1) out vec4 BrightColor;
 
-in vec2 TexCoords;
-in vec3 WorldPos;
+in vec2 TexCoords;	//uv
+in vec3 FragPos;
 in vec3 Normal;
+in vec3 fragPosTan;
+in vec3 viewPosTan;
+in vec3 lightPosTan;
 
-// material parameters
+// material parameters - textures
 uniform sampler2D albedoMap;
 uniform sampler2D normalMap;
 uniform sampler2D metallicMap;
 uniform sampler2D roughnessMap;
 uniform sampler2D aoMap;
 uniform sampler2D opacityMap;
-uniform sampler2D depth_map;
+uniform sampler2D depthMap;
 
-uniform float height_scale = 0.05;
+uniform float height_scale = 0.05;	//for parallax mapping
 
-// lights
+// lights - for iluminance from bullets/other light sources
 uniform vec3 lightPositions[64];
 uniform vec3 lightColors[64];
-uniform int numOfLights;
+uniform int numOfLights;	//amount of light sources other than main
 
 uniform vec3 viewPos;
 
@@ -30,13 +33,9 @@ uniform bool discardAlpha = false;
 uniform bool doParallaxMap = false;
 
 const float PI = 3.14159265359;
-// ----------------------------------------------------------------------------
-// Easy trick to get tangent-normals to world-space to keep PBR code simplified.
-// Don't worry if you don't get what's going on; you generally want to do normal
-// mapping the usual way for performance anways; I do plan make a note of this
-// technique somewhere later in the normal mapping tutorial.
-vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 
+//parallax mapping - makes textures look 3d using a depth map
+vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 {
 
 	// number of depth layers
@@ -51,14 +50,14 @@ vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 
 	// get initial values
 	vec2  currentTexCoords     = uv;
-	float currentDepthMapValue = 1 - texture(depth_map, currentTexCoords).r;
+	float currentDepthMapValue = 1 - texture(depthMap, currentTexCoords).r;
 
 	while(currentLayerDepth < currentDepthMapValue)
 	{
 		// shift texture coordinates along direction of P
 		currentTexCoords -= deltaTexCoords;
 		// get depthmap value at current texture coordinates
-		currentDepthMapValue = 1 - texture(depth_map, currentTexCoords).r;
+		currentDepthMapValue = 1 - texture(depthMap, currentTexCoords).r;
 		// get depth of next layer
 		currentLayerDepth += layerDepth;
 	}
@@ -68,7 +67,7 @@ vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 
 	// get depth after and before collision for linear interpolation
 	float afterDepth  = currentDepthMapValue - currentLayerDepth;
-	float beforeDepth = 1 - texture(depth_map, prevTexCoords).r - currentLayerDepth + layerDepth;
+	float beforeDepth = 1 - texture(depthMap, prevTexCoords).r - currentLayerDepth + layerDepth;
 
 	// interpolation of texture coordinates
 	float weight = afterDepth / (afterDepth - beforeDepth);
@@ -76,15 +75,19 @@ vec2 parallaxMapping(vec2 uv, vec3 viewDir)	//uv = texCoords
 
 	return finalTexCoords;
 }
-
-vec3 getNormalFromMap()
+// ----------------------------------------------------------------------------
+// Easy trick to get tangent-normals to world-space to keep PBR code simplified.
+// Don't worry if you don't get what's going on; you generally want to do normal
+// mapping the usual way for performance anways; I do plan make a note of this
+// technique somewhere later in the normal mapping tutorial.
+vec3 getNormalFromMap(vec2 new_uv)
 {
-	vec3 tangentNormal = texture(normalMap, TexCoords * uv_repeat).xyz * 2.0 - 1.0;
+    vec3 tangentNormal = texture(normalMap, new_uv).xyz * 2.0 - 1.0;
 
-	vec3 Q1  = dFdx(WorldPos);
-	vec3 Q2  = dFdy(WorldPos);
-	vec2 st1 = dFdx(TexCoords * uv_repeat);
-	vec2 st2 = dFdy(TexCoords * uv_repeat);
+    vec3 Q1  = dFdx(FragPos);
+	vec3 Q2  = dFdy(FragPos);
+	vec2 st1 = dFdx(new_uv);
+	vec2 st2 = dFdy(new_uv);
 
 	vec3 N   = normalize(Normal);
 	vec3 T  = normalize(Q1*st2.t - Q2*st1.t);
@@ -136,17 +139,27 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0)
 // ----------------------------------------------------------------------------
 void main()
 {
-	//vec3 viewDir = normalize(viewPosTan - frag_pos)
-	//uv_repeat = parallaxMapping(uv_repeat, view)
+    vec3 viewDir = normalize(viewPosTan - fragPosTan);
+	vec2 new_uv = TexCoords * uv_repeat;	//nové uv souřadnice
 
-	vec3 albedo     = pow(texture(albedoMap, TexCoords * uv_repeat).rgb, vec3(2.2));
-	float metallic  = texture(metallicMap, TexCoords * uv_repeat).r;
-	float roughness = texture(roughnessMap, TexCoords * uv_repeat).r;
-	float ao        = texture(aoMap, TexCoords * uv_repeat).r;
-	float opacity   = texture(opacityMap, TexCoords * uv_repeat).r;
+    //PARALLAX MAPPING
+	new_uv = parallaxMapping(new_uv, viewDir);
 
-	vec3 N = getNormalFromMap();
-	vec3 V = normalize(viewPos - WorldPos);
+    if(new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0)
+	    discard;
+
+    vec3 albedo     = pow(texture(albedoMap, new_uv).rgb, vec3(2.2));
+	float metallic  = texture(metallicMap, new_uv).r;
+	float roughness = texture(roughnessMap, new_uv).r;
+	float ao        = texture(aoMap, new_uv).r;
+	float opacity   = texture(opacityMap, new_uv).r;
+
+    //opacity
+	if(discardAlpha && opacity < 0.1)
+	    discard;
+
+    vec3 N = gl_FrontFacing ? getNormalFromMap(new_uv) : -getNormalFromMap(new_uv);
+	vec3 V = normalize(viewPos - FragPos);
 
 	// calculate reflectance at normal incidence; if dia-electric (like plastic) use F0
 	// of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)
@@ -158,9 +171,9 @@ void main()
 	for(int i = 0; i < numOfLights; ++i)
 	{
 	    // calculate per-light radiance
-		vec3 L = normalize(lightPositions[i] - WorldPos);
+		vec3 L = normalize(lightPositions[i] - FragPos);
 		vec3 H = normalize(V + L);
-		float distance = length(lightPositions[i] - WorldPos);
+		float distance = length(lightPositions[i] - FragPos);
 		float attenuation = 1.0 / (distance * distance);
 		vec3 radiance = lightColors[i] * attenuation * 100;	//100
 

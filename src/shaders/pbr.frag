@@ -145,8 +145,8 @@ void main()
     //PARALLAX MAPPING
 	new_uv = parallaxMapping(new_uv, viewDir);
 
-    /*if(new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0)
-	    discard;*/
+    if(new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0)
+	    discard;
 
     vec3 albedo     = pow(texture(albedoMap, new_uv).rgb, vec3(2.2));
 	float metallic  = texture(metallicMap, new_uv).r;

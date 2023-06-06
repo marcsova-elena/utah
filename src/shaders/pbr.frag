@@ -19,6 +19,10 @@ uniform sampler2D aoMap;
 uniform sampler2D opacityMap;
 uniform sampler2D depthMap;
 
+uniform samplerCube irradianceMap;
+uniform samplerCube prefilterMap;
+uniform sampler2D brdfLUT;
+
 uniform float height_scale = 0.05;	//for parallax mapping
 
 // lights - for iluminance from bullets/other light sources
@@ -137,6 +141,11 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0)
 	return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 // ----------------------------------------------------------------------------
+vec3 fresnelSchlickRoughness(float cosTheta, vec3 F0, float roughness)
+{
+    return F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+// ----------------------------------------------------------------------------
 void main()
 {
     vec3 viewDir = normalize(viewPosTan - fragPosTan);
@@ -160,6 +169,7 @@ void main()
 
     vec3 N = gl_FrontFacing ? getNormalFromMap(new_uv) : -getNormalFromMap(new_uv);
 	vec3 V = normalize(viewPos - FragPos);
+	vec3 R = reflect(-V, N);
 
 	// calculate reflectance at normal incidence; if dia-electric (like plastic) use F0
 	// of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)
@@ -175,7 +185,7 @@ void main()
 		vec3 H = normalize(V + L);
 		float distance = length(lightPositions[i] - FragPos);
 		float attenuation = 1.0 / (distance * distance);
-		vec3 radiance = lightColors[i] * attenuation * 100;	//100
+		vec3 radiance = lightColors[i] * attenuation;	//100
 
         // Cook-Torrance BRDF
 		float NDF = DistributionGGX(N, H, roughness);
@@ -204,17 +214,51 @@ void main()
 		Lo += (kD * albedo / PI + specular) * radiance * NdotL;  // note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
 	}
 
-	// ambient lighting (note that the next IBL tutorial will replace
+    // ambient lighting (we now use IBL as the ambient term)
+	vec3 F = fresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
+
+    vec3 kS = F;
+	vec3 kD = 1.0 - kS;
+	kD *= 1.0 - metallic;
+
+    vec3 irradiance = texture(irradianceMap, N).rgb;
+	vec3 diffuse      = irradiance * albedo;
+
+    // sample both the pre-filter map and the BRDF lut and combine them together as per the Split-Sum approximation to get the IBL specular part.
+	const float MAX_REFLECTION_LOD = 4.0;
+	vec3 prefilteredColor = textureLod(prefilterMap, R,  roughness * MAX_REFLECTION_LOD).rgb;
+
+    prefilteredColor = pow(prefilteredColor, vec3(2.2/1.0));//sdr->hdr
+	prefilteredColor = prefilteredColor / (vec3(1.0) - prefilteredColor);
+
+    vec2 brdf  = texture(brdfLUT, vec2(max(dot(N, V), 0.0), roughness)).rg;
+	vec3 specular = prefilteredColor * (F * brdf.x + brdf.y);
+
+    vec3 ambient = (kD * diffuse + specular) * ao;
+
+    // ambient lighting (note that the next IBL tutorial will replace
 	// this ambient lighting with environment lighting).
-	vec3 ambient = vec3(0.35) * albedo * ao;	//0.03
+	//vec3 ambient = vec3(0.15) * albedo * ao;/* 0.03* */
 
 	vec3 color = ambient + Lo;
+	vec3 hdr_color = color;
 
 	// HDR tonemapping
 	color = color / (color + vec3(1.0));
 	// gamma correct
 	color = pow(color, vec3(1.0/2.2));
 
-	FragColor = vec4(color, 1.0);
-	BrightColor = vec4(0, 0, 0, 1);
+    FragColor = vec4(color, 1.0);
+
+    float brightness = dot(hdr_color, vec3(0.2126, 0.7152, 0.0722));
+
+    // HDR tonemapping
+	hdr_color = hdr_color / (hdr_color + vec3(5.0));
+	// gamma correct
+	hdr_color = pow(hdr_color, vec3(1.0/2.2));
+
+    if(brightness > 1.0)
+	    BrightColor = vec4(hdr_color.rgb, 1.0);
+		else
+		BrightColor = vec4(0, 0, 0, 1);
 }

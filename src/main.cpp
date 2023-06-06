@@ -22,10 +22,13 @@ Shader* screen_shader;
 Shader* blur_shader;
 Shader* blender_shader;
 Shader* lake_shader;
+Shader* irradiance_shader;
+Shader* brdf_shader;
 
 Framebuffer* frame_buffer;
 Framebuffer* hdr_buffer;
 Framebuffer* mirror_buffer;
+Framebuffer* brdf_buffer;
 Framebuffer* lakeBottom_buffer;	//framebuffer, ve kterém se kreslí dno jezírka
 Framebuffer* lakeReflection_buffer;	//framebuffer, ve kterém se kreslí reflekce okolí v jezírku
 Framebuffer* pingpong_buffers[2];	//buffery na několikanásobné rozmazání
@@ -34,6 +37,8 @@ Quad* screen;
 Quad* mirror;
 
 World* world;
+
+Cubemap *prefilterMap, *irradianceMap;
 
 const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna pri spusteni (pokud fullscreen je false)
 const float render_distance = 1000.0f;	//kreslici vzdalenost
@@ -232,10 +237,14 @@ void init()
 	//mirror = new Quad();
 	//mirror->setScale(0.3, 0.3, 1);
 	//mirror->setPosition(0, 1 - 0.3, 0);
+
 	screen_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/screen_shader.frag");
 	blur_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/projectileBlend_shader.frag");
 	blender_shader = new Shader("src/shaders/screen_shader.vert", "src/shaders/blender_shader.frag");
 	lake_shader = new Shader("src/shaders/shading.vert", "src/shaders/lake_shader.frag");
+	brdf_shader = new Shader("src/shaders/brdf.vert", "src/shaders/brdf.frag");
+	irradiance_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/irradiance.frag");
+
 	hdr_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 2);
 	frame_buffer = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE3);
 	//mirror_buffer = new Framebuffer(w_width, w_height);
@@ -244,6 +253,94 @@ void init()
 
 	pingpong_buffers[0] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2, false);
 	pingpong_buffers[1] = new Framebuffer(w_width, w_height, GL_RGBA16F, 1, GL_TEXTURE2, false);
+
+	/* PBR - připravíme view matice pro zachycení projekce na cubemapu okolí. */
+	glm::mat4 captureViews[] =
+	{
+		glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3( 1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+		glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(-1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+		glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3( 0.0f,  1.0f,  0.0f), glm::vec3(0.0f,  0.0f,  1.0f)),
+		glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3( 0.0f, -1.0f,  0.0f), glm::vec3(0.0f,  0.0f, -1.0f)),
+		glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3( 0.0f,  0.0f,  1.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+		glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3( 0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
+	};
+
+	/*
+	 *   PBR - vygenerujeme osvětlovací mapu pro osvětlení difusním IBL. To
+	 *   je vlastně textura vzniklá z obrazu oblohy. Když se podíváme určitým
+	 *   směrem na cubemapu s oblohou, dostaneme barvu pixelu v daném směru.
+	 *   Na libovolný pixel na objektu ale dopadá světlo ne z jednoho pixelu
+	 *   oblohy, ale rovnou ze všech po celé polokouli oblohy. Nejvíce z pixelu
+	 *   kolmo nad plochou objektu, z pixelů stranou pak méně. V osvětlovací
+	 *   mapě si sečteme všechno světlo dopadající na určitý pixel objektu.
+	 */
+
+	irradianceMap = new Cubemap(32, GL_TEXTURE10, GL_LINEAR);
+	Framebuffer capture2(32, 32, 0, 0, 0, true);
+
+	irradiance_shader->use();
+	irradiance_shader->texture(world->sky_texture, "environmentMap");
+	irradiance_shader->changeMat4(glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f), "projection");
+
+	glViewport(0, 0, 32, 32);
+	capture2.bind();
+	for(unsigned int i = 0; i < 6; i++)
+	{
+		irradiance_shader->changeMat4(captureViews[i], "view");
+		capture2.attach(irradianceMap, i, 0);
+		capture2.clear();
+
+		world->skybox->draw(irradiance_shader, NULL);
+	}
+	capture2.unbind();
+
+	/*
+	 *   PBR - odraz okolí, který potřebujeme pro spekulární část IBL, vykreslíme
+	 *   do cubemapy a to pro několik různých úrovních drsnosti materiálu (roughness),
+	 *   pro které jsou postupně více a více rozmazané. Tyto úrovně jsou uloženy v mip
+	 *   mapách.
+	 */
+	Framebuffer capture(512, 512, 0, 0, 0, true);
+	prefilterMap = new Cubemap(512, GL_TEXTURE9);
+
+	Shader* prefilterShader = new Shader("src/shaders/prefilter.vert", "src/shaders/prefilter.frag");
+	prefilterShader->use();
+	prefilterShader->changeMat4(glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f), "projection");
+	prefilterShader->texture(world->sky_texture, "environmentMap");
+
+	capture.bind();
+	unsigned int maxMipLevels = 5;
+	for(unsigned int mip = 0; mip < maxMipLevels; ++mip)
+	{
+		capture.resize(512 >> mip, 512 >> mip);
+		prefilterShader->changeFloat((float)mip / (maxMipLevels - 1), "roughness");
+
+		for(unsigned int i = 0; i < 6; ++i)
+		{
+			prefilterShader->changeMat4(captureViews[i], "view");
+
+			capture.attach(prefilterMap, i, mip);
+			capture.clear();
+
+			world->skybox->draw(prefilterShader, NULL);
+		}
+	}
+	capture.unbind();
+
+	/* PBR - vygenerujeme 2D LUT obsahující výsledky BRDF rovnic. */
+	brdf_buffer = new Framebuffer(512, 512, GL_RG16F, 2, true, GL_TEXTURE8);
+
+	glViewport(0, 0, 512, 512);
+	brdf_buffer->clear();
+
+	brdf_shader->use();
+	screen->draw(brdf_shader, world->cam);
+
+	brdf_buffer->unbind();
+
+	/* Vrátíme normální celoobrazovkový viewport. */
+	glViewport(0, 0, world->cam->width, world->cam->height);
+
 }
 void render(double dt)
 {

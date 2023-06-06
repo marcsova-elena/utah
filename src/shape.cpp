@@ -77,10 +77,13 @@ void Shape::draw(Shader* shader, Camera* cam)
 	shader->use();
 	for(auto &it: prerender_callback) it(shader);
 
-	//zmena promennych v shaderu
-	shader->changeMat4(cam->view,"view");
-	shader->changeMat4(cam->projection,"projection");
-	shader->changeMat4(getMatrix(), "model");
+	if(cam)
+	{
+		//zmena promennych v shaderu
+		shader->changeMat4(cam->view,"view");
+		shader->changeMat4(cam->projection,"projection");
+		shader->changeMat4(getMatrix(), "model");
+	}
 
 	glBindVertexArray(vertex_array_object);	/* aktivace vao */
 

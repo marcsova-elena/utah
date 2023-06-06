@@ -248,7 +248,7 @@ void World::draw(double dt, bool drawGround)
 
 
 
-	/*	PBR SHADER - Physically Based Rendering	*/
+	/* --------------------	PBR SHADER - Physically Based Rendering	-------------------- */
 
 	/* ground */
 	if(drawGround)
@@ -262,6 +262,12 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->changeVec3(lightposition, "lightPositions[0]");	//hlavni pozice svetla - slunicko je 0
 	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");
 	pbr_shader->changeVec3(cam->position, "viewPos");
+
+	/* IBL */
+	pbr_shader->texture(prefilterMap, "prefilterMap");
+	pbr_shader->texture(irradianceMap, "irradianceMap");
+
+	pbr_shader->texture(brdf_buffer->textures[0], "brdfLUT");
 
 	//osvetleni od strel
 	int count = 0;

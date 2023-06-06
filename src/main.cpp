@@ -5,8 +5,7 @@
 
 #include "utils.h"
 #include "sphere.h"
-#include "world.h"	//pyramid.h //texture.h //<glm/glm.hpp> //<glm/ext.hpp>
-#include "framebuffer.h"
+#include "world.h"	//pyramid.h //texture.h //<glm/glm.hpp> //<glm/ext.hpp>s
 
 using namespace std;
 
@@ -28,7 +27,6 @@ Shader* brdf_shader;
 Framebuffer* frame_buffer;
 Framebuffer* hdr_buffer;
 Framebuffer* mirror_buffer;
-Framebuffer* brdf_buffer;
 Framebuffer* lakeBottom_buffer;	//framebuffer, ve kterém se kreslí dno jezírka
 Framebuffer* lakeReflection_buffer;	//framebuffer, ve kterém se kreslí reflekce okolí v jezírku
 Framebuffer* pingpong_buffers[2];	//buffery na několikanásobné rozmazání
@@ -37,8 +35,6 @@ Quad* screen;
 Quad* mirror;
 
 World* world;
-
-Cubemap *prefilterMap, *irradianceMap;
 
 const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna pri spusteni (pokud fullscreen je false)
 const float render_distance = 1000.0f;	//kreslici vzdalenost
@@ -275,7 +271,7 @@ void init()
 	 *   mapě si sečteme všechno světlo dopadající na určitý pixel objektu.
 	 */
 
-	irradianceMap = new Cubemap(32, GL_TEXTURE10, GL_LINEAR);
+	world->irradianceMap = new Cubemap(32, GL_TEXTURE10, GL_LINEAR);
 	Framebuffer capture2(32, 32, 0, 0, 0, true);
 
 	irradiance_shader->use();
@@ -287,7 +283,7 @@ void init()
 	for(unsigned int i = 0; i < 6; i++)
 	{
 		irradiance_shader->changeMat4(captureViews[i], "view");
-		capture2.attach(irradianceMap, i, 0);
+		capture2.attach(world->irradianceMap, i, 0);
 		capture2.clear();
 
 		world->skybox->draw(irradiance_shader, NULL);
@@ -301,7 +297,7 @@ void init()
 	 *   mapách.
 	 */
 	Framebuffer capture(512, 512, 0, 0, 0, true);
-	prefilterMap = new Cubemap(512, GL_TEXTURE9);
+	world->prefilterMap = new Cubemap(512, GL_TEXTURE9);
 
 	Shader* prefilterShader = new Shader("src/shaders/prefilter.vert", "src/shaders/prefilter.frag");
 	prefilterShader->use();
@@ -319,7 +315,7 @@ void init()
 		{
 			prefilterShader->changeMat4(captureViews[i], "view");
 
-			capture.attach(prefilterMap, i, mip);
+			capture.attach(world->prefilterMap, i, mip);
 			capture.clear();
 
 			world->skybox->draw(prefilterShader, NULL);
@@ -328,15 +324,15 @@ void init()
 	capture.unbind();
 
 	/* PBR - vygenerujeme 2D LUT obsahující výsledky BRDF rovnic. */
-	brdf_buffer = new Framebuffer(512, 512, GL_RG16F, 2, true, GL_TEXTURE8);
+	world->brdf_buffer = new Framebuffer(512, 512, GL_RG16F, 2, true, GL_TEXTURE8);
 
 	glViewport(0, 0, 512, 512);
-	brdf_buffer->clear();
+	world->brdf_buffer->clear();
 
 	brdf_shader->use();
 	screen->draw(brdf_shader, world->cam);
 
-	brdf_buffer->unbind();
+	world->brdf_buffer->unbind();
 
 	/* Vrátíme normální celoobrazovkový viewport. */
 	glViewport(0, 0, world->cam->width, world->cam->height);

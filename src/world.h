@@ -12,6 +12,7 @@
 #include "teleport.h"
 #include "flag.h"
 #include "hud.h"
+#include "framebuffer.h"
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -45,8 +46,10 @@ public:
 	Camera* cam;
 	Hud* hud;
 
+	/*IBL*/
+	Framebuffer* brdf_buffer;
 
-	Cubemap* sky_texture;
+	Cubemap* sky_texture, *prefilterMap, *irradianceMap;
 
 	Texture* box_texture;
 	Texture* boxMetal_texture;

@@ -502,6 +502,7 @@ World::~World()
 	delete flagCloth_texture;
 	delete ground_texture;
 	delete brick_texture;
+	delete pebble_texture;
 
 	delete cubemap_shader;
 	delete png_shader;

@@ -157,7 +157,7 @@ void main()
     if(new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0)
 	    discard;
 
-    vec3 albedo     = pow(texture(albedoMap, new_uv).rgb, vec3(2.2));
+    vec3 albedo     = pow(texture(albedoMap, new_uv).rgb, vec3(2.2));	//2.2
 	float metallic  = texture(metallicMap, new_uv).r;
 	float roughness = texture(roughnessMap, new_uv).r;
 	float ao        = texture(aoMap, new_uv).r;
@@ -234,7 +234,7 @@ void main()
     vec2 brdf  = texture(brdfLUT, vec2(max(dot(N, V), 0.0), roughness)).rg;
 	vec3 specular = prefilteredColor * (F * brdf.x + brdf.y);
 
-    vec3 ambient = (kD * diffuse + specular) * ao;
+    vec3 ambient = (kD * diffuse + specular * 0.1) * ao;
 
     // ambient lighting (note that the next IBL tutorial will replace
 	// this ambient lighting with environment lighting).
@@ -243,14 +243,14 @@ void main()
 	vec3 color = ambient + Lo;
 	vec3 hdr_color = color;
 
-	// HDR tonemapping
+    // HDR tonemapping
 	color = color / (color + vec3(1.0));
 	// gamma correct
 	color = pow(color, vec3(1.0/2.2));
 
     FragColor = vec4(color, 1.0);
 
-    float brightness = dot(hdr_color, vec3(0.2126, 0.7152, 0.0722));
+   float brightness = dot(hdr_color, vec3(0.2126, 0.7152, 0.0722));
 
     // HDR tonemapping
 	hdr_color = hdr_color / (hdr_color + vec3(5.0));

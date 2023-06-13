@@ -27,7 +27,7 @@ World::World(int size) //vytvoř objekty
 								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_ambientOcclusion.jpg", "data/white.jpg",
 								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_height.png");
 	tank_texture_light = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
-										 "data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/Metal_006_SD/white.jpg",
+										 "data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/white.jpg",
 										 "data/Metal_006_SD/Metal_006_height.png");
 	//tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
 	pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg",
@@ -35,7 +35,7 @@ World::World(int size) //vytvoř objekty
 									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_ambientOcclusion.jpg", "data/Metal_Hammered_002_SD/white.jpg",
 									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_height.png");
 	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
-									"data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/Metal_006_SD/white.jpg",
+									"data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/white.jpg",
 									"data/Metal_006_SD/Metal_006_height.png");
 	flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_basecolor.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg",
 										"data/Fabric_polyester_003_SD/black.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_roughness.jpg",
@@ -308,24 +308,6 @@ void World::draw(double dt, bool drawGround)
 		}
 	}
 
-	/* vlajky - CLOTH*/
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	pbr_shader->texture(flagCloth_texture);
-
-	pbr_shader->changeVec2({0.1, 0.1}, "uv_repeat");
-	pbr_shader->changeBool(true, "discardAlpha");
-
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		if(player->superPower != NEVIDITELNOST || i != player->flagNum) //vlajka se nekreslí pokud je hráč neviditelný
-			flags[i]->flag_cloth->draw(pbr_shader, cam);
-		//flags[i]->hitbox->draw(metallic_shader, cam);
-	}
-	pbr_shader->changeBool(false, "discardAlpha");
-	glDisable(GL_BLEND);
-
 	/* portaly */
 	pbr_shader->texture(pFrame_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
@@ -349,7 +331,24 @@ void World::draw(double dt, bool drawGround)
 		box[i]->draw(pbr_shader, cam);
 	}
 
+	/* vlajky - CLOTH*/
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	pbr_shader->texture(flagCloth_texture);
+
+	pbr_shader->changeVec2({0.1, 0.1}, "uv_repeat");
+	pbr_shader->changeBool(true, "discardAlpha");
+	//pbr_shader->changeBool(false, "doParallaxMap");
+
+	for(int i = 0;i < POCETVLAJEK;i++)
+	{
+		if(player->superPower != NEVIDITELNOST || i != player->flagNum) //vlajka se nekreslí pokud je hráč neviditelný
+			flags[i]->flag_cloth->draw(pbr_shader, cam);
+		//flags[i]->hitbox->draw(metallic_shader, cam);
+	}
+	pbr_shader->changeBool(false, "discardAlpha");
+	glDisable(GL_BLEND);
 
 	/* kovový věci - odlesk kovu (boxbox, tank, střely, okraj) */		//	BOX SHADER - TEXTURE + NORMAL SHADER
 	metallic_shader->use();

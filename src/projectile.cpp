@@ -38,6 +38,6 @@ void Projectile::lightShader(Shader* shader, int n)	//posila informace pbr shade
 		return;
 
 	shader->changeVec3Array(pos, "lightPositions[%d]", n);
-	shader->changeVec3Array(color, "lightColors[%d]", n);
+	shader->changeVec3Array(lightColor, "lightColors[%d]", n);
 }
 

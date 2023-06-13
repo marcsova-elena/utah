@@ -284,7 +284,6 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->changeInt(player->shots.size() + 1, "numOfLights");
 
 	pbr_shader->changeVec3(cam->position, "viewPos");
-	pbr_shader->changeBool(true, "doParallaxMap");
 	pbr_shader->texture(wall_texture);	//stena
 
 	pbr_shader->changeVec2({50, 1}, "uv_repeat"); //zmen uv souradnice okraju

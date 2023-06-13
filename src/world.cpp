@@ -255,17 +255,21 @@ void World::draw(double dt, bool drawGround)
 	/* --------------------	PBR SHADER - Physically Based Rendering	-------------------- */
 
 	/* ground */
-	if(drawGround)
-		drawOnlyGround();
-
-	/* borders */
 	pbr_shader->use();
 
 	pbr_shader->changeBool(true, "doParallaxMap");
+	//pbr_shader->changeVec3(lightposition, "lightPositions");
+	//pbr_shader->changeVec3({255, 255, 255}, "lightColors");
+	pbr_shader->changeVec2({50,50}, "uv_repeat"); //zmen uv souradnice zeme
+	pbr_shader->changeVec3(cam->position, "viewPos");
+	pbr_shader->texture(ground_texture);
+
+	ground->draw(pbr_shader, cam);
+
+	/* borders */
 
 	pbr_shader->changeVec3(lightposition, "lightPositions[0]");	//hlavni pozice svetla - slunicko je 0
-	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");
-	pbr_shader->changeVec3(cam->position, "viewPos");
+	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");	//barva slunicka
 
 	/* IBL */
 	pbr_shader->texture(prefilterMap, "prefilterMap");
@@ -458,13 +462,12 @@ void World::update(double delta)
 void World::drawOnlyGround()
 {
 	pbr_shader->use();
-
 	pbr_shader->changeBool(true, "doParallaxMap");
 	pbr_shader->changeVec3(lightposition, "lightPositions");
 	pbr_shader->changeVec3({255, 255, 255}, "lightColors");
 	pbr_shader->changeVec2({50,50}, "uv_repeat"); //zmen uv souradnice zeme
 	pbr_shader->changeVec3(cam->position, "viewPos");
-	pbr_shader->texture(ground_texture);
+	pbr_shader->texture(pebble_texture);
 
 	ground->draw(pbr_shader, cam);
 	pbr_shader->changeBool(false, "doParallaxMap");

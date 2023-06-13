@@ -63,6 +63,7 @@ public:
 	TexturePack* flagCloth_texture;
 	TexturePack* ground_texture;
 	TexturePack* brick_texture;
+	TexturePack* pebble_texture;
 
 	Shader* pbr_shader;	//physically based rendering
 	Shader* cubemap_shader;		//shader na cubemapy

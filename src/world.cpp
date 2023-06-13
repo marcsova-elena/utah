@@ -50,6 +50,10 @@ World::World(int size) //vytvoř objekty
 									"data/harshbricks-bl/harshbricks-metalness.png", "data/harshbricks-bl/harshbricks-roughness.png",
 									"data/harshbricks-bl/harshbricks-ao2.png", "data/white.jpg",
 									"data/harshbricks-bl/harshbricks-height5-16.png");
+	pebble_texture = new TexturePack("data/Pebbles/Pebbles_026_basecolor.jpg", "data/Pebbles/Pebbles_026_normal.jpg",
+									 "data/black.jpg", "data/Pebbles/Pebbles_026_roughness.jpg",
+									 "data/Pebbles/Pebbles_026_ambientOcclusion.jpg", "data/white.jpg",
+									 "data/Pebbles/Pebbles_026_height.png");
 
 	kamarádŽertoň = new ObjLoader("data/blender/Tux/tuxpenguin_v2.obj");
 	žertoňovaTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png");

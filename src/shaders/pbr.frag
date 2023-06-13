@@ -259,6 +259,6 @@ void main()
 
     if(brightness > 1.0)
 	    BrightColor = vec4(hdr_color.rgb, 1.0);
-		else
+	else
 		BrightColor = vec4(0, 0, 0, 1);
 }

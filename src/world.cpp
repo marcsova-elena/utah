@@ -322,8 +322,6 @@ void World::draw(double dt, bool drawGround)
 	}
 
 	kamarádŽertoň->draw(pbr_shader, cam);
-
-
 	shrek->draw(pbr_shader, cam);
 
 	/* boxiky */
@@ -339,7 +337,7 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->texture(flagCloth_texture);
 
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
-	//pbr_shader->changeBool(true, "discardAlpha");
+	pbr_shader->changeBool(true, "discardAlpha");
 	//pbr_shader->changeBool(false, "doParallaxMap");
 
 	for(int i = 0;i < POCETVLAJEK;i++)
@@ -360,15 +358,6 @@ void World::draw(double dt, bool drawGround)
 	metallic_shader->texture(boxMetal_texture, "metal_map");
 	metallic_shader->changeVec2({1, 1}, "uv_resize");
 	boxbox->draw(metallic_shader, cam);
-
-	/* vlajky - CLOTH*/
-	/*metallic_shader->texture(flagCloth_texture->albedo, "texture_map");
-
-	for(int i = 0;i < POCETVLAJEK;i++)
-	{
-		if(player->superPower != NEVIDITELNOST || i != player->flagNum) //vlajka se nekreslí pokud je hráč neviditelný
-			flags[i]->flag_cloth->draw(metallic_shader, cam);
-	}*/
 
 	/* střely a portály */
 	glEnable(GL_BLEND);

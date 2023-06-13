@@ -40,8 +40,8 @@ void Cloth::generate()
 			ia[n++] = i + 1 + num_points * j;
 			ia[n++] = i + num_points * (j+1);
 
-			ia[n++] = i + 1 + num_points * j;
 			ia[n++] = i + num_points * (j+1);
+			ia[n++] = i + 1 + num_points * j;
 			ia[n++] = i + 1 + num_points * (j+1);
 		}
 
@@ -77,7 +77,7 @@ void Cloth::write()
 		{
 			POS(points[x][y]->current.x,points[x][y]->current.y,points[x][y]->current.z);
 			COL(r, g, b);
-			UV(x, y);
+			UV((float)x/this->segments, (float)y/this->segments);
 			NORM(0, 1, 0);
 			TAN(0, 0, 1);
 			BITAN(1, 0, 0);

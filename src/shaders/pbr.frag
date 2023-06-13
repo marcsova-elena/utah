@@ -240,7 +240,7 @@ void main()
 	// this ambient lighting with environment lighting).
 	//vec3 ambient = vec3(0.15) * albedo * ao;/* 0.03* */
 
-	vec3 color = ambient + Lo;
+    vec3 color = ambient + Lo;
 	vec3 hdr_color = color;
 
     // HDR tonemapping

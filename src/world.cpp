@@ -46,6 +46,11 @@ World::World(int size) //vytvoř objekty
 									 "data/Ground_Dirt_007_SD/Ground_Dirt_007_ambientOcclusion.jpg", "data/white.jpg",
 									 "data/Ground_Dirt_007_SD/Ground_Dirt_007_height.png");
 
+	groundWet_texture = new TexturePack("data/Ground_Wet_002_SD/Ground_Wet_002_basecolor.jpg", "data/Ground_Wet_002_SD/Ground_Wet_002_normal.jpg",
+									 "data/Ground_Wet_002_SD/Ground_Wet_002_mask.jpg", "data/Ground_Wet_002_SD/Ground_Wet_002_roughness.jpg",
+									 "data/Ground_Wet_002_SD/Ground_Wet_002_ambientOcclusion.jpg", "data/white.jpg",
+									 "data/Ground_Wet_002_SD/Ground_Wet_002_height.png");
+
 	brick_texture = new TexturePack("data/harshbricks-bl/harshbricks-albedo.png", "data/harshbricks-bl/harshbricks-normal.png",
 									"data/harshbricks-bl/harshbricks-metalness.png", "data/harshbricks-bl/harshbricks-roughness.png",
 									"data/harshbricks-bl/harshbricks-ao2.png", "data/white.jpg",
@@ -264,6 +269,7 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->changeVec3(cam->position, "viewPos");
 
 	pbr_shader->texture(ground_texture);
+	//pbr_shader->texture(groundWet_texture);	//pro fajnšmekry
 
 	if(drawGround)
 		ground->draw(pbr_shader, cam);
@@ -503,6 +509,7 @@ World::~World()
 	delete metal_texture;
 	delete flagCloth_texture;
 	delete ground_texture;
+	delete groundWet_texture;
 	delete brick_texture;
 	delete pebble_texture;
 

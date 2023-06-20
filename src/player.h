@@ -31,6 +31,7 @@
 #define NIC 16 /*  You have found the useless flag. Use it wisely. */													//HOTOVO :D
 #define KRIDLA 17 /*  Tank can drive in midair. */
 #define HUBENY 26	/*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
+#define OBRISTRELY 27	/* Makes your projectiles bigger and changes their collision boxes */
 
 //spatny schopnosti
 #define JENVLEVO 18 /*  Can't turn right. */																		    //HOTOVO
@@ -89,7 +90,7 @@ public:
 	bool dropping_flag = false;
 	int flagNum;
 	int superPower = 0; /* číslo tvé superschopnosti (vyber si, kterou chceš mít na začátku, správnej default by měl být 0) */
-	int noPower = 26; /* počet výše definovaných superschopností */
+	int noPower = 27; /* počet výše definovaných superschopností */
 	float tloustikScale = 3; /* kolikrát se zvětšíš, když jseš tlouštík */
 	float prcekScale; /* kolikrát se zmenšíš, když jseš prcek */
 	std::vector<int> droppingFlagID;	/*Vaby se droply vsechny vyhozene vlajky */

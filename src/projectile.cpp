@@ -1,9 +1,10 @@
 #include "projectile.h"
+#include "player.h"
 #include "box.h"
 #include "math.h"
 
 
-Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw)
+Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, Player* player)
 {
 	pos = starting_pos;
 	shot_direct = shot_direction;
@@ -14,7 +15,12 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat
 	 * o 45 stupňů (aby u tebe byl roh)
 	 */
 	projectile->rotate(45, 45, yaw);
-	projectile->setPosition(pos)->setScale(1);
+	if(player->superPower == OBRISTRELY)
+	{
+		projectileSize = {3.0, 3.0, 3.0};
+		pos.y += 4;
+	}
+	projectile->setPosition(pos)->setScale(projectileSize);
 
 	//idea - z externiho souboru se nacte, jestli chce hrac pouzivat hranate nebo kulate strely
 	//stejne tak se nacte ze souboru velikost areny, coz bude nastavitelne

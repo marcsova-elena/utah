@@ -446,7 +446,7 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 											   0,
 											   cos(glm::radians(turretB->yaw))
 										   },
-										   tankB->position + shift, turretB->yaw)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
+										   tankB->position + shift, turretB->yaw, this)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
 		}
 		else
 		{
@@ -461,7 +461,7 @@ void Player::mouseClick(GLFWwindow * window, int button, int action, int mods){
 											   0,
 											   cos(glm::radians(turret->yaw))
 										   },
-										   tank->position + shift, turret->yaw)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
+										   tank->position + shift, turret->yaw, this)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
 		}
 	}
 }

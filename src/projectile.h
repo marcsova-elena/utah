@@ -2,6 +2,7 @@
 #define PROJECTILE_H
 #include "sphere.h"
 #include "box.h"
+
 #include <GL/glew.h>
 #include <glm/ext.hpp>
 
@@ -14,8 +15,9 @@ public:
 	glm::vec3 deltaShot;
 	glm::vec3 color = {0.88, 0.094, 0.94};	//pozdeji team barva nebo neco jineho - meni barvu strely + barvu jejiho light source
 	glm::vec3 lightColor = color * 100;
+	glm::vec3 projectileSize = {1.0, 1.0, 1.0};
 	Box /*Sphere*/ *projectile;
-	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw);
+	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, Player *player);
 
 	bool move(const int world_size, double dt);
 	void lightShader(Shader *shader, int n);

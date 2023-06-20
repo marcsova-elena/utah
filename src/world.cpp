@@ -258,10 +258,11 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->use();
 
 	pbr_shader->changeBool(true, "doParallaxMap");
-	//pbr_shader->changeVec3(lightposition, "lightPositions");
-	//pbr_shader->changeVec3({255, 255, 255}, "lightColors");
+	pbr_shader->changeVec3(lightposition, "lightPositions");
+	pbr_shader->changeVec3({255, 255, 255}, "lightColors");
 	pbr_shader->changeVec2({50,50}, "uv_repeat"); //zmen uv souradnice zeme
 	pbr_shader->changeVec3(cam->position, "viewPos");
+
 	pbr_shader->texture(ground_texture);
 
 	ground->draw(pbr_shader, cam);

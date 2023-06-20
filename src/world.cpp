@@ -265,7 +265,8 @@ void World::draw(double dt, bool drawGround)
 
 	pbr_shader->texture(ground_texture);
 
-	ground->draw(pbr_shader, cam);
+	if(drawGround)
+		ground->draw(pbr_shader, cam);
 
 	/* borders */
 

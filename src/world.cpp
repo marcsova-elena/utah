@@ -262,6 +262,7 @@ void World::draw(double dt, bool drawGround)
 	/* ground */
 	pbr_shader->use();
 
+	pbr_shader->changeBool(false, "discardEdges"); //kresli okraje, ať nevzniká díra na konci arény
 	pbr_shader->changeBool(true, "doParallaxMap");
 	pbr_shader->changeVec3(lightposition, "lightPositions");
 	pbr_shader->changeVec3({255, 255, 255}, "lightColors");

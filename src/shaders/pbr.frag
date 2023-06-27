@@ -35,6 +35,7 @@ uniform vec3 viewPos;
 uniform vec2 uv_repeat;
 uniform bool discardAlpha = false;
 uniform bool doParallaxMap = false;
+uniform bool discardEdges = false;
 
 const float PI = 3.14159265359;
 
@@ -154,7 +155,7 @@ void main()
     //PARALLAX MAPPING
 	new_uv = parallaxMapping(new_uv, viewDir);
 
-    if(new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0)
+	if(discardEdges && (new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0))
 	    discard;
 
     vec3 albedo     = pow(texture(albedoMap, new_uv).rgb, vec3(2.2));	//2.2

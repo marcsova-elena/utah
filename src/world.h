@@ -80,14 +80,12 @@ public:
 
 	/* Objekty z blenderu */
 	ObjLoader* shrek;
-	Texture* shrekHead_texture;
-	Texture* shrekBody_texture;
-	Texture* shrekHead_normalTexture;
-	Texture* shrekBody_normalTexture;
+	TexturePack* shrekHead_texture;
+	TexturePack* shrekBody_texture;
 
 	ObjLoader* kamarádŽertoň;
-	Texture* žertoňovaTextura;
-	Texture* žertoňovaNormalTextura;
+	TexturePack* žertoňovaTextura;
+
 
 	int worldSize, emptyDistance;
 	float angle = 0;

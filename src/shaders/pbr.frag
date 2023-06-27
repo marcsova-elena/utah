@@ -34,7 +34,7 @@ uniform vec3 viewPos;
 
 uniform vec2 uv_repeat;
 uniform bool discardAlpha = false;
-uniform bool doParallaxMap = false;
+uniform bool doParallaxMap = true;
 uniform bool discardEdges = false;
 
 const float PI = 3.14159265359;
@@ -152,8 +152,9 @@ void main()
     vec3 viewDir = normalize(viewPosTan - fragPosTan);
 	vec2 new_uv = TexCoords * uv_repeat;	//nové uv souřadnice
 
-    //PARALLAX MAPPING
-	new_uv = parallaxMapping(new_uv, viewDir);
+	//PARALLAX MAPPING
+	if(doParallaxMap)
+		new_uv = parallaxMapping(new_uv, viewDir);
 
 	if(discardEdges && (new_uv.x > uv_repeat.x || new_uv.y > uv_repeat.y || new_uv.x < 0.0 || new_uv.y < 0.0))
 	    discard;

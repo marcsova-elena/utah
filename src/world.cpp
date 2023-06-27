@@ -60,28 +60,46 @@ World::World(int size) //vytvoř objekty
 									 "data/Pebbles/Pebbles_026_ambientOcclusion.jpg", "data/white.jpg",
 									 "data/Pebbles/Pebbles_026_height.png");
 
+	/* objloader kraviny */
+	žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png",
+									   "data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png",
+									   "data/blender/Tux/tuxpenguin_v2_Material.001_Metallic.png",
+									   "data/blender/Tux/tuxpenguin_v2_Material.001_Roughness.png",
+									   "data/white.jpg",
+									   "data/white.jpg",
+									   "data/blender/Tux/tuxpenguin_v2_Material.001_Height.png");
+
+	shrekHead_texture = new TexturePack("data/blender/shrek/textures/ShrekHead_Col.png",
+										"data/blender/shrek/textures/ShrekHead_Nrm.png",
+										"data/black.jpg",
+										"data/white.jpg",
+										"data/white.jpg",
+										"data/white.jpg",
+										"data/white.jpg");
+
+	shrekBody_texture = new TexturePack("data/blender/shrek/textures/ShrekBody_Col.png",
+										"data/blender/shrek/textures/ShrekBody_Nrm.png",
+										"data/black.jpg",
+										"data/white.jpg",
+										"data/white.jpg",
+										"data/white.jpg",
+										"data/black.jpg");
+
 	kamarádŽertoň = new ObjLoader("data/blender/Tux/tuxpenguin_v2.obj");
-	žertoňovaTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png");
-	žertoňovaNormalTextura = new Texture("data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png");
 	kamarádŽertoň->setPosition(worldSize > 50 ? 30 : 10, 20, 0); //kresli tucnaka na boxbox
 	kamarádŽertoň->setScale(10.0);
 	kamarádŽertoň->shapes[0]->preRender([this](Shader* shader){
-		shader->texture(žertoňovaTextura, "texture_map");
-		//shader->texture(žertoňovaNormalTextura, "normal_map");
+		shader->texture(žertoňovaTextura);
 	});
-
-	//random objekty - shrek
-	shrekHead_texture = new Texture("data/blender/shrek/textures/ShrekHead_Col.png");
-	shrekBody_texture = new Texture("data/blender/shrek/textures/ShrekBody_Col.png");
 
 	shrek = new ObjLoader("data/blender/shrek/source/Shrek 2_0.obj");
 	shrek->setPosition(-15, 0, 0);
 	shrek->setScale(1/4.0);
 	shrek->shapes[2]->preRender([this](Shader* shader){
-		shader->texture(shrekHead_texture, "texture_map");
+		shader->texture(shrekHead_texture);
 	});
 	shrek->shapes[3]->preRender([this](Shader* shader){
-		shader->texture(shrekBody_texture, "texture_map");
+		shader->texture(shrekBody_texture);
 	});
 
 	cam = new Camera(0, 5, 0);
@@ -319,7 +337,7 @@ void World::draw(double dt, bool drawGround)
 		if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
 		{
 			flags[i]->flag_pole->draw(pbr_shader, cam);
-			flags[i]->flag_sphere->draw(pbr_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
+			//flags[i]->flag_sphere->draw(pbr_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
 			//flags[i]->hitbox->draw(metallic_shader, cam);
 		}
 	}
@@ -333,8 +351,11 @@ void World::draw(double dt, bool drawGround)
 		portals[i]->portal_frame->draw(pbr_shader, cam);
 	}
 
+	/* objekty z objectloaderu - tux, shrek */
+	pbr_shader->changeBool(false, "doParallaxMap");
 	kamarádŽertoň->draw(pbr_shader, cam);
 	shrek->draw(pbr_shader, cam);
+	pbr_shader->changeBool(true, "doParallaxMap");
 
 	/* boxiky */
 	pbr_shader->texture(brick_texture);
@@ -513,6 +534,10 @@ World::~World()
 	delete groundWet_texture;
 	delete brick_texture;
 	delete pebble_texture;
+
+	delete žertoňovaTextura;
+	delete shrekHead_texture;
+	delete shrekBody_texture;
 
 	delete cubemap_shader;
 	delete png_shader;

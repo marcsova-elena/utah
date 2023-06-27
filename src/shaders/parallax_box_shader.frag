@@ -35,6 +35,7 @@ uniform sampler2D normal_map;
 uniform sampler2D depth_map;
 
 uniform float height_scale = 0.05;
+uniform bool discardEdges = false;
 
 vec4 texture_color;
 
@@ -91,7 +92,14 @@ void main()
     //prepocitani vysky pixelu -> height map	//PARALAX MAPPING
 	new_uv = parallaxMapping(new_uv, viewDir);
 
-    //prepocitani normal -> normal map
+	if(discardEdges && (new_uv.x > uv_resize.x || new_uv.x < 0 || new_uv.y > uv_resize.y || new_uv.y < 0))
+		discard;
+
+	/* nekresli podlahu */
+	if(normal.g < 0 && normal.g > - 2)
+		discard;
+
+	//prepocitani normal -> normal map
 	texture_color = texture(normal_map, new_uv);
 	normal2 = vec3(texture_color * 2 - 1);
 	normal2 = normalize(normal2);
@@ -110,12 +118,8 @@ void main()
 
     vec3 result = ambient + diffuse + specular;
 
-	/* nekresli podlahu */
-	if(normal.g < 0 && normal.g > - 2)
-		discard;
 
-	if(new_uv.x > uv_resize.x || new_uv.y > uv_resize.y || new_uv.x < 0.0 || new_uv.y < 0.0)
-		discard;
+
 
 	FragColor = vec4(result, 1.0);
 	BrightColor = vec4(0, 0, 0, 1);

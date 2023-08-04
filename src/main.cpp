@@ -597,8 +597,6 @@ int main()
  *		hlavní menu
  *		jezírka (hloubka)
  *		config file
- *		pohled pod jezirka male kaminky
- *		discard alpha a parallax mapping v pbr
  *
  *
  * bugs:

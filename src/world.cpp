@@ -26,7 +26,7 @@ World::World(int size) //vytvoř objekty
 								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_roughness.jpg",
 								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_ambientOcclusion.jpg", "data/white.jpg",
 								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_height.png");
-	tank_texture_light = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
+	tank_texture_red = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
 										 "data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/white.jpg",
 										 "data/Metal_006_SD/Metal_006_height.png");
 	//tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
@@ -325,7 +325,7 @@ void World::draw(double dt, bool drawGround)
 	}
 
 	/* tank světlej x tmavej */
-	pbr_shader->texture(tank_texture_light);
+	pbr_shader->texture(tank_texture_red);
 //	pbr_shader->texture(tank_texture_dark);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
 	player->draw(pbr_shader, cam);
@@ -525,7 +525,7 @@ World::~World()
 	delete box_texture;
 	delete boxMetal_texture;
 	delete grass_texture;
-	delete tank_texture_light;
+	delete tank_texture_red;
 	delete tank_texture_dark;
 	delete pFrame_texture;
 	delete metal_texture;

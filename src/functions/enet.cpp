@@ -1,0 +1,47 @@
+#include "enet.h"
+
+#include <stdio.h>
+#include <sys/select.h>
+
+void cleanup(ENetHost* client)
+{
+	enet_host_flush(client);
+	enet_host_destroy(client);
+	atexit (enet_deinitialize);
+}
+int keyboard_event()	//checks whether a keyboard bttn was pressed
+{
+	struct timeval tv;
+	fd_set fds;
+	tv.tv_sec = 0;
+	tv.tv_usec = 0;
+	FD_ZERO(&fds);
+	FD_SET(STDIN_FILENO, &fds); //STDIN_FILENO is 0
+	select(STDIN_FILENO+1, &fds, NULL, NULL, &tv);
+	return FD_ISSET(STDIN_FILENO, &fds);
+}
+void send_packet(char message[], int size, ENetPeer *peer)	/* Posilani packetu */
+{
+	ENetPacket *packet = enet_packet_create (message,
+											  size,
+											  ENET_PACKET_FLAG_RELIABLE);
+	enet_peer_send(peer, 0, packet);	/* Send the packet to the peer over channel id 0. */
+}
+ENetHost* initialization()	/* Initializace klienta */
+{
+	ENetHost* client;
+	if(enet_initialize() != 0)
+		printf("An error occurred while initializing ENet\n");
+	client = enet_host_create(NULL,	/* vytvoří host klienta */
+							  1,	/* dovoli jen jednu outgoing connection */
+							  2,	/* povoli az dva kanaly, 0 a 1 */
+							  0		/* ocekava jakykoliv mnozstvi prichoziho bandwidthu */,
+							  0		/* ocekava jakykoliv mnozstvi odchoziho bandwidthu */);
+	//Kdyby byl problem s klientem, vypise chybovou radku
+	if(client == NULL)
+	{
+		printf("An error occurred while trying to create an ENet client host\n");
+		exit(EXIT_FAILURE);
+	}
+	return client;
+}

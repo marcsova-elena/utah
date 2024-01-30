@@ -590,7 +590,10 @@ int main()
 				break;
 			}
 		}
-		sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
+		if(world->player->blenderTank)	//pokud hrac pouziva blender model
+			sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
+		else
+			sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
 		send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
 
 		// process input

@@ -2,13 +2,13 @@ ifeq ($(OS),Windows_NT)
 	DIR_SEP = \\
 	MKDIR = @mkdir
 	LFLAGS = -L.\\lib-mingw32 -lglew32 -lglfw3
-	LFLAGS2 = -lopengl32
+	LFLAGS2 = -lopengl32 -lenet
 	CFLAGS = -std=c++17 -O0 -ggdb -Iinclude -Iinclude\\glm
 else
 	DIR_SEP = /
 	MKDIR = @mkdir -p
 	LFLAGS =  -L /usr/lib/x86_64-linux-gnu
-	LFLAGS2 = -lglfw -lGL -lGLEW
+	LFLAGS2 = -lglfw -lGL -lGLEW -lenet
 	CFLAGS = -std=c++17 -O0 -ggdb -Iinclude/glm
 endif
 

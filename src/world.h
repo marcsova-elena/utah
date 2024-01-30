@@ -56,7 +56,7 @@ public:
 	Texture* grass_texture;
 
 	TexturePack* wall_texture;
-	TexturePack* tank_texture_light;
+	TexturePack* tank_texture_red;
 	TexturePack* tank_texture_dark;
 	TexturePack* pFrame_texture;
 	TexturePack* metal_texture;

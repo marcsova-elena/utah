@@ -6,6 +6,7 @@
 #include "utils.h"
 #include "sphere.h"
 #include "world.h"	//pyramid.h //texture.h //<glm/glm.hpp> //<glm/ext.hpp>s
+#include "enet.h"
 
 using namespace std;
 
@@ -221,6 +222,8 @@ void drawScene(double dt, bool drawGround = true)
 
 void init()
 {
+	initialization();	//enet initialization
+
 	/* Zapneme Z-buffer */
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
@@ -529,13 +532,67 @@ int main()
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
+	/* --- Internetové věci --- */
+	ENetHost* client = initialization();
+
+	/* Pripojeni se na server */
+	ENetAddress address;
+	const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
+	ENetEvent event;
+	ENetPeer *peer;
+	enet_address_set_host(&address, addressName);
+	address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
+	/* Initiate the connection, allocating the two channels 0 and 1. */
+	peer = enet_host_connect(client, &address, 2, 0);
+	if(peer == NULL)
+	{
+		printf("No available peers for initiating an ENet connection\n");
+		exit(EXIT_FAILURE);
+	}
+	/* Pokud se server po 5 sekundach nepripoji nebo nastane disconnect event */
+	if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
+	{
+		enet_peer_reset(peer);
+		char succeed_msg[50];
+		sprintf(succeed_msg, "Connection to %s failed.", addressName);
+		puts(succeed_msg);
+		cleanup(client);
+		return 0;
+	}
+	/* Jinak se pocitac pripojil na server a muze se dal pokracovat */
+	//Posilani potvrzujici zpravy
+	char succeed_msg[50];
+	sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
+	puts(succeed_msg);
+
 	/* Hlavní smyčka */
 	double old_time = glfwGetTime();
 	double total_time = 0;
 	int ticks = 0;
 	double max_delta = 0;
+	char player_info[250];	//informace o hraci - x, y, z atd
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
 	{
+		while(enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
+		{
+			switch(event.type)
+			{
+			case ENET_EVENT_TYPE_RECEIVE:
+				printf("A packet of length %u containing %s was received from %s on channel %u.\n",
+						event.packet->dataLength,
+						event.packet->data,
+						event.peer->data,
+						event.channelID);
+				enet_packet_destroy (event.packet);	/* Clean up the packet now that we're done using it. */
+				break;
+			case ENET_EVENT_TYPE_DISCONNECT:
+				puts("Disconnection succeeded.");
+				break;
+			}
+		}
+		sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
+		send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
+
 		// process input
 		glfwPollEvents();
 
@@ -574,6 +631,7 @@ int main()
 
 	glfw_window = NULL;
 	delete world;
+	cleanup(client);	//internetový cleanup
 
 	glfwTerminate();
 

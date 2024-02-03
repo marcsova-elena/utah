@@ -43,7 +43,13 @@ const float render_distance = 1000.0f;	//kreslici vzdalenost
 double delta = 0;
 bool shownColorBuffer = 0;
 
+/* --- Internetové proměnné --- */
 bool connected = true;  //temp, aby slo zatim debugovat i offline
+ENetHost* client = initialization();
+ENetAddress address;
+const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
+ENetEvent event;
+ENetPeer *peer;
 
 void glfw_error_callback(int error, const char * description)
 {
@@ -224,8 +230,6 @@ void drawScene(double dt, bool drawGround = true)
 
 void init()
 {
-	initialization();	//enet initialization
-
 	/* Zapneme Z-buffer */
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
@@ -532,19 +536,12 @@ int main()
 
     glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
-	/* --- Internetové věci --- */
-	ENetHost* client = initialization();
-
 	/* Pripojeni se na server */
-	ENetAddress address;
-	const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
-	ENetEvent event;
-	ENetPeer *peer;
 	enet_address_set_host(&address, addressName);
-	address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
+    address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
 	/* Initiate the connection, allocating the two channels 0 and 1. */
 	peer = enet_host_connect(client, &address, 2, 0);
-	if(peer == NULL)
+    if(peer == NULL)    //chybová hláška
 	{
 		printf("No available peers for initiating an ENet connection\n");
 		exit(EXIT_FAILURE);
@@ -592,7 +589,7 @@ int main()
 				break;
 			}
 		}
-        if(connected)
+        if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
         {
             if(world->player->blenderTank)	//pokud hrac pouziva blender model
                 sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
@@ -634,15 +631,12 @@ int main()
 		}
 	}
 
-
+    /* Clean up */
 	glfwDestroyWindow(glfw_window);
-
 	glfw_window = NULL;
 	delete world;
 	cleanup(client);	//internetový cleanup
-
 	glfwTerminate();
-
 	cout << "Finished." << endl;
 	return 0;
 }

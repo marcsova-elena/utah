@@ -668,15 +668,13 @@ int main()
  *
  * bugs:
  *
- *		narážení tankem do rohů budov
+ *		narážení tankem do rohů budov -> update : kolize nefunkční jen při nízkých fps - jak světa tak krychlí
  *
  *		při malé velikosti střel lze "prostřelit" zdi arény - easy fix
  *
  *		když skočíš na vršek hranice arény, tak můžeš vyjet
  *
  *		strileni skrz portal
- *
- *		zmenit kolizi se stenami sveta
  *
  *		když hráč ovláda kameru, může střílet - easy fix
  *

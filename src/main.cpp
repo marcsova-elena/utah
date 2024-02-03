@@ -43,6 +43,8 @@ const float render_distance = 1000.0f;	//kreslici vzdalenost
 double delta = 0;
 bool shownColorBuffer = 0;
 
+bool connected = true;  //temp, aby slo zatim debugovat i offline
+
 void glfw_error_callback(int error, const char * description)
 {
 	cout << "GLFW error " << error << ": " << description << endl;
@@ -526,11 +528,9 @@ int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
 
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    init();
 
-	init();
-
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
+    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	/* --- Internetové věci --- */
 	ENetHost* client = initialization();
@@ -550,20 +550,22 @@ int main()
 		exit(EXIT_FAILURE);
 	}
 	/* Pokud se server po 5 sekundach nepripoji nebo nastane disconnect event */
+    char succeed_msg[50];
 	if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
 	{
 		enet_peer_reset(peer);
-		char succeed_msg[50];
 		sprintf(succeed_msg, "Connection to %s failed.", addressName);
 		puts(succeed_msg);
 		cleanup(client);
-		return 0;
+        connected = false;
 	}
 	/* Jinak se pocitac pripojil na server a muze se dal pokracovat */
 	//Posilani potvrzujici zpravy
-	char succeed_msg[50];
-	sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
-	puts(succeed_msg);
+    else    //connected je automaticky true
+    {
+        sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
+        puts(succeed_msg);
+    }
 
 	/* Hlavní smyčka */
 	double old_time = glfwGetTime();
@@ -572,8 +574,8 @@ int main()
 	double max_delta = 0;
 	char player_info[250];	//informace o hraci - x, y, z atd
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
-	{
-		while(enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
+    {
+        while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
 		{
 			switch(event.type)
 			{
@@ -590,11 +592,14 @@ int main()
 				break;
 			}
 		}
-		if(world->player->blenderTank)	//pokud hrac pouziva blender model
-			sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
-		else
-			sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
-		send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
+        if(connected)
+        {
+            if(world->player->blenderTank)	//pokud hrac pouziva blender model
+                sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
+            else
+                sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
+            send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
+        }
 
 		// process input
 		glfwPollEvents();

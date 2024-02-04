@@ -2,6 +2,8 @@
 #define TEXTURE_H
 
 #include <GL/glew.h>
+#include <cstring>
+#include <string>
 #include "stb_image.h"
 
 class Texture
@@ -30,18 +32,31 @@ struct TexturePack
 	Texture* opacity;
 	Texture* depth;
 
-	TexturePack(const char* albedo_path, const char* normal_path,
-				const char* metallic_path, const char* roughness_path,
-				const char* ao_path, const char* opacity_path, const char* depth_path)
-	{
-		albedo = new Texture(albedo_path);
-		normal = new Texture(normal_path, GL_TEXTURE1);
-		metallic = new Texture(metallic_path, GL_TEXTURE2);
-		roughness = new Texture(roughness_path, GL_TEXTURE3);
-		ao = new Texture(ao_path, GL_TEXTURE4);
-		opacity = new Texture(opacity_path, GL_TEXTURE5);
-		depth = new Texture(depth_path, GL_TEXTURE6);
-	}
+    TexturePack(const char* path, bool hasOpacity = false, bool hasAo = true)   //bere cestu ke slozce s texturami
+    {
+        //nový string, do kterého se zkopíruje path (ta je const)
+        std::string basePath(path);
+
+        albedo = new Texture((basePath + "albedo.jpg").c_str());    //.cstr() vraci misto stringu const char*
+        normal = new Texture((basePath + "normal.jpg").c_str());
+        metallic = new Texture((basePath + "metallic.jpg").c_str());
+        roughness = new Texture((basePath + "roughness.jpg").c_str());
+        if(hasAo) ao = new Texture((basePath + "ao.jpg").c_str());
+        else ao = new Texture("data/black.jpg");
+        if(hasOpacity) opacity = new Texture((basePath + "opacity.jpg").c_str());
+        else opacity = new Texture("data/white.jpg");
+        depth = new Texture((basePath + "height.png").c_str());
+    }
+    ~TexturePack()
+    {
+        delete albedo;
+        delete normal;
+        delete metallic;
+        delete roughness;
+        delete ao;
+        delete opacity;
+        delete depth;
+    }
 };
 
 #endif // TEXTURE_H

@@ -21,31 +21,12 @@ World::World(int size) //vytvoř objekty
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 
-
-	wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_basecolor.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_normal.jpg",
-								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_metallic.jpg", "data/Concrete_Wall_008_SD/Concrete_Wall_008_roughness.jpg",
-								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_ambientOcclusion.jpg", "data/white.jpg",
-								   "data/Concrete_Wall_008_SD/Concrete_Wall_008_height.png");
-	tank_texture_red = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
-										 "data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/white.jpg",
-										 "data/Metal_006_SD/Metal_006_height.png");
-	//tank_texture_dark = new TexturePack("data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Color.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_Metalness.jpg", "data/PaintedMetal007_2K-JPG/PaintedMetal007_2K_NormalGL.jpg");
-	pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_basecolor.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_normal.jpg",
-									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_metallic.jpg", "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_roughness.jpg",
-									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_ambientOcclusion.jpg", "data/Metal_Hammered_002_SD/white.jpg",
-									 "data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_height.png");
-	metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_basecolor.jpg", "data/Metal_006_SD/Metal_006_normal.jpg", "data/Metal_006_SD/Metal_006_metallic.jpg",
-									"data/Metal_006_SD/Metal_006_roughness.jpg", "data/Metal_006_SD/Metal_006_ambientOcclusion.jpg", "data/white.jpg",
-									"data/Metal_006_SD/Metal_006_height.png");
-	flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_basecolor.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_normal.jpg",
-										"data/Fabric_polyester_003_SD/black.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_roughness.jpg",
-										"data/Fabric_polyester_003_SD/Fabric_polyester_003_ambientOcclusion.jpg", "data/Fabric_polyester_003_SD/Fabric_polyester_003_opacity.jpg",
-										"data/Fabric_polyester_003_SD/Fabric_polyester_003_height.png");
-	ground_texture = new TexturePack("data/Ground_Dirt_007_SD/Ground_Dirt_007_basecolor.jpg", "data/Ground_Dirt_007_SD/Ground_Dirt_007_normal.jpg",
-									 "data/black.jpg", "data/Ground_Dirt_007_SD/Ground_Dirt_007_roughness.jpg",
-									 "data/Ground_Dirt_007_SD/Ground_Dirt_007_ambientOcclusion.jpg", "data/white.jpg",
-									 "data/Ground_Dirt_007_SD/Ground_Dirt_007_height.png");
-
+    wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_");
+    pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_");
+    metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_");
+    flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_", true);
+    ground_texture = new TexturePack("data/Ground_Dirt_007_SD/Ground_Dirt_007_", false, false);
+    groundWet_texture = new TexturePack("data/Ground_Wet_002_SD/Ground_Wet_002_");
 	groundWet_texture = new TexturePack("data/Ground_Wet_002_SD/Ground_Wet_002_basecolor.jpg", "data/Ground_Wet_002_SD/Ground_Wet_002_normal.jpg",
 									 "data/Ground_Wet_002_SD/Ground_Wet_002_mask.jpg", "data/Ground_Wet_002_SD/Ground_Wet_002_roughness.jpg",
 									 "data/Ground_Wet_002_SD/Ground_Wet_002_ambientOcclusion.jpg", "data/white.jpg",
@@ -60,7 +41,7 @@ World::World(int size) //vytvoř objekty
 									 "data/Pebbles/Pebbles_026_ambientOcclusion.jpg", "data/white.jpg",
 									 "data/Pebbles/Pebbles_026_height.png");
 
-	/* objloader kraviny */
+    /* objloader objekty (3d modely) */
 	žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png",
 									   "data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png",
 									   "data/blender/Tux/tuxpenguin_v2_Material.001_Metallic.png",
@@ -325,8 +306,7 @@ void World::draw(double dt, bool drawGround)
 	}
 
 	/* tank světlej x tmavej */
-	pbr_shader->texture(tank_texture_red);
-//	pbr_shader->texture(tank_texture_dark);
+    pbr_shader->texture(metal_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
 	player->draw(pbr_shader, cam);
 

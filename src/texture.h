@@ -32,18 +32,21 @@ struct TexturePack
 	Texture* opacity;
 	Texture* depth;
 
-    TexturePack(const char* path, bool hasOpacity = false, bool hasAo = true)   //bere cestu ke slozce s texturami
+    TexturePack(const char* path, bool hasOpacity = false, bool hasMetallic = true, bool jpg = true)   //bere cestu ke slozce s texturami
     {
         //nový string, do kterého se zkopíruje path (ta je const)
         std::string basePath(path);
+        std::string extension;
+        if(jpg) extension = ".jpg";
+        else extension = ".png";
 
-        albedo = new Texture((basePath + "albedo.jpg").c_str());    //.cstr() vraci misto stringu const char*
-        normal = new Texture((basePath + "normal.jpg").c_str());
-        metallic = new Texture((basePath + "metallic.jpg").c_str());
-        roughness = new Texture((basePath + "roughness.jpg").c_str());
-        if(hasAo) ao = new Texture((basePath + "ao.jpg").c_str());
-        else ao = new Texture("data/black.jpg");
-        if(hasOpacity) opacity = new Texture((basePath + "opacity.jpg").c_str());
+        albedo = new Texture((basePath + "basecolor" + extension).c_str());    //.cstr() vraci misto stringu const char*
+        normal = new Texture((basePath + "normal" + extension).c_str());
+        if(hasMetallic) metallic = new Texture((basePath + "metallic" + extension).c_str());
+        else metallic = new Texture("data/black.jpg");
+        roughness = new Texture((basePath + "roughness" + extension).c_str());
+        ao = new Texture((basePath + "ambientOcclusion" + extension).c_str());
+        if(hasOpacity) opacity = new Texture((basePath + "opacity" + extension).c_str());
         else opacity = new Texture("data/white.jpg");
         depth = new Texture((basePath + "height.png").c_str());
     }

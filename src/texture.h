@@ -41,14 +41,14 @@ struct TexturePack
         else extension = ".png";
 
         albedo = new Texture((basePath + "basecolor" + extension).c_str());    //.cstr() vraci misto stringu const char*
-        normal = new Texture((basePath + "normal" + extension).c_str());
-        if(hasMetallic) metallic = new Texture((basePath + "metallic" + extension).c_str());
-        else metallic = new Texture("data/black.jpg");
-        roughness = new Texture((basePath + "roughness" + extension).c_str());
-        ao = new Texture((basePath + "ambientOcclusion" + extension).c_str());
-        if(hasOpacity) opacity = new Texture((basePath + "opacity" + extension).c_str());
-        else opacity = new Texture("data/white.jpg");
-        depth = new Texture((basePath + "height.png").c_str());
+        normal = new Texture((basePath + "normal" + extension).c_str(), GL_TEXTURE1);
+        if(hasMetallic) metallic = new Texture((basePath + "metallic" + extension).c_str(), GL_TEXTURE2);
+        else metallic = new Texture("data/black.jpg", GL_TEXTURE2);
+        roughness = new Texture((basePath + "roughness" + extension).c_str(), GL_TEXTURE3);
+        ao = new Texture((basePath + "ambientOcclusion" + extension).c_str(), GL_TEXTURE4);
+        if(hasOpacity) opacity = new Texture((basePath + "opacity" + extension).c_str(), GL_TEXTURE5);
+        else opacity = new Texture("data/white.jpg", GL_TEXTURE5);
+        depth = new Texture((basePath + "height.png").c_str(), GL_TEXTURE6);
     }
     ~TexturePack()
     {

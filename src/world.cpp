@@ -24,25 +24,14 @@ World::World(int size) //vytvoř objekty
     wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_");
     pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_");
     metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_");
-    flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_", true);
+    flagCloth_texture = new TexturePack("data/Fabric_polyester_003_SD/Fabric_polyester_003_", true, false);
     ground_texture = new TexturePack("data/Ground_Dirt_007_SD/Ground_Dirt_007_", false, false);
     groundWet_texture = new TexturePack("data/Ground_Wet_002_SD/Ground_Wet_002_");
-	groundWet_texture = new TexturePack("data/Ground_Wet_002_SD/Ground_Wet_002_basecolor.jpg", "data/Ground_Wet_002_SD/Ground_Wet_002_normal.jpg",
-									 "data/Ground_Wet_002_SD/Ground_Wet_002_mask.jpg", "data/Ground_Wet_002_SD/Ground_Wet_002_roughness.jpg",
-									 "data/Ground_Wet_002_SD/Ground_Wet_002_ambientOcclusion.jpg", "data/white.jpg",
-									 "data/Ground_Wet_002_SD/Ground_Wet_002_height.png");
-
-	brick_texture = new TexturePack("data/harshbricks-bl/harshbricks-albedo.png", "data/harshbricks-bl/harshbricks-normal.png",
-									"data/harshbricks-bl/harshbricks-metalness.png", "data/harshbricks-bl/harshbricks-roughness.png",
-									"data/harshbricks-bl/harshbricks-ao2.png", "data/white.jpg",
-									"data/harshbricks-bl/harshbricks-height5-16.png");
-	pebble_texture = new TexturePack("data/Pebbles/Pebbles_026_basecolor.jpg", "data/Pebbles/Pebbles_026_normal.jpg",
-									 "data/black.jpg", "data/Pebbles/Pebbles_026_roughness.jpg",
-									 "data/Pebbles/Pebbles_026_ambientOcclusion.jpg", "data/white.jpg",
-									 "data/Pebbles/Pebbles_026_height.png");
+    brick_texture = new TexturePack("data/harshbricks-bl/harshbricks-", false, true, false);
+    pebble_texture = new TexturePack("data/Pebbles/Pebbles_026_", false, false);
 
     /* objloader objekty (3d modely) */
-	žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png",
+    /*žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png",
 									   "data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png",
 									   "data/blender/Tux/tuxpenguin_v2_Material.001_Metallic.png",
 									   "data/blender/Tux/tuxpenguin_v2_Material.001_Roughness.png",
@@ -81,7 +70,7 @@ World::World(int size) //vytvoř objekty
 	});
 	shrek->shapes[3]->preRender([this](Shader* shader){
 		shader->texture(shrekBody_texture);
-	});
+    });*/
 
 	cam = new Camera(0, 5, 0);
 	hud = new Hud();
@@ -305,7 +294,7 @@ void World::draw(double dt, bool drawGround)
 		pbr_shader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 
-	/* tank světlej x tmavej */
+    /* tank */
     pbr_shader->texture(metal_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
 	player->draw(pbr_shader, cam);
@@ -317,7 +306,7 @@ void World::draw(double dt, bool drawGround)
 		if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
 		{
 			flags[i]->flag_pole->draw(pbr_shader, cam);
-			//flags[i]->flag_sphere->draw(pbr_shader, cam);	//OPOVAŽTE SE TO ZASE SMAZAT
+            //flags[i]->flag_sphere->draw(pbr_shader, cam);
 			//flags[i]->hitbox->draw(metallic_shader, cam);
 		}
 	}
@@ -332,7 +321,7 @@ void World::draw(double dt, bool drawGround)
 	}
 
 	/* objekty z objectloaderu - tux, shrek */
-	pbr_shader->changeBool(false, "doParallaxMap");
+    /*pbr_shader->changeBool(false, "doParallaxMap");
 	kamarádŽertoň->draw(pbr_shader, cam);
 	shrek->draw(pbr_shader, cam);
 	pbr_shader->changeBool(true, "doParallaxMap");
@@ -505,8 +494,6 @@ World::~World()
 	delete box_texture;
 	delete boxMetal_texture;
 	delete grass_texture;
-	delete tank_texture_red;
-	delete tank_texture_dark;
 	delete pFrame_texture;
 	delete metal_texture;
 	delete flagCloth_texture;

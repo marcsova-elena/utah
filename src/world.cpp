@@ -31,29 +31,9 @@ World::World(int size) //vytvoř objekty
     pebble_texture = new TexturePack("data/Pebbles/Pebbles_026_", false, false);
 
     /* objloader objekty (3d modely) */
-    /*žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_BaseColor.png",
-									   "data/blender/Tux/tuxpenguin_v2_Material.001_Normal.png",
-									   "data/blender/Tux/tuxpenguin_v2_Material.001_Metallic.png",
-									   "data/blender/Tux/tuxpenguin_v2_Material.001_Roughness.png",
-									   "data/white.jpg",
-									   "data/white.jpg",
-									   "data/blender/Tux/tuxpenguin_v2_Material.001_Height.png");
-
-	shrekHead_texture = new TexturePack("data/blender/shrek/textures/ShrekHead_Col.png",
-										"data/blender/shrek/textures/ShrekHead_Nrm.png",
-										"data/black.jpg",
-										"data/white.jpg",
-										"data/white.jpg",
-										"data/white.jpg",
-										"data/white.jpg");
-
-	shrekBody_texture = new TexturePack("data/blender/shrek/textures/ShrekBody_Col.png",
-										"data/blender/shrek/textures/ShrekBody_Nrm.png",
-										"data/black.jpg",
-										"data/white.jpg",
-										"data/white.jpg",
-										"data/white.jpg",
-										"data/black.jpg");
+    žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_", false, true, false);
+    shrekHead_texture = new TexturePack("data/blender/shrek/textures/ShrekHead_", false, false, false);
+    shrekBody_texture = new TexturePack("data/blender/shrek/textures/ShrekBody_", false, false, false);
 
 	kamarádŽertoň = new ObjLoader("data/blender/Tux/tuxpenguin_v2.obj");
 	kamarádŽertoň->setPosition(worldSize > 50 ? 30 : 10, 20, 0); //kresli tucnaka na boxbox
@@ -70,7 +50,7 @@ World::World(int size) //vytvoř objekty
 	});
 	shrek->shapes[3]->preRender([this](Shader* shader){
 		shader->texture(shrekBody_texture);
-    });*/
+    });
 
 	cam = new Camera(0, 5, 0);
 	hud = new Hud();
@@ -321,7 +301,7 @@ void World::draw(double dt, bool drawGround)
 	}
 
 	/* objekty z objectloaderu - tux, shrek */
-    /*pbr_shader->changeBool(false, "doParallaxMap");
+    pbr_shader->changeBool(false, "doParallaxMap");
 	kamarádŽertoň->draw(pbr_shader, cam);
 	shrek->draw(pbr_shader, cam);
 	pbr_shader->changeBool(true, "doParallaxMap");

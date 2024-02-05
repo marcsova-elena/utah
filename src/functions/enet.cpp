@@ -27,22 +27,25 @@ void send_packet(char message[], int size, ENetPeer *peer)	/* Posilani packetu *
 											  ENET_PACKET_FLAG_RELIABLE);
 	enet_peer_send(peer, 0, packet);	/* Send the packet to the peer over channel id 0. */
 }
-ENetHost* initialization()	/* Initializace klienta */
+int initialization(ENetHost** client)	/* Initializace klienta */
 {
-	ENetHost* client;
 	if(enet_initialize() != 0)
+    {
         printf("An error occurred while initializing ENet\n");
+        return EXIT_FAILURE;
+    }
+
     std::atexit(enet_deinitialize); //otestovat potom se serverem, jestli nedela potize
-	client = enet_host_create(NULL,	/* vytvoří host klienta */
+    *client = enet_host_create(NULL,	/* vytvoří host klienta */
 							  1,	/* dovoli jen jednu outgoing connection */
 							  2,	/* povoli az dva kanaly, 0 a 1 */
 							  0		/* ocekava jakykoliv mnozstvi prichoziho bandwidthu */,
 							  0		/* ocekava jakykoliv mnozstvi odchoziho bandwidthu */);
 	//Kdyby byl problem s klientem, vypise chybovou radku
-	if(client == NULL)
+    if(*client == NULL)
 	{
 		printf("An error occurred while trying to create an ENet client host\n");
-		exit(EXIT_FAILURE);
+        return EXIT_FAILURE;
 	}
-	return client;
+    return EXIT_SUCCESS;
 }

@@ -45,7 +45,7 @@ bool shownColorBuffer = 0;
 
 /* --- Internetové proměnné --- */
 bool connected = true;  //temp, aby slo zatim debugovat i offline
-ENetHost* client = initialization();
+ENetHost* client;
 ENetAddress address;
 const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
 ENetEvent event;
@@ -230,6 +230,10 @@ void drawScene(double dt, bool drawGround = true)
 
 void init()
 {
+    /* Initializace enet knihovny */
+    if(initialization(&client) != 0)
+        printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
+
 	/* Zapneme Z-buffer */
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);

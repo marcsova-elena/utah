@@ -190,9 +190,6 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	else
 		tank->setPosition(pos*dt);
 
-
-
-
 	//camera_adjust();
 
 	//je dobre, aby jump byl pred testovanim kolizi

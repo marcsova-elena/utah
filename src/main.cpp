@@ -649,7 +649,6 @@ int main()
  *
  *		kamera nahoru a dolu pomocí hýbání myši, jako to má tom
  *
- *
  *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *		nápad - air strike
  *		nápad - při vlajce neviditelnost se sám hráč vidí průhledně, ale ostatní ho nevidějí vůbec - potřebný multiplayer
@@ -658,6 +657,7 @@ int main()
  *		hlavní menu
  *		jezírka (hloubka)
  *		config file
+ *      dat do mensich funkci a zhezcit player.cpp
  *
  *
  * bugs:
@@ -671,5 +671,7 @@ int main()
  *		strileni skrz portal
  *
  *		když hráč ovláda kameru, může střílet - easy fix
+ *
+ *      da se strilet pres steny, kdyz je hrac tesne vedle nich
  *
  */

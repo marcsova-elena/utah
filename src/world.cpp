@@ -4,7 +4,7 @@ World::World(int size) //vytvoř objekty
 {
 	worldSize = size;
 
-	//shadery
+    /* Shadery */
 	pbr_shader = new Shader("src/shaders/pbr.vert", "src/shaders/pbr.frag");
 	cubemap_shader = new Shader("src/shaders/cubemap.vert", "src/shaders/cubemap.frag");
 	png_shader = new Shader("src/shaders/transparent.vert", "src/shaders/transparent.frag");
@@ -21,6 +21,7 @@ World::World(int size) //vytvoř objekty
 	box_texture = new Texture("data/container2.png");
 	boxMetal_texture = new Texture("data/container2_specular.png", GL_TEXTURE1);
 
+    /* TexturePack - pro přidaní nového stačí předpona k texturám */
     wall_texture = new TexturePack("data/Concrete_Wall_008_SD/Concrete_Wall_008_");
     pFrame_texture = new TexturePack("data/Metal_Hammered_002_SD/Metal_Hammered_002_4K_");
     metal_texture = new TexturePack("data/Metal_006_SD/Metal_006_");
@@ -30,7 +31,7 @@ World::World(int size) //vytvoř objekty
     brick_texture = new TexturePack("data/harshbricks-bl/harshbricks-", false, true, false);
     pebble_texture = new TexturePack("data/Pebbles/Pebbles_026_", false, false);
 
-    /* objloader objekty (3d modely) */
+    /* textury objloader objektů (3d modelů) */
     žertoňovaTextura = new TexturePack("data/blender/Tux/tuxpenguin_v2_Material.001_", false, true, false);
     shrekHead_texture = new TexturePack("data/blender/shrek/textures/ShrekHead_", false, false, false);
     shrekBody_texture = new TexturePack("data/blender/shrek/textures/ShrekBody_", false, false, false);

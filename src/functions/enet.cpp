@@ -31,7 +31,8 @@ ENetHost* initialization()	/* Initializace klienta */
 {
 	ENetHost* client;
 	if(enet_initialize() != 0)
-		printf("An error occurred while initializing ENet\n");
+        printf("An error occurred while initializing ENet\n");
+    std::atexit(enet_deinitialize); //otestovat potom se serverem, jestli nedela potize
 	client = enet_host_create(NULL,	/* vytvoří host klienta */
 							  1,	/* dovoli jen jednu outgoing connection */
 							  2,	/* povoli az dva kanaly, 0 a 1 */

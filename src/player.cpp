@@ -377,7 +377,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
 }
+void Player::movement(char movement_info[])
+{
+	glm::vec3 pos;
+	for(int i = 0;i < std::strlen(movement_info);i++)
+	{
 
+	}
+}
 void Player::keyboardInput(int key, int action)
 {
 	//wsad - pohyb

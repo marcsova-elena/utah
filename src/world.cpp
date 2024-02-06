@@ -56,6 +56,7 @@ World::World(int size) //vytvoř objekty
 	cam = new Camera(0, 5, 0);
 	hud = new Hud();
 	player = new Player(POCETVLAJEK);
+	enemy = new Player(POCETVLAJEK);
 
 	/* arena */
 	lake = new Quad();
@@ -279,6 +280,7 @@ void World::draw(double dt, bool drawGround)
     pbr_shader->texture(metal_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
 	player->draw(pbr_shader, cam);
+	enemy->draw(pbr_shader, cam);
 
 	/* vlajky - flag pole a kulicka nahore */
 	pbr_shader->texture(metal_texture);
@@ -415,7 +417,7 @@ void World::drawHud()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
-void World::update(double delta)
+void World::update(double delta, char enemy_info[])
 {
 	hud->update();
 
@@ -428,8 +430,12 @@ void World::update(double delta)
 	/* tank/player movement */
 	else
 	{
+		/* Player */
 		player->movement(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, worldSize);
+
+		/* Enemies/Other players */
+		//enemy->movement(enemy_info);
 	}
 
 	/*	cloth simulation vlajek	*/

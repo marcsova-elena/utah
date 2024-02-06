@@ -54,7 +54,7 @@ private:
 	int bottom = 0;
 	double camera_angle = -0.2;
 	bool camera_move = true;
-	const float flagjumpheight = 30;	//nemenit -> velice hezka konstanta	//0.25
+	const float flagjumpheight = 30;	//konstanta velikosti skakani vlajky
 public:
 	double camera_limit = -0.5;
 	Player(const int POCETVLAJEK);
@@ -110,6 +110,7 @@ public:
 	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
+	void movement(char movement_info[]);	//movement nepratel/ostatnich hracu
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);

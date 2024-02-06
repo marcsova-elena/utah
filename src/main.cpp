@@ -47,7 +47,7 @@ bool shownColorBuffer = 0;
 bool connected = true;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.4";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -203,7 +203,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 
 	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
 	//cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
-	cout << "Renderer: NVIDIA GeForce 4090" << endl;// trošku troll, vždycky 4090
+	cout << "Renderer: NVIDIA GeForce 4090 SUPER" << endl;
 	cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
 	cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
 
@@ -574,6 +574,7 @@ int main()
 	int ticks = 0;
 	double max_delta = 0;
 	char player_info[250];	//informace o hraci - x, y, z atd
+	char enemy_info[250];
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
@@ -581,15 +582,17 @@ int main()
 			switch(event.type)
 			{
 			case ENET_EVENT_TYPE_RECEIVE:
-				printf("A packet of length %u containing %s was received from %s on channel %u.\n",
+				/*printf("A packet of length %u containing %s was received from %s on channel %u.\n",
 						event.packet->dataLength,
 						event.packet->data,
 						event.peer->data,
-						event.channelID);
-				enet_packet_destroy (event.packet);	/* Clean up the packet now that we're done using it. */
+						event.channelID);*/
+				//enemy_info = event.packet->data;
+				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
 			case ENET_EVENT_TYPE_DISCONNECT:
 				puts("Disconnection succeeded.");
+				connected = false;
 				break;
 			}
 		}
@@ -621,7 +624,7 @@ int main()
 		if(delta > max_delta)
 			max_delta = delta;
 
-		world->update(delta);
+		world->update(delta, enemy_info);
 
 		// write out FPS
 		if(total_time > 3.0)

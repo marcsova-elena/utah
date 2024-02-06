@@ -75,6 +75,7 @@ public:
 	Shader* simplex_shader; //jezirka
 
 	Player* player;
+	Player* enemy;
 
 	/* Objekty z blenderu */
 	ObjLoader* shrek;
@@ -93,7 +94,7 @@ public:
 
 	void draw(double dt, bool drawGround = true);
 	void drawHud();
-	void update(double delta);
+	void update(double delta, char enemy_info[]);
 	void drawOnlyGround();
 };
 

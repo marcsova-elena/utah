@@ -110,7 +110,7 @@ public:
 	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
-	void movement(char movement_info[]);	//movement nepratel/ostatnich hracu
+	void movement(glm::vec3 enemy_pos, float tank_body_yaw, float turret_yaw);	//movement nepratel/ostatnich hracu
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);

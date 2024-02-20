@@ -15,7 +15,7 @@ private:
 	char *readFileIntoString(const char * path);
 
 public:
-	Shader(const char * vertexPath,const char * fragmentPath);
+	Shader(const char * vertexPath, const char * fragmentPath);
 
 	void changeFloat(float model, char * name);
 	void changeInt(int model, char * name);

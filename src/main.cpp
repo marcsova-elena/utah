@@ -156,7 +156,13 @@ void glfw_window_resize_callback(GLFWwindow * window, int width, int height)
 	lakeBottom_buffer->resize(width, height);
 	lakeReflection_buffer->resize(width, height);
 }
-
+void getInfoFromString(const char* packet_data, glm::vec3& pos, float* tank_body_yaw, float* turret_yaw)	//gets variables out of a string containing floats
+{
+	if(sscanf(packet_data, "%f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
+	{
+		printf("Error occured while reading floats from packet data. \n");
+	}
+}
 bool createWindow(int width, int height, string title, bool vsync, bool core = true)
 {
 	srand(time(NULL));
@@ -574,7 +580,9 @@ int main()
 	int ticks = 0;
 	double max_delta = 0;
 	char player_info[250];	//informace o hraci - x, y, z atd
-	char enemy_info[250];
+	glm::vec3 enemy_pos = {0, 0, 0};
+	float enemy_tank_yaw = 0;
+	float enemy_turret_yaw = 0;
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
@@ -587,7 +595,7 @@ int main()
 						event.packet->data,
 						event.peer->data,
 						event.channelID);*/
-				//enemy_info = event.packet->data;
+				getInfoFromString((const char *)event.packet->data, enemy_pos, &enemy_tank_yaw, &enemy_turret_yaw);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
 			case ENET_EVENT_TYPE_DISCONNECT:
@@ -624,7 +632,7 @@ int main()
 		if(delta > max_delta)
 			max_delta = delta;
 
-		world->update(delta, enemy_info);
+		world->update(delta, enemy_pos, enemy_tank_yaw, enemy_turret_yaw);
 
 		// write out FPS
 		if(total_time > 3.0)

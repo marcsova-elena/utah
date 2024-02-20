@@ -377,13 +377,11 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
 }
-void Player::movement(char movement_info[])
+void Player::movement(glm::vec3 enemy_pos, float tank_body_yaw, float turret_yaw)
 {
-	glm::vec3 pos;
-	for(int i = 0;i < std::strlen(movement_info);i++)
-	{
-
-	}
+	tank->setPosition(enemy_pos);
+	tank_body->rotate(tank_body_yaw, 0, 0, 1);
+	turret->rotate(turret_yaw, 0, 0, 1);
 }
 void Player::keyboardInput(int key, int action)
 {

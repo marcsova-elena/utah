@@ -94,7 +94,7 @@ public:
 
 	void draw(double dt, bool drawGround = true);
 	void drawHud();
-	void update(double delta, glm::vec3 enemy_pos, float tank_body_yaw, float turret_yaw);
+	void update(double delta, const char* enemy_info);
 	void drawOnlyGround();
 };
 

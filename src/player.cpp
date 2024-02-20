@@ -377,8 +377,19 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
 }
-void Player::movement(glm::vec3 enemy_pos, float tank_body_yaw, float turret_yaw)
+void Player::getInfoFromString(const char *enemy_info, glm::vec3& pos, float* tank_body_yaw, float* turret_yaw)	//gets variables out of a string containing floats
 {
+	if(sscanf(enemy_info, "%f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
+	{
+		printf("Error occured while reading floats from packet data. \n");
+	}
+}
+void Player::movement(const char *enemy_info)
+{
+	glm::vec3 enemy_pos;
+	float tank_body_yaw;
+	float turret_yaw;
+	getInfoFromString(enemy_info, enemy_pos, &tank_body_yaw, &turret_yaw);
 	tank->setPosition(enemy_pos);
 	tank_body->rotate(tank_body_yaw, 0, 0, 1);
 	turret->rotate(turret_yaw, 0, 0, 1);

@@ -417,7 +417,7 @@ void World::drawHud()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
-void World::update(double delta, glm::vec3 enemy_pos, float tank_body_yaw, float turret_yaw)
+void World::update(double delta, const char *enemy_info)
 {
 	hud->update();
 
@@ -435,7 +435,7 @@ void World::update(double delta, glm::vec3 enemy_pos, float tank_body_yaw, float
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, worldSize);
 
 		/* Enemies/Other players */
-		enemy->movement(enemy_pos, tank_body_yaw, turret_yaw);
+		enemy->movement(enemy_info);
 	}
 
 	/*	cloth simulation vlajek	*/

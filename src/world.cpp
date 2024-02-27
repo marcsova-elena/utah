@@ -413,6 +413,11 @@ void World::drawHud()
 		(*s)->projectile->draw(hud_shader, hud);
 	}
 
+	/* tank a střely kresli zeleně */
+	hud_shader->changeVec3({1.0, 0.2, 0.2}, "color");
+
+	enemy->draw(hud_shader, hud, true);
+
 	/* přepni zpátky na normální kreslení */
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }

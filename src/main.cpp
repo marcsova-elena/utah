@@ -669,6 +669,7 @@ int main()
  * bugs:
  *
  *		narážení tankem do rohů budov -> update : kolize nefunkční jen při nízkých fps - jak světa tak krychlí
+ *			-> mozna problem se skalovanim rychlosti viz. skoceni na portal
  *
  *		při malé velikosti střel lze "prostřelit" zdi arény - easy fix
  *

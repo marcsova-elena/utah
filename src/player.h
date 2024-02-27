@@ -106,8 +106,12 @@ public:
 	float turret_speed = 0.04;	//0.04
 	float tank_body_return_speed = 0.01;
 
+	void dropFlag(Flag *flags[]);	//kdyz hrac stiskne q vyhodi equipnutou vlajku
+	void flagLogic(double dt, Flag *flags[]);
+	void movement(double dt);
+	void transformation();
 	void draw(Shader *shader, Camera *cam, bool isRadar = false);
-	void movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
+	void update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
 	void getInfoFromString(const char* enemy_info, glm::vec3 &pos, float *tank_body_yaw, float *turret_yaw);
@@ -121,6 +125,7 @@ public:
 	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);
+	void kolize(Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK);
 
 private:
 	bool w, s, a, d, shift, t, q;

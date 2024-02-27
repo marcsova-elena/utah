@@ -51,60 +51,45 @@ Player::~Player()
 	delete tank;
 	delete tankB;
 }
-void Player::draw(Shader* shader, Camera* cam, bool isRadar)
+void Player::dropFlag(Flag *flags[])
 {
-	if(superPower != NEVIDITELNOST || isRadar)
+	droppingFlagID.push_back(flagNum);
+	dropping_flag = true;
+	if(flags[flagNum]->velocity.y == 0)
+		flags[flagNum]->velocity = {0, flagjumpheight, 0};	//peclive vybrana konstanta - nemenit
+	flags[flagNum]->temporarily_disabled = true;	//aby ji hrac ihned nesebral
+	superPower = 0;
+	if((tank->scale != tank_originalscale) || (tankB->scale != tankB_originalscale))	//po vyhozeni vlajky vrati tanku originalni rozmery
 	{
+		//Blender tank
 		if(blenderTank)
 		{
-			tank_headB->draw(shader, cam);
-			tank_bodyB->draw(shader, cam);
-			//tankB->draw(shader, cam); //kdyby se kreslil celej tank, tak to kresli i collision box, coz nechceme
-		}
-		else
-			tank->draw(shader, cam);
-
-		//tank_collision_box->draw(shader, cam);
-	}
-}
-void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
-					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
-					  const int world_size)
-{
-	/*	vyhozeni prave drzici vlajky	*/
-	if(q && carryingFlag)
-	{
-		droppingFlagID.push_back(flagNum);
-		dropping_flag = true;
-		if(flags[flagNum]->velocity.y == 0)
-			flags[flagNum]->velocity = {0, flagjumpheight, 0};	//peclive vybrana konstanta - nemenit
-		flags[flagNum]->temporarily_disabled = true;	//aby ji hrac ihned nesebral
-		superPower = 0;
-		if((tank->scale != tank_originalscale) || (tankB->scale != tankB_originalscale))	//po vyhozeni vlajky vrati tanku originalni rozmery
-		{
-			//Blender tank
-			if(blenderTank)
-			{
-				tankB->setScale(tankB_originalscale);
-				tank_collision_boxB->setScale(tankB_collisionbscale);
-			}
-			else
-				tank->setScale(tank_originalscale);
-		}
-		if(tank_headB->scale != tankB_headscale || tank_bodyB->scale != tankB_bodyscale)	//Blender tank vraceni velikosti
-		{
-			tank_headB->scale = tankB_headscale;
-			tank_bodyB->scale = tankB_bodyscale;
+			tankB->setScale(tankB_originalscale);
 			tank_collision_boxB->setScale(tankB_collisionbscale);
 		}
-		if(tank_head->scale != tank_headscale || tank_body->scale != tank_bodyscale)	//Blender tank vraceni velikosti
-		{
-			tank_head->scale = tank_headscale;
-			tank_body->scale = tank_bodyscale;
-			tank_barrel->scale = tank_barrelscale;
-		}
+		else
+			tank->setScale(tank_originalscale);
 	}
-
+	if(tank_headB->scale != tankB_headscale || tank_bodyB->scale != tankB_bodyscale)	//Blender tank vraceni velikosti
+	{
+		tank_headB->scale = tankB_headscale;
+		tank_bodyB->scale = tankB_bodyscale;
+		tank_collision_boxB->setScale(tankB_collisionbscale);
+	}
+	if(tank_head->scale != tank_headscale || tank_body->scale != tank_bodyscale)	//Blender tank vraceni velikosti
+	{
+		tank_head->scale = tank_headscale;
+		tank_body->scale = tank_bodyscale;
+		tank_barrel->scale = tank_barrelscale;
+	}
+}
+void Player::flagLogic(double dt, Flag *flags[])
+{
+	/*	Vyhození vlajky	*/
+	if(q && carryingFlag)
+	{
+		dropFlag(flags);
+	}
 	if(droppingFlagID.empty())
 		dropping_flag = false;
 	if(dropping_flag)	//updatuje animaci vyhozeni vlajky - - musi se projet for cyklem aby dopadly vsechny vyhozene vlajky
@@ -112,8 +97,14 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 		for(auto i : droppingFlagID)
 			flags[i]->drop(this, dt, bottom);
 	}
-
-	/*	INPUT & TANK MOVEMENT	*/
+	//kdyz hrac ma vlajku vlajka se hybe s nim
+	if(carryingFlag)
+	{
+		flags[flagNum]->setPosition(pos);
+	}
+}
+void Player::movement(double dt)
+{
 	if(t) pos = {0, 0, 0}; //vrat se na start
 
 	if(shift)	//zpomaleni shiftem
@@ -195,7 +186,9 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 	//je dobre, aby jump byl pred testovanim kolizi
 	jump(dt);
 
-
+}
+void Player::transformation()	//vola se kdyz hrac sebere vlajku, checkuje jestli se nema neco skalovat
+{
 	/*	superpowerky měnící velikost tanku	*/
 	if(superPower == TLOUSTIK)
 	{
@@ -244,135 +237,34 @@ void Player::movement(double dt, Camera *followingCam, const int POCETBOXU, cons
 			tank_barrel->setScale(thinscale, 1.0, 1.0);
 		}
 	}
-
-
-	/*-----------------------------------------KOLIZE--------------------------------------*/
-
-
-
-
-	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */
-	OBB tankOBB = blenderTank ? tank_collision_boxB->getOBB() : tank_body->getOBB();
-
-	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
+}
+void Player::draw(Shader* shader, Camera* cam, bool isRadar)
+{
+	if(superPower != NEVIDITELNOST || isRadar)
 	{
-		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
-		for(int j = 0;j < 3;j++)
-		{
-			if(areColliding(portalOBB[j], tankOBB) && superPower != GHOST)
-			{
-				pos += collisionAxis(portalOBB[j], tankOBB);
-
-				if(blenderTank)
-				{
-					tankB->setPosition(pos);
-					tankOBB = tank_collision_boxB->getOBB();
-				}
-				else
-				{
-					tank->setPosition(pos);
-					tankOBB = tank_body->getOBB();
-				}
-			}
-		}
-	}
-
-	teleport(portals, POCETPORTALU);	//teleportace skrz portal
-
-	/*?????*/
-	old_pos = pos;
-	for(int i = 0;i < POCETBOXU;i++)	//s boxy
-	{
-		if(areColliding(box[i]->getOBB(), tankOBB) && superPower != GHOST)
-		{
-			pos += collisionAxis(box[i]->getOBB(), tankOBB);
-
-			if(blenderTank)
-			{
-				tankB->setPosition(pos);
-				tankOBB = tank_collision_boxB->getOBB();
-			}
-			else
-			{
-				tank->setPosition(pos);
-				tankOBB = tank_body->getOBB();
-			}
-		}
-	}
-
-	if(old_pos.y < pos.y)
-	{
-		velocity.y = 0;
-	}
-
-
-	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
-	{
-		if(areColliding(pyramid[i]->getOBP(), tankOBB) && superPower != GHOST)
-		{
-			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
-
-			if(blenderTank)
-			{
-				tankB->setPosition(pos);
-				tankOBB = tank_collision_boxB->getOBB();
-			}
-			else
-			{
-				tank->setPosition(pos);
-				tankOBB = tank_body->getOBB();
-			}
-		}
-	}
-
-	for(int i = 0; i < 4; i++)	//se zdmi areny
-		if(areColliding(borders[i]->getOBB(true), tankOBB))
-		{
-			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
-
-			if(blenderTank)
-			{
-				tankB->setPosition(pos);
-				tankOBB = tank_collision_boxB->getOBB();
-			}
-			else
-			{
-				tank->setPosition(pos);
-				tankOBB = tank_body->getOBB();
-			}
-		}
-
-	if(areColliding(boxbox->getOBB(), tankOBB) && superPower != GHOST)	// s kovovou krabici
-	{
-		pos += collisionAxis(boxbox->getOBB(), tankOBB);
-
 		if(blenderTank)
 		{
-			tankB->setPosition(pos);
-			tankOBB = tank_collision_boxB->getOBB();
+			tank_headB->draw(shader, cam);
+			tank_bodyB->draw(shader, cam);
+			//tankB->draw(shader, cam); //kdyby se kreslil celej tank, tak to kresli i collision box, coz nechceme
 		}
 		else
-		{
-			tank->setPosition(pos);
-			tankOBB = tank_body->getOBB();
-		}
-	}
+			tank->draw(shader, cam);
 
-	for(int i = 0;i < POCETVLAJEK; i++)	//s vlajkami
-	{
-		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB) && !flags[i]->temporarily_disabled)
-		{
-			carryingFlag = true;
-			flagNum = i;
-			superPower = flags[i]->superPower;
-		}
+		//tank_collision_box->draw(shader, cam);
 	}
+}
+void Player::update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
+					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox, const int world_size)
+{
+	/* Logika spojena s tankem a vlajkama */
+	flagLogic(dt, flags);
 
-	//kdyz hrac ma vlajku vlajka se hybe s nim
-	if(carryingFlag)
-	{
-		flags[flagNum]->setPosition(pos);
-	}
+	/*	INPUT & TANK MOVEMENT	*/
+	movement(dt);
+
+	/* Kolize */
+	kolize(box, pyramid, flags, borders, portals, boxbox, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK);
 
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
@@ -653,6 +545,127 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 					turret->rotate(turret->yaw + (portals[i]->connectedPortal->yaw - portals[i]->yaw), 0, 0, 1);
 				}
 			}
+		}
+	}
+}
+void Player::kolize(Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
+					const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK)
+{
+	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */
+	OBB tankOBB = blenderTank ? tank_collision_boxB->getOBB() : tank_body->getOBB();
+
+	for(int i = 0;i < POCETPORTALU;i++)	//kolize s hranami portalu
+	{
+		std::array<OBB, 3> portalOBB = portals[i]->getOBB();
+		for(int j = 0;j < 3;j++)
+		{
+			if(areColliding(portalOBB[j], tankOBB) && superPower != GHOST)
+			{
+				pos += collisionAxis(portalOBB[j], tankOBB);
+
+				if(blenderTank)
+				{
+					tankB->setPosition(pos);
+					tankOBB = tank_collision_boxB->getOBB();
+				}
+				else
+				{
+					tank->setPosition(pos);
+					tankOBB = tank_body->getOBB();
+				}
+			}
+		}
+	}
+
+	teleport(portals, POCETPORTALU);	//teleportace skrz portal
+
+	/*?????*/
+	old_pos = pos;
+	for(int i = 0;i < POCETBOXU;i++)	//s boxy
+	{
+		if(areColliding(box[i]->getOBB(), tankOBB) && superPower != GHOST)
+		{
+			pos += collisionAxis(box[i]->getOBB(), tankOBB);
+
+			if(blenderTank)
+			{
+				tankB->setPosition(pos);
+				tankOBB = tank_collision_boxB->getOBB();
+			}
+			else
+			{
+				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
+			}
+		}
+	}
+
+	if(old_pos.y < pos.y)
+	{
+		velocity.y = 0;
+	}
+
+
+	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
+	{
+		if(areColliding(pyramid[i]->getOBP(), tankOBB) && superPower != GHOST)
+		{
+			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
+
+			if(blenderTank)
+			{
+				tankB->setPosition(pos);
+				tankOBB = tank_collision_boxB->getOBB();
+			}
+			else
+			{
+				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
+			}
+		}
+	}
+
+	for(int i = 0; i < 4; i++)	//se zdmi areny
+		if(areColliding(borders[i]->getOBB(true), tankOBB))
+		{
+			pos += collisionAxis(borders[i]->getOBB(), tankOBB);
+
+			if(blenderTank)
+			{
+				tankB->setPosition(pos);
+				tankOBB = tank_collision_boxB->getOBB();
+			}
+			else
+			{
+				tank->setPosition(pos);
+				tankOBB = tank_body->getOBB();
+			}
+		}
+
+	if(areColliding(boxbox->getOBB(), tankOBB) && superPower != GHOST)	// s kovovou krabici
+	{
+		pos += collisionAxis(boxbox->getOBB(), tankOBB);
+
+		if(blenderTank)
+		{
+			tankB->setPosition(pos);
+			tankOBB = tank_collision_boxB->getOBB();
+		}
+		else
+		{
+			tank->setPosition(pos);
+			tankOBB = tank_body->getOBB();
+		}
+	}
+
+	for(int i = 0;i < POCETVLAJEK; i++)	//s vlajkami
+	{
+		if(areColliding(flags[i]->hitbox->getOBB(), tankOBB) && !flags[i]->temporarily_disabled)	//hráč sebral vlajku
+		{
+			carryingFlag = true;
+			flagNum = i;
+			superPower = flags[i]->superPower;
+			transformation();
 		}
 	}
 }

@@ -257,11 +257,11 @@ void Player::draw(Shader* shader, Camera* cam, bool isRadar)
 void Player::update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
 					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox, const int world_size)
 {
+	/*	Input & tank movement	*/
+	movement(dt);
+
 	/* Logika spojena s tankem a vlajkama */
 	flagLogic(dt, flags);
-
-	/*	INPUT & TANK MOVEMENT	*/
-	movement(dt);
 
 	/* Kolize */
 	kolize(box, pyramid, flags, borders, portals, boxbox, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK);

@@ -47,7 +47,7 @@ bool shownColorBuffer = 0;
 bool connected = true;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.3";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.4";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 

@@ -400,7 +400,9 @@ void Player::jump(double dt)
 }
 
 //jak se maj chovat kulky před teleportem a hranicí?
-void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU, Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, const int world_size)
+void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
+							Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox,
+							Player* enemy, const int world_size)
 {
 	/* samostatnej pohyb */
 	for(it = shots.begin(); it != shots.end(); it++)
@@ -503,6 +505,15 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 				}
 			}
 
+	/* kolize střel s nepřáteli */
+	for (it = shots.begin(); it != shots.end(); it++)
+	{
+		if((blenderTank && areColliding(enemy->tank_collision_boxB->getOBB(), (*it)->projectile->getOBB())) ||
+			areColliding(enemy->tank_body->getOBB(), (*it)->projectile->getOBB()))
+		{
+			printf("AU\n");
+		}
+	}
 
 	/* pokud střela vyletí hodně vysoko -> znič střelu */
 	for (it = shots.begin(); it != shots.end(); it++)
@@ -600,6 +611,7 @@ void Player::kolize(Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders
 		}
 	}
 
+	/* nastavi zrychleni na 0 kdyz je hrac na krychli */
 	if(old_pos.y < pos.y)
 	{
 		velocity.y = 0;

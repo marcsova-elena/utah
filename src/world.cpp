@@ -437,7 +437,7 @@ void World::update(double delta, const char *enemy_info)
 	{
 		/* Player */
 		player->update(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
-		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, worldSize);
+		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, enemy, worldSize);
 
 		/* Enemies/Other players */
 		enemy->movement(enemy_info);

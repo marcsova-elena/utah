@@ -120,13 +120,12 @@ public:
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
-						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox,
+						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, Player *enemy,
 						const int world_size);
 	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);
 	void kolize(Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK);
-
 private:
 	bool w, s, a, d, shift, t, q;
 };

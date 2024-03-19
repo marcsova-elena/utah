@@ -96,7 +96,6 @@ public:
 	std::vector<int> droppingFlagID;	/*Vaby se droply vsechny vyhozene vlajky */
 
 	std::list<Projectile*> shots;
-	std::list<Projectile*>::iterator it; //zkouska zatim
 
 	glm::vec3 pos;
 	glm::vec3 old_pos;

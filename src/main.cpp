@@ -47,7 +47,7 @@ bool shownColorBuffer = 0;
 bool connected = true;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.4";	//adresa počítače se serverem
+const char addressName[] = "84.42.171.202";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -530,7 +530,6 @@ void render(double dt)
 	glUseProgram(0);
 	glBindVertexArray(0);
 }
-
 int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
@@ -541,7 +540,7 @@ int main()
 
 	/* Pripojeni se na server */
 	enet_address_set_host(&address, addressName);
-    address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
+    address.port = 41953;	//port na kterém se připojuji - musí být stejný se serverem
 	/* Initiate the connection, allocating the two channels 0 and 1. */
 	peer = enet_host_connect(client, &address, 2, 0);
     if(peer == NULL)    //chybová hláška
@@ -572,7 +571,8 @@ int main()
 	double total_time = 0;
 	int ticks = 0;
 	double max_delta = 0;
-	char player_info[250];	//informace o hraci - x, y, z atd
+    char player_info[250];	//informace o pozici a rotaci hráče
+    char player_shotsInfo[1000]; //informace o vystřelených střelách hráče
 	char enemy_info[250];
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
@@ -601,7 +601,19 @@ int main()
                 sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
             else
                 sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
+
+            sprintf(player_shotsInfo, "s %d", world->player->shots.size());
+            for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
+            {
+                char info[150];
+                sprintf(info, " %f, %f, %f, %f, %f, %f", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z, (*it)->projectile->roll, (*it)->projectile->pitch, (*it)->projectile->yaw);
+                strcat(player_shotsInfo, info);
+            }
+
+            printf("%s", player_shotsInfo);
+
             send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
+            send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);
         }
 
 		// process input

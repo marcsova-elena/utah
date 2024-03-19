@@ -405,7 +405,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 							Player* enemy, const int world_size)
 {
 	/* samostatnej pohyb */
-	for(it = shots.begin(); it != shots.end(); it++)
+    for(std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 	{
 		(*it)->move(world_size, dt);
 		/*	Teleportace kulek	*/
@@ -429,7 +429,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 
 	/* kolize střel s boxy */
 	for (int i = 0; i < POCETBOXU; i++)
-		for (it = shots.begin(); it != shots.end(); it++)
+        for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
@@ -448,7 +448,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 			}
 
 	/* kolize střel s boxboxem*/
-		for (it = shots.begin(); it != shots.end(); it++)
+        for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(boxbox->getOBB(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
@@ -468,7 +468,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 
 	/* kolize střel s pyramidami */
 	for (int i = 0; i < POCETPYRAMID; i++)
-		for (it = shots.begin(); it != shots.end(); it++)
+        for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
@@ -488,7 +488,7 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 
 	/* kolize střel s hranicemi */
 	for(int i = 0; i < 4; i++)	//se zdmi areny
-		for (it = shots.begin(); it != shots.end(); it++)
+        for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 			if(areColliding(borders[i]->getOBB(true), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
@@ -506,17 +506,17 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 			}
 
 	/* kolize střel s nepřáteli */
-	for (it = shots.begin(); it != shots.end(); it++)
+    for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 	{
 		if((blenderTank && areColliding(enemy->tank_collision_boxB->getOBB(), (*it)->projectile->getOBB())) ||
 			areColliding(enemy->tank_body->getOBB(), (*it)->projectile->getOBB()))
 		{
-			printf("AU\n");
+            printf("AU\n");
 		}
 	}
 
 	/* pokud střela vyletí hodně vysoko -> znič střelu */
-	for (it = shots.begin(); it != shots.end(); it++)
+    for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 		if((*it)->projectile->position.y > 50)
 		{
 			delete *it;

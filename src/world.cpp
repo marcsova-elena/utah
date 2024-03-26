@@ -264,7 +264,13 @@ void World::draw(double dt, bool drawGround)
 			count++;
 			(*s)->lightShader(pbr_shader, count);
 		}
-	pbr_shader->changeInt(player->shots.size() + 1, "numOfLights");
+	if(enemy->shots.size())
+		for(auto s = enemy->shots.begin();s != enemy->shots.end();s++)
+		{
+			count++;
+			(*s)->lightShader(pbr_shader, count);
+		}
+	pbr_shader->changeInt(player->shots.size() + enemy->shots.size() + 2, "numOfLights");
 
 	pbr_shader->changeVec3(cam->position, "viewPos");
 	pbr_shader->texture(wall_texture);	//stena

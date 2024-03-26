@@ -271,12 +271,41 @@ void Player::update(double dt, Camera *followingCam, const int POCETBOXU, const 
 }
 void Player::getInfoFromString(const char *enemy_info, glm::vec3& pos, float* tank_body_yaw, float* turret_yaw)	//gets variables out of a string containing floats
 {
-	if(sscanf(enemy_info, "%f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
+	if(sscanf(enemy_info, "t %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
 	{
 		printf("Error occured while reading floats from packet data. \n");
 	}
 }
-void Player::movement(const char *enemy_info)
+void Player::getShotsInfoFromString(const char *enemy_shotsInfo)
+{
+	int shots_num;	//number of shots fired
+	if(sscanf(enemy_shotsInfo, "s %d\n", &shots_num) != 1)
+	{
+		printf("Failed to read the number of shots\n");
+		return;
+	}
+
+	for(int i = 0;i < shots_num;i++)
+	{
+		while(enemy_shotsInfo[0] != '\n')
+			enemy_shotsInfo++;
+		enemy_shotsInfo++;
+
+		glm::vec3 shot_pos;
+		sscanf(enemy_shotsInfo, "%f, %f, %f\n", &shot_pos.x, &shot_pos.y, &shot_pos.z);
+
+		printf("%f %f %f\n", shot_pos.x, shot_pos.y, shot_pos.z);
+
+		/* první argument je směr, druhej je startovní pozice */
+		shots.push_back(new Projectile({
+										   sin(glm::radians(turret->yaw)),
+										   0,
+										   cos(glm::radians(turret->yaw))
+									   },
+									   shot_pos, turret->yaw, this)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
+	}
+}
+void Player::movement(const char *enemy_info)	//enemy movement - jen teleportuje na souradnice v packetu
 {
 	glm::vec3 enemy_pos;
 	float tank_body_yaw;
@@ -285,6 +314,21 @@ void Player::movement(const char *enemy_info)
 	tank->setPosition(enemy_pos);
 	tank_body->rotate(tank_body_yaw, 0, 0, 1);
 	turret->rotate(turret_yaw, 0, 0, 1);
+}
+void Player::bulletMovement(const char *enemy_shotsInfo)
+{
+	/* Smaže všechny předchozí střely */
+	if(shots.size())
+	{
+		for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
+		{
+			delete *it;
+			it = shots.erase(it);
+			it--;
+		}
+
+	}
+	getShotsInfoFromString(enemy_shotsInfo);
 }
 void Player::keyboardInput(int key, int action)
 {

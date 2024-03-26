@@ -94,7 +94,7 @@ public:
 
 	void draw(double dt, bool drawGround = true);
 	void drawHud();
-	void update(double delta, const char* enemy_info);
+	void update(double delta, const char* enemy_info, const char* enemy_shotsInfo);
 	void drawOnlyGround();
 };
 

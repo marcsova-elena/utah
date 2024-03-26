@@ -354,6 +354,12 @@ void World::draw(double dt, bool drawGround)
 			mono_shader->changeVec3((*s)->color, "color");
 			(*s)->projectile->draw(mono_shader, cam);
 		}
+	if(enemy->shots.size())
+		for(auto s = enemy->shots.begin();s != enemy->shots.end();s++)
+		{
+			mono_shader->changeVec3((*s)->color, "color");
+			(*s)->projectile->draw(mono_shader, cam);
+		}
 	for(int i = 0; i < POCETPORTALU; i++)
 	{
 		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
@@ -422,7 +428,7 @@ void World::drawHud()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
-void World::update(double delta, const char *enemy_info)
+void World::update(double delta, const char *enemy_info, const char *enemy_shotsInfo)
 {
 	hud->update();
 
@@ -441,6 +447,7 @@ void World::update(double delta, const char *enemy_info)
 
 		/* Enemies/Other players */
 		enemy->movement(enemy_info);
+		enemy->bulletMovement(enemy_shotsInfo);
 	}
 
 	/*	cloth simulation vlajek	*/

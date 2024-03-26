@@ -47,7 +47,7 @@ bool shownColorBuffer = 0;
 bool connected = true;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "84.42.171.202";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -540,7 +540,7 @@ int main()
 
 	/* Pripojeni se na server */
 	enet_address_set_host(&address, addressName);
-    address.port = 41953;	//port na kterém se připojuji - musí být stejný se serverem
+	address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
 	/* Initiate the connection, allocating the two channels 0 and 1. */
 	peer = enet_host_connect(client, &address, 2, 0);
     if(peer == NULL)    //chybová hláška
@@ -574,6 +574,7 @@ int main()
     char player_info[250];	//informace o pozici a rotaci hráče
     char player_shotsInfo[1000]; //informace o vystřelených střelách hráče
 	char enemy_info[250];
+	char enemy_shotsInfo[5000];
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
@@ -586,7 +587,10 @@ int main()
 						event.packet->data,
 						event.peer->data,
 						event.channelID);*/
-				strcpy(enemy_info, (const char*)event.packet->data);
+				if(((const char*)event.packet->data)[0] == 't')
+					strcpy(enemy_info, (const char*)event.packet->data);
+				else if(((const char*)event.packet->data)[0] == 's')
+					strcpy(enemy_shotsInfo, (const char*)event.packet->data);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
 			case ENET_EVENT_TYPE_DISCONNECT:
@@ -598,15 +602,15 @@ int main()
         if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
         {
             if(world->player->blenderTank)	//pokud hrac pouziva blender model
-                sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
+				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
             else
-                sprintf(player_info, "%f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
+				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
 
-            sprintf(player_shotsInfo, "s %d", world->player->shots.size());
+			sprintf(player_shotsInfo, "s %d\n", world->player->shots.size());
             for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
             {
                 char info[150];
-                sprintf(info, " %f, %f, %f, %f, %f, %f", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z, (*it)->projectile->roll, (*it)->projectile->pitch, (*it)->projectile->yaw);
+				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
                 strcat(player_shotsInfo, info);
             }
 
@@ -635,7 +639,7 @@ int main()
 		if(delta > max_delta)
 			max_delta = delta;
 
-		world->update(delta, enemy_info);
+		world->update(delta, enemy_info, enemy_shotsInfo);
 
 		// write out FPS
 		if(total_time > 3.0)

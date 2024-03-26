@@ -114,7 +114,9 @@ public:
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
 	void getInfoFromString(const char* enemy_info, glm::vec3 &pos, float *tank_body_yaw, float *turret_yaw);
+	void getShotsInfoFromString(const char* enemy_shotsInfo);
 	void movement(const char *enemy_info);	//movement nepratel/ostatnich hracu
+	void bulletMovement(const char *enemy_shotsInfo);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);

@@ -274,7 +274,10 @@ void Player::getInfoFromString(const char *enemy_info, glm::vec3& pos, float* ta
 	if(sscanf(enemy_info, "t %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
 	{
 		printf("Error occured while reading floats from packet data. \n");
+		return;
 	}
+	*tank_body_yaw = glm::degrees(*tank_body_yaw);
+	*turret_yaw = glm::degrees(*turret_yaw);
 }
 void Player::getShotsInfoFromString(const char *enemy_shotsInfo)
 {

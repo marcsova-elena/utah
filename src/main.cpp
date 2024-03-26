@@ -602,9 +602,9 @@ int main()
         if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
         {
             if(world->player->blenderTank)	//pokud hrac pouziva blender model
-				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
+				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, glm::radians(world->player->tank_bodyB->yaw), glm::radians(world->player->turretB->yaw));
             else
-				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
+				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, glm::radians(world->player->tank_body->yaw), glm::radians(world->player->turret->yaw));
 
 			sprintf(player_shotsInfo, "s %d\n", world->player->shots.size());
             for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)

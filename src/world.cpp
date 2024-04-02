@@ -56,7 +56,8 @@ World::World(int size) //vytvoř objekty
 	cam = new Camera(0, 5, 0);
 	hud = new Hud();
 	player = new Player(POCETVLAJEK);
-	enemy = new Player(POCETVLAJEK);
+	for(int i = 0;i < 1;i++)
+		enemies.push_back(new Player(POCETVLAJEK));
 
 	/* arena */
 	lake = new Quad();
@@ -264,13 +265,14 @@ void World::draw(double dt, bool drawGround)
 			count++;
 			(*s)->lightShader(pbr_shader, count);
 		}
-	if(enemy->shots.size())
-		for(auto s = enemy->shots.begin();s != enemy->shots.end();s++)
-		{
-			count++;
-			(*s)->lightShader(pbr_shader, count);
-		}
-	pbr_shader->changeInt(player->shots.size() + enemy->shots.size() + 2, "numOfLights");
+	for(auto i : enemies)
+		if(i->shots.size())
+			for(auto s = i->shots.begin();s != i->shots.end();s++)
+			{
+				count++;
+				(*s)->lightShader(pbr_shader, count);
+			}
+	pbr_shader->changeInt(count+1, "numOfLights");	//todo: checknout jestli je treba +1
 
 	pbr_shader->changeVec3(cam->position, "viewPos");
 	pbr_shader->texture(wall_texture);	//stena
@@ -286,7 +288,8 @@ void World::draw(double dt, bool drawGround)
     pbr_shader->texture(metal_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
 	player->draw(pbr_shader, cam);
-	enemy->draw(pbr_shader, cam);
+	for(auto i : enemies)
+		i->draw(pbr_shader, cam);
 
 	/* vlajky - flag pole a kulicka nahore */
 	pbr_shader->texture(metal_texture);
@@ -360,12 +363,13 @@ void World::draw(double dt, bool drawGround)
 			mono_shader->changeVec3((*s)->color, "color");
 			(*s)->projectile->draw(mono_shader, cam);
 		}
-	if(enemy->shots.size())
-		for(auto s = enemy->shots.begin();s != enemy->shots.end();s++)
-		{
-			mono_shader->changeVec3((*s)->color, "color");
-			(*s)->projectile->draw(mono_shader, cam);
-		}
+	for(auto i : enemies)
+		if(i->shots.size())
+			for(auto s = i->shots.begin();s != i->shots.end();s++)
+			{
+				mono_shader->changeVec3((*s)->color, "color");
+				(*s)->projectile->draw(mono_shader, cam);
+			}
 	for(int i = 0; i < POCETPORTALU; i++)
 	{
 		portal_gate_shader->use();		// PORTAL GATE SHADER AKTIVOVAN!!!!!!
@@ -428,7 +432,8 @@ void World::drawHud()
 	/* tank a střely kresli zeleně */
 	hud_shader->changeVec3({1.0, 0.2, 0.2}, "color");
 
-	enemy->draw(hud_shader, hud, true);
+	for(auto i : enemies)	//todo: ruzne barvy pro nepratele + ruzne barvy strel
+		i->draw(hud_shader, hud, true);
 
 	/* přepni zpátky na normální kreslení */
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
@@ -449,11 +454,14 @@ void World::update(double delta, const char *enemy_info, const char *enemy_shots
 	{
 		/* Player */
 		player->update(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
-		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, enemy, worldSize);
+		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, enemies, worldSize);
 
 		/* Enemies/Other players */
-		enemy->movement(enemy_info);
-		enemy->bulletMovement(enemy_shotsInfo);
+		for(auto i : enemies)
+		{
+			i->movement(enemy_info);
+			i->bulletMovement(enemy_shotsInfo);
+		}
 	}
 
 	/*	cloth simulation vlajek	*/
@@ -484,6 +492,7 @@ World::~World()
 	for(auto i : borders)	delete i;
 	for(auto i : portals)	delete i;
 	for(auto i : flags)	delete i;
+	for(auto i : enemies) delete i;
 
 	delete boxbox;
 

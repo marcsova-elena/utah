@@ -11,6 +11,7 @@
 #include "teleport.h"
 #include "objloader.h"
 #include "flag.h"
+#include "enet.h"
 
 //dobry schopnosti
 #define SUPERSTRELA 1 /* střela prochází stěnama (defaultní střela zaniká při nárazu) */						    //HOTOVO
@@ -121,7 +122,7 @@ public:
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
-						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, Player *enemy,
+						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, std::list<Player *> enemies,
 						const int world_size);
 	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);

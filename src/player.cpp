@@ -276,8 +276,6 @@ void Player::getInfoFromString(const char *enemy_info, glm::vec3& pos, float* ta
 		printf("Error occured while reading floats from packet data. \n");
 		return;
 	}
-	*tank_body_yaw = glm::degrees(*tank_body_yaw);
-	*turret_yaw = glm::degrees(*turret_yaw);
 }
 void Player::getShotsInfoFromString(const char *enemy_shotsInfo)
 {
@@ -449,7 +447,7 @@ void Player::jump(double dt)
 //jak se maj chovat kulky před teleportem a hranicí?
 void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
 							Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox,
-							Player* enemy, const int world_size)
+							std::list<Player*> enemies, const int world_size)
 {
 	/* samostatnej pohyb */
     for(std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
@@ -555,11 +553,12 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	/* kolize střel s nepřáteli */
     for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 	{
-		if((blenderTank && areColliding(enemy->tank_collision_boxB->getOBB(), (*it)->projectile->getOBB())) ||
-			areColliding(enemy->tank_body->getOBB(), (*it)->projectile->getOBB()))
-		{
-            printf("AU\n");
-		}
+		for(auto i : enemies)
+			if((blenderTank && areColliding(i->tank_collision_boxB->getOBB(), (*it)->projectile->getOBB())) ||
+				areColliding(i->tank_body->getOBB(), (*it)->projectile->getOBB()))
+			{
+				printf("au\n");
+			}
 	}
 
 	/* pokud střela vyletí hodně vysoko -> znič střelu */

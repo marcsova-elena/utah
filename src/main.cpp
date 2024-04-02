@@ -575,6 +575,7 @@ int main()
     char player_shotsInfo[1000]; //informace o vystřelených střelách hráče
 	char enemy_info[250];
 	char enemy_shotsInfo[5000];
+	char connect_info[250];
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
@@ -587,6 +588,8 @@ int main()
 						event.packet->data,
 						event.peer->data,
 						event.channelID);*/
+				if(((const char*)event.packet->data)[0] == 'c')
+					strcpy(connect_info, (const char*)event.packet->data);
 				if(((const char*)event.packet->data)[0] == 't')
 					strcpy(enemy_info, (const char*)event.packet->data);
 				else if(((const char*)event.packet->data)[0] == 's')
@@ -602,9 +605,9 @@ int main()
         if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
         {
             if(world->player->blenderTank)	//pokud hrac pouziva blender model
-				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, glm::radians(world->player->tank_bodyB->yaw), glm::radians(world->player->turretB->yaw));
+				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
             else
-				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, glm::radians(world->player->tank_body->yaw), glm::radians(world->player->turret->yaw));
+				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
 
 			sprintf(player_shotsInfo, "s %d\n", world->player->shots.size());
             for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
@@ -613,8 +616,6 @@ int main()
 				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
                 strcat(player_shotsInfo, info);
             }
-
-            printf("%s", player_shotsInfo);
 
             send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
             send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);

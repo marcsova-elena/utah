@@ -75,7 +75,7 @@ public:
 	Shader* simplex_shader; //jezirka
 
 	Player* player;
-	Player* enemy;
+	std::list<Player*> enemies;
 
 	/* Objekty z blenderu */
 	ObjLoader* shrek;

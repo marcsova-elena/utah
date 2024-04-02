@@ -269,24 +269,24 @@ void Player::update(double dt, Camera *followingCam, const int POCETBOXU, const 
 	followingCam->playerFollow(this, camera_move? camera_angle:camera_limit);
 
 }
-void Player::getInfoFromString(const char *enemy_info, glm::vec3& pos, float* tank_body_yaw, float* turret_yaw)	//gets variables out of a string containing floats
+void Player::parseMessage(const char *enemy_info, glm::vec3& pos, float* tank_body_yaw, float* turret_yaw)	//gets variables out of a string containing floats
 {
-	if(sscanf(enemy_info, "t %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
+	if(sscanf(enemy_info, "%f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, tank_body_yaw, turret_yaw) != 5)
 	{
 		printf("Error occured while reading floats from packet data. \n");
 		return;
 	}
 }
-void Player::getShotsInfoFromString(const char *enemy_shotsInfo)
+void Player::parseShotsMessage(const char *enemy_shotsInfo)
 {
 	int shots_num;	//number of shots fired
-	if(sscanf(enemy_shotsInfo, "s %d\n", &shots_num) != 1)
+	if(sscanf(enemy_shotsInfo, "%d\n", &shots_num) != 1)
 	{
 		printf("Failed to read the number of shots\n");
 		return;
 	}
 
-	for(int i = 0;i < shots_num;i++)
+	for(int i = 0;i < shots_num;i++)	//reads line by line information about each projectile
 	{
 		while(enemy_shotsInfo[0] != '\n')
 			enemy_shotsInfo++;
@@ -306,12 +306,21 @@ void Player::getShotsInfoFromString(const char *enemy_shotsInfo)
 									   shot_pos, turret->yaw, this)); //pozor: globalni pozice shapu v groupe se nemeni. je to chyba, nebo vlastnost?
 	}
 }
+std::string Player::formatMessage()
+{
+	char info[250];
+	if(blenderTank)
+		sprintf(info, "t %f, %f, %f, %f, %f", pos.x, pos.y, pos.z, tank_bodyB->yaw, turretB->yaw);
+	else
+		sprintf(info, "t %f, %f, %f, %f, %f", pos.x, pos.y, pos.z, tank_body->yaw, turret->yaw);
+	return info;
+}
 void Player::movement(const char *enemy_info)	//enemy movement - jen teleportuje na souradnice v packetu
 {
 	glm::vec3 enemy_pos;
 	float tank_body_yaw;
 	float turret_yaw;
-	getInfoFromString(enemy_info, enemy_pos, &tank_body_yaw, &turret_yaw);
+	parseMessage(enemy_info, enemy_pos, &tank_body_yaw, &turret_yaw);
 	tank->setPosition(enemy_pos);
 	tank_body->rotate(tank_body_yaw, 0, 0, 1);
 	turret->rotate(turret_yaw, 0, 0, 1);
@@ -327,9 +336,8 @@ void Player::bulletMovement(const char *enemy_shotsInfo)
 			it = shots.erase(it);
 			it--;
 		}
-
 	}
-	getShotsInfoFromString(enemy_shotsInfo);
+	parseShotsMessage(enemy_shotsInfo);
 }
 void Player::keyboardInput(int key, int action)
 {

@@ -16,6 +16,13 @@ void send_packet(char message[], int size, ENetPeer *peer)	/* Posilani packetu *
 											  ENET_PACKET_FLAG_RELIABLE);
 	enet_peer_send(peer, 0, packet);	/* Send the packet to the peer over channel id 0. */
 }
+void send_packet(std::string message, ENetPeer *peer)	/* Posilani packetu */
+{
+	ENetPacket *packet = enet_packet_create (message.c_str(),
+											  message.size(),
+											  ENET_PACKET_FLAG_RELIABLE);
+	enet_peer_send(peer, 0, packet);	/* Send the packet to the peer over channel id 0. */
+}
 int initialization(ENetHost** client)	/* Initializace klienta */
 {
 	if(enet_initialize() != 0)

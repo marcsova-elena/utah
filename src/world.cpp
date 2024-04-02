@@ -439,7 +439,7 @@ void World::drawHud()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
-void World::update(double delta, const char *enemy_info, const char *enemy_shotsInfo)
+void World::update(double delta)
 {
 	hud->update();
 
@@ -457,11 +457,11 @@ void World::update(double delta, const char *enemy_info, const char *enemy_shots
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, enemies, worldSize);
 
 		/* Enemies/Other players */
-		for(auto i : enemies)
-		{
-			i->movement(enemy_info);
-			i->bulletMovement(enemy_shotsInfo);
-		}
+//		for(auto i : enemies)
+//		{
+//			i->movement(enemy_info);
+//			i->bulletMovement(enemy_shotsInfo);
+//		}
 	}
 
 	/*	cloth simulation vlajek	*/

@@ -33,6 +33,7 @@
 #define KRIDLA 17 /*  Tank can drive in midair. */
 #define HUBENY 26	/*  Tank is super thin. Very hard to hit from front but is normal size from side. Can get through small openings. */ //HOTOVO
 #define OBRISTRELY 27	/* Makes your projectiles bigger and changes their collision boxes */
+#define NAVIGOVANASTRELA 28
 
 //spatny schopnosti
 #define JENVLEVO 18 /*  Can't turn right. */																		    //HOTOVO
@@ -62,6 +63,8 @@ public:
 	~Player();
 
 	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
+
+	int id;	//ID hráče - používá se v multiplayeru
 
 	/* když je tank ze 3 boxů */
 	Group* tank;
@@ -114,8 +117,9 @@ public:
 	void update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
-	void getInfoFromString(const char* enemy_info, glm::vec3 &pos, float *tank_body_yaw, float *turret_yaw);
-	void getShotsInfoFromString(const char* enemy_shotsInfo);
+	void parseMessage(const char* enemy_info, glm::vec3 &pos, float *tank_body_yaw, float *turret_yaw);
+	void parseShotsMessage(const char* enemy_shotsInfo);
+	std::string formatMessage();
 	void movement(const char *enemy_info);	//movement nepratel/ostatnich hracu
 	void bulletMovement(const char *enemy_shotsInfo);
 	void keyboardInput(int key, int action);

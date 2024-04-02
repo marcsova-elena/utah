@@ -571,11 +571,7 @@ int main()
 	double total_time = 0;
 	int ticks = 0;
 	double max_delta = 0;
-    char player_info[250];	//informace o pozici a rotaci hráče
-    char player_shotsInfo[1000]; //informace o vystřelených střelách hráče
-	char enemy_info[250];
-	char enemy_shotsInfo[5000];
-	char connect_info[250];
+	char player_shotsInfo[100];	//zprava s informacema o strelach
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
@@ -583,17 +579,12 @@ int main()
 			switch(event.type)
 			{
 			case ENET_EVENT_TYPE_RECEIVE:
-				/*printf("A packet of length %u containing %s was received from %s on channel %u.\n",
-						event.packet->dataLength,
-						event.packet->data,
-						event.peer->data,
-						event.channelID);*/
-				if(((const char*)event.packet->data)[0] == 'c')
-					strcpy(connect_info, (const char*)event.packet->data);
+//				if(((const char*)event.packet->data)[0] == 'c')
+//					strcpy(connect_info, (const char*)event.packet->data);
 				if(((const char*)event.packet->data)[0] == 't')
-					strcpy(enemy_info, (const char*)event.packet->data);
+					world->player->movement((const char*)event.packet->data + 2);
 				else if(((const char*)event.packet->data)[0] == 's')
-					strcpy(enemy_shotsInfo, (const char*)event.packet->data);
+					world->player->bulletMovement((const char*)event.packet->data + 2);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
 			case ENET_EVENT_TYPE_DISCONNECT:
@@ -604,21 +595,17 @@ int main()
 		}
         if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
         {
-            if(world->player->blenderTank)	//pokud hrac pouziva blender model
-				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_bodyB->yaw, world->player->turretB->yaw);
-            else
-				sprintf(player_info, "t %f, %f, %f, %f, %f", world->player->pos.x, world->player->pos.y, world->player->pos.z, world->player->tank_body->yaw, world->player->turret->yaw);
-
 			sprintf(player_shotsInfo, "s %d\n", world->player->shots.size());
+			string m = player_shotsInfo;
+
             for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
             {
                 char info[150];
 				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
-                strcat(player_shotsInfo, info);
+				m += info;
             }
-
-            send_packet(player_info, strlen(player_info)+1, peer);	//posle packet peerovi (severu)
-            send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);
+			send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);
+			send_packet(world->player->formatMessage(), peer);
         }
 
 		// process input
@@ -640,7 +627,7 @@ int main()
 		if(delta > max_delta)
 			max_delta = delta;
 
-		world->update(delta, enemy_info, enemy_shotsInfo);
+		world->update(delta);
 
 		// write out FPS
 		if(total_time > 3.0)

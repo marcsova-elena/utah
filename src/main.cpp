@@ -579,12 +579,12 @@ int main()
 			switch(event.type)
 			{
 			case ENET_EVENT_TYPE_RECEIVE:
-//				if(((const char*)event.packet->data)[0] == 'c')
-//					strcpy(connect_info, (const char*)event.packet->data);
-				if(((const char*)event.packet->data)[0] == 't')
-					world->player->movement((const char*)event.packet->data + 2);
-				else if(((const char*)event.packet->data)[0] == 's')
-					world->player->bulletMovement((const char*)event.packet->data + 2);
+				if(((const char*)event.packet->data)[0] == 'c')		//connect packet
+					world->enemies.push_back(new Enemy(POCETVLAJEK));
+				if(((const char*)event.packet->data)[0] == 't')		//pozicni packet
+					world->enemies[0]->movement((const char*)event.packet->data + 2);
+				else if(((const char*)event.packet->data)[0] == 's')		//packet s informacema o strelach
+					world->enemies[0]->bulletMovement((const char*)event.packet->data + 2);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
 			case ENET_EVENT_TYPE_DISCONNECT:
@@ -595,7 +595,7 @@ int main()
 		}
         if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
         {
-			sprintf(player_shotsInfo, "s %d\n", world->player->shots.size());
+			sprintf(player_shotsInfo, "s %ld\n", world->player->shots.size());
 			string m = player_shotsInfo;
 
             for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
@@ -668,6 +668,7 @@ int main()
  *		jezírka (hloubka)
  *		config file
  *      dat do mensich funkci a zhezcit player.cpp
+ *      odendat specificke blender body promenne a nahrat je do jedne
  *
  *
  * bugs:

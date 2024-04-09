@@ -57,7 +57,7 @@ World::World(int size) //vytvoř objekty
 	hud = new Hud();
 	player = new Player(POCETVLAJEK);
 	for(int i = 0;i < 1;i++)
-		enemies.push_back(new Player(POCETVLAJEK));
+		enemies.push_back(new Enemy(POCETVLAJEK));
 
 	/* arena */
 	lake = new Quad();
@@ -433,7 +433,7 @@ void World::drawHud()
 	hud_shader->changeVec3({1.0, 0.2, 0.2}, "color");
 
 	for(auto i : enemies)	//todo: ruzne barvy pro nepratele + ruzne barvy strel
-		i->draw(hud_shader, hud, true);
+		i->draw(hud_shader, hud);
 
 	/* přepni zpátky na normální kreslení */
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
@@ -455,13 +455,6 @@ void World::update(double delta)
 		/* Player */
 		player->update(delta, cam, POCETBOXU, POCETPYRAMID, POCETPORTALU, POCETVLAJEK, box, pyramid, flags, borders, portals, boxbox, worldSize);
 		player->bulletMovement(delta, POCETBOXU, POCETPYRAMID, POCETPORTALU, box, pyramid, borders, portals, boxbox, enemies, worldSize);
-
-		/* Enemies/Other players */
-//		for(auto i : enemies)
-//		{
-//			i->movement(enemy_info);
-//			i->bulletMovement(enemy_shotsInfo);
-//		}
 	}
 
 	/*	cloth simulation vlajek	*/

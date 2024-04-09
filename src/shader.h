@@ -17,15 +17,15 @@ private:
 public:
 	Shader(const char * vertexPath, const char * fragmentPath);
 
-	void changeFloat(float model, char * name);
-	void changeInt(int model, char * name);
-	void changeBool(bool model, char * name);
-	void changeMat4(glm::mat4 model, char * name);
-	void changeVec3(glm::vec3 model, char * name);
-	void changeVec3Array(glm::vec3 vec, char* name, int n);
-	void changeVec2(glm::vec2 model, char * name);
-	void texture(Texture* texture, char *name);
-	void texture(Cubemap* cubemap, char *name);
+	void changeFloat(float model, const char * name);
+	void changeInt(int model, const char * name);
+	void changeBool(bool model, const char * name);
+	void changeMat4(glm::mat4 model, const char *name);
+	void changeVec3(glm::vec3 model, const char * name);
+	void changeVec3Array(glm::vec3 vec, const char* name, int n);
+	void changeVec2(glm::vec2 model, const char * name);
+	void texture(Texture* texture, const char *name);
+	void texture(Cubemap* cubemap, const char *name);
 	void texture(TexturePack* texturepack);
 	void use();
 };

@@ -1,17 +1,19 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+
 #include <list>
 #include <vector>
-#include "group.h"
 #include "box.h"
 #include "quad.h"
 #include "pyramid.h"
-#include "projectile.h"
 #include "teleport.h"
 #include "objloader.h"
 #include "flag.h"
 #include "enet.h"
+#include "projectile.h"
+
+class Enemy;
 
 //dobry schopnosti
 #define SUPERSTRELA 1 /* střela prochází stěnama (defaultní střela zaniká při nárazu) */						    //HOTOVO
@@ -109,6 +111,7 @@ public:
 	float turret_speed = 0.04;	//0.04
 	float tank_body_return_speed = 0.01;
 
+	std::string formatMessage();
 	void dropFlag(Flag *flags[]);	//kdyz hrac stiskne q vyhodi equipnutou vlajku
 	void flagLogic(double dt, Flag *flags[]);
 	void movement(double dt);
@@ -117,16 +120,11 @@ public:
 	void update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
 				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
-	void parseMessage(const char* enemy_info, glm::vec3 &pos, float *tank_body_yaw, float *turret_yaw);
-	void parseShotsMessage(const char* enemy_shotsInfo);
-	std::string formatMessage();
-	void movement(const char *enemy_info);	//movement nepratel/ostatnich hracu
-	void bulletMovement(const char *enemy_shotsInfo);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
-						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, std::list<Player *> enemies,
+						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, std::vector<Enemy*> enemies,
 						const int world_size);
 	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);

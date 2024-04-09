@@ -1,6 +1,5 @@
 #ifndef WORLD_H
 #define WORLD_H
-#include <list>
 #include "pyramid.h"
 #include "shader.h"
 #include "camera.h"	//<glm/glm.hpp> //<glm/ext.hpp>
@@ -8,6 +7,7 @@
 #include "texture.h"
 #include "cubemap.h"
 #include "player.h"	//box.h group.h
+#include "enemy.h"
 #include "objloader.h"
 #include "teleport.h"
 #include "flag.h"
@@ -75,7 +75,7 @@ public:
 	Shader* simplex_shader; //jezirka
 
 	Player* player;
-	std::list<Player*> enemies;
+	std::vector<Enemy*> enemies;
 
 	/* Objekty z blenderu */
 	ObjLoader* shrek;

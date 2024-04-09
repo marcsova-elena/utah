@@ -17,7 +17,7 @@ public:
 	glm::vec3 lightColor = color * 100;
 	glm::vec3 projectileSize = {1.0, 1.0, 1.0};
 	Box /*Sphere*/ *projectile;
-	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, Player *player);
+	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, int superPower);
 
 	bool move(const int world_size, double dt);
 	void lightShader(Shader *shader, int n);

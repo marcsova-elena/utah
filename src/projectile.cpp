@@ -4,7 +4,7 @@
 #include "math.h"
 
 
-Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, Player* player)
+Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, int superPower)
 {
 	pos = starting_pos;
 	shot_direct = shot_direction;
@@ -15,7 +15,7 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat
 	 * o 45 stupňů (aby u tebe byl roh)
 	 */
 	projectile->rotate(45, 45, yaw);
-	if(player->superPower == OBRISTRELY)
+	if(superPower == OBRISTRELY)
 	{
 		projectileSize = {3.0, 3.0, 3.0};
 		pos.y += 4;

@@ -9,7 +9,7 @@ else
 	MKDIR = @mkdir -p
 	LFLAGS =  -L /usr/lib/x86_64-linux-gnu
 	LFLAGS2 = -lglfw -lGL -lGLEW -lenet
-	CFLAGS = -std=c++17 -O0 -ggdb -Iinclude/glm
+	CFLAGS = -std=c++17 -O0 -ggdb -Iinclude/glm -Wcpp
 endif
 
 COMPILER = g++

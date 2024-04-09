@@ -57,7 +57,7 @@ World::World(int size) //vytvoř objekty
 	hud = new Hud();
 	player = new Player(POCETVLAJEK);
 	for(int i = 0;i < 1;i++)
-		enemies.push_back(new Enemy(POCETVLAJEK));
+		enemies.push_back(new Enemy(0, POCETVLAJEK));
 
 	/* arena */
 	lake = new Quad();

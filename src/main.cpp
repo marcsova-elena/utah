@@ -567,6 +567,8 @@ int main()
     }
 
 	/* Hlavní smyčka */
+	const char* packetData;
+
 	double old_time = glfwGetTime();
 	double total_time = 0;
 	int ticks = 0;
@@ -579,12 +581,19 @@ int main()
 			switch(event.type)
 			{
 			case ENET_EVENT_TYPE_RECEIVE:
-				if(((const char*)event.packet->data)[0] == 'c')		//connect packet
-					world->enemies.push_back(new Enemy(POCETVLAJEK));
-				if(((const char*)event.packet->data)[0] == 't')		//pozicni packet
-					world->enemies[0]->movement((const char*)event.packet->data + 2);
-				else if(((const char*)event.packet->data)[0] == 's')		//packet s informacema o strelach
-					world->enemies[0]->bulletMovement((const char*)event.packet->data + 2);
+				packetData = (const char*)event.packet->data;
+				int id;	//id hrace, co odeslal packet
+				sscanf(packetData, "%d", &id);
+				while(packetData[0] != ' ')	//"odstrani" jiz zbytecne informace o id
+					packetData++;
+				packetData++;
+
+				if(packetData[0] == 'c')		//connect packet
+					world->enemies.push_back(new Enemy(id, POCETVLAJEK));
+				else if(packetData[0] == 't')		//pozicni packet
+					world->enemies[0]->movement(packetData + 2);
+				else if(packetData[0] == 's')		//packet s informacema o strelach
+					world->enemies[0]->bulletMovement(packetData + 2);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
 			case ENET_EVENT_TYPE_DISCONNECT:

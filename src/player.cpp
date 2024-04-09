@@ -56,9 +56,9 @@ std::string Player::formatMessage()	//naformatuje string s informacema o sve pol
 {
 	char info[250];
 	if(blenderTank)
-		sprintf(info, "t %f, %f, %f, %f, %f", pos.x, pos.y, pos.z, tank_bodyB->yaw, turretB->yaw);
+		sprintf(info, "%d t %f, %f, %f, %f, %f", id, pos.x, pos.y, pos.z, tank_bodyB->yaw, turretB->yaw);
 	else
-		sprintf(info, "t %f, %f, %f, %f, %f", pos.x, pos.y, pos.z, tank_body->yaw, turret->yaw);
+		sprintf(info, "%d t %f, %f, %f, %f, %f", id, pos.x, pos.y, pos.z, tank_body->yaw, turret->yaw);
 	return info;
 }
 void Player::dropFlag(Flag *flags[])

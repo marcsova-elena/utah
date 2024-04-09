@@ -10,7 +10,9 @@
 class Enemy : public Player
 {
 public:
-	Enemy(const int POCETVLAJEK);
+	Enemy(int id, const int POCETVLAJEK);
+
+	int id;
 
 	void parseMessage(const char* enemy_info, glm::vec3 &pos, float *tank_body_yaw, float *turret_yaw);
 	void parseShotsMessage(const char* enemy_shotsInfo);

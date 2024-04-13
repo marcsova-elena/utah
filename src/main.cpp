@@ -237,6 +237,8 @@ void init()
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
+    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
+
 	world = new World(500);
 	world->cam->resize(w_width, w_height);
 	world->hud->resize(w_width, w_height);
@@ -536,8 +538,6 @@ int main()
 
     init();
 
-    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
-
 	/* Pripojeni se na server */
 	enet_address_set_host(&address, addressName);
 	address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
@@ -574,37 +574,38 @@ int main()
 	int ticks = 0;
 	double max_delta = 0;
 	char player_shotsInfo[100];	//zprava s informacema o strelach
+    int n = 0;  //o kolik preskocit pocatek ve stringu - je treba kvuli trimu stringu posilaneho do funkci
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
-        while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru
+        while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru => projede se kdyz prisli packety
 		{
 			switch(event.type)
 			{
-			case ENET_EVENT_TYPE_RECEIVE:
+            case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
 				packetData = (const char*)event.packet->data;
 				int id;	//id hrace, co odeslal packet
 				sscanf(packetData, "%d", &id);
-				while(packetData[0] != ' ')	//"odstrani" jiz zbytecne informace o id
-					packetData++;
-				packetData++;
+                while(packetData[n] != ' ')	//"odstrani" jiz zbytecne informace o id
+                    n++;
+                n++;
 
-				if(packetData[0] == 'c')		//connect packet
+                if(packetData[n] == 'c')		//connect packet
 					world->enemies.push_back(new Enemy(id, POCETVLAJEK));
-				else if(packetData[0] == 't')		//pozicni packet
-					world->enemies[0]->movement(packetData + 2);
-				else if(packetData[0] == 's')		//packet s informacema o strelach
-					world->enemies[0]->bulletMovement(packetData + 2);
+                else if(packetData[n] == 't')		//pozicni packet
+                    world->enemies[0]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
+                else if(packetData[n] == 's')		//packet s informacema o strelach
+                    world->enemies[0]->bulletMovement(packetData + n + 2);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
-			case ENET_EVENT_TYPE_DISCONNECT:
+            case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
 				puts("Disconnection succeeded.");
 				connected = false;
 				break;
 			}
 		}
-        if(connected)   //packety se posílají pouze, pokud je hráč připojen na server
+        if(connected)   //packety se posílají pouze, pokud je hráč připojen na server   - temp
         {
-			sprintf(player_shotsInfo, "s %ld\n", world->player->shots.size());
+            sprintf(player_shotsInfo, "%d s %ld\n", world->player->id, world->player->shots.size());
 			string m = player_shotsInfo;
 
             for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
@@ -613,8 +614,8 @@ int main()
 				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
 				m += info;
             }
-			send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);
-			send_packet(world->player->formatMessage(), peer);
+            send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);    //posle packet o svych strelach
+            send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
         }
 
 		// process input

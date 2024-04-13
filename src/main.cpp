@@ -107,7 +107,7 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	}
 
 	/*zmena freecamu*/
-	if(key == GLFW_KEY_V && action == GLFW_PRESS)
+    if(key == GLFW_KEY_V && action == GLFW_PRESS && connected)
 	{
 		if(world->cam->freecam) world->cam->freecam = false;
 		else world->cam->freecam = true;
@@ -224,7 +224,7 @@ void drawScene(double dt, bool drawGround = true)
 	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	/* použití matic - view a projection */
-	world->draw(dt, drawGround); //kresli celej svět
+    world->draw(dt, connected, drawGround); //kresli celej svět
 }
 
 void init()
@@ -400,7 +400,7 @@ void render(double dt)
 
 		/* Ozrcadlíme svět podle osy Y a vykreslíme ho. */
 		world->cam->view = glm::scale(world->cam->view, glm::vec3(1.0f, -1.0f, 1.0f));
-		drawScene(dt, false);	//nekreslit zem
+        drawScene(dt, false);	//nekreslit zem
 		world->cam->view = glm::scale(world->cam->view, glm::vec3(1.0f, -1.0f, 1.0f));
 	}
 	lakeReflection_buffer->unbind();

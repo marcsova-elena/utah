@@ -186,7 +186,7 @@ World::World(int size) //vytvoř objekty
 
 }
 
-void World::draw(double dt, bool drawGround)
+void World::draw(double dt, bool connected, bool drawGround)
 {
 	/* světlo */
 	const int lightradius = 20;	//20
@@ -287,7 +287,8 @@ void World::draw(double dt, bool drawGround)
     /* tank */
     pbr_shader->texture(metal_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
-	player->draw(pbr_shader, cam);
+    if(connected)
+        player->draw(pbr_shader, cam);
 	for(auto i : enemies)
 		i->draw(pbr_shader, cam);
 

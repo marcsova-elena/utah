@@ -92,7 +92,7 @@ public:
 	World(int size);
 	~World();
 
-	void draw(double dt, bool drawGround = true);
+    void draw(double dt, bool connected, bool drawGround = true);
 	void drawHud();
 	void update(double delta);
 	void drawOnlyGround();

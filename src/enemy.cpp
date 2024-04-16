@@ -1,6 +1,6 @@
 #include "enemy.h"
 
-Enemy::Enemy(int id, const int POCETVLAJEK) : Player(POCETVLAJEK), id(id)
+Enemy::Enemy(const int POCETVLAJEK) : Player(POCETVLAJEK)
 {
 
 }

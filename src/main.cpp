@@ -2,6 +2,7 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <math.h>
+#include <unordered_map>
 
 #include "utils.h"
 #include "sphere.h"
@@ -568,13 +569,17 @@ int main()
 
 	/* Hlavní smyčka */
 	const char* packetData;
+	char player_shotsInfo[100];	//zprava s informacema o strelach
+	int n = 0;  //o kolik preskocit pocatek ve stringu - je treba kvuli trimu stringu posilaneho do funkci - je index
+	int i_enemy;	//index ve vectoru enemies hrace, s jehoz packetem prave pracuji
+	int id;	//id hrace, co odeslal packet
+	std::unordered_map<int, int> id_map;
 
 	double old_time = glfwGetTime();
 	double total_time = 0;
 	int ticks = 0;
 	double max_delta = 0;
-	char player_shotsInfo[100];	//zprava s informacema o strelach
-    int n = 0;  //o kolik preskocit pocatek ve stringu - je treba kvuli trimu stringu posilaneho do funkci
+
 	while (keep_running && !glfwWindowShouldClose(glfw_window))
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru => projede se kdyz prisli packety
@@ -582,19 +587,32 @@ int main()
 			switch(event.type)
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
-				packetData = (const char*)event.packet->data;
-				int id;	//id hrace, co odeslal packet
-				sscanf(packetData, "%d", &id);
-                while(packetData[n] != ' ')	//"odstrani" jiz zbytecne informace o id
-                    n++;
-                n++;
+				packetData = (const char*)event.packet->data;	//string s obsahem packetu
+				n = 0;	//resetuje preskok
+				printf("%s\n", packetData);	//temp print stringu packetdata
 
-                if(packetData[n] == 'c')		//connect packet
-					world->enemies.push_back(new Enemy(id, POCETVLAJEK));
-                else if(packetData[n] == 't')		//pozicni packet
-                    world->enemies[0]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
+				if(strncmp(packetData, "id", 2) == 0)	//pripojil se novy hrac / server ti prideli id - omlouvam se za osklivou syntax, ja si to nevymyslela :(
+				{
+					if(sscanf(packetData, "id %d", &id) != 1) break;
+					printf("%d\n", id);
+					//id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
+					world->enemies.push_back(new Enemy(POCETVLAJEK));
+					break;	//pak uz muzeme breaknou ze switche, to je s packetem vse
+				}
+				if(sscanf(packetData, "%d", &id) == 1)	//cteni id ze zacatku packetu
+				{
+					while(packetData[n] != ' ' && n < event.packet->dataLength)	//"odstrani" jiz zbytecne informace o id
+						n++;
+					n++;	//jeste jeden preskok pres mezeru
+				}
+				else break;	//jinak chyba, breakne z cyklu
+
+				//i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
+
+				if(packetData[n] == 't')		//pozicni packet
+					world->enemies[0]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
                 else if(packetData[n] == 's')		//packet s informacema o strelach
-                    world->enemies[0]->bulletMovement(packetData + n + 2);
+					world->enemies[0]->bulletMovement(packetData + n + 2);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
             case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil

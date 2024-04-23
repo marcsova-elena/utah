@@ -43,6 +43,7 @@ const float render_distance = 1000.0f;	//kreslici vzdalenost
 
 double delta = 0;
 bool shownColorBuffer = 0;
+bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 
 /* --- Internetové proměnné --- */
 bool connected = true;  //temp, aby slo zatim debugovat i offline
@@ -108,8 +109,9 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	}
 
 	/*zmena freecamu*/
-    if(key == GLFW_KEY_V && action == GLFW_PRESS && connected)
+	if(key == GLFW_KEY_V && action == GLFW_PRESS)	//&& connected	//chci se pripojit do hry
 	{
+		joinGame = true;
 		if(world->cam->freecam) world->cam->freecam = false;
 		else world->cam->freecam = true;
 	}
@@ -591,11 +593,16 @@ int main()
 				n = 0;	//resetuje preskok
 				printf("%s\n", packetData);	//temp print stringu packetdata
 
-				if(strncmp(packetData, "id", 2) == 0)	//pripojil se novy hrac / server ti prideli id - omlouvam se za osklivou syntax, ja si to nevymyslela :(
+				if(sscanf(packetData, "tank id %d", &id) != 1)
 				{
-					if(sscanf(packetData, "id %d", &id) != 1) break;
-					printf("%d\n", id);
-					//id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
+					world->player->id = id;
+					printf("moje id - %d", id);
+					break;
+				}
+				else if(sscanf(packetData, "id %d", &id) != 1)	//pripojil se novy hrac - omlouvam se za osklivou syntax, ja si to nevymyslela :(
+				{
+					printf("naskenovane id - %d\n", id);
+					id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
 					world->enemies.push_back(new Enemy(POCETVLAJEK));
 					break;	//pak uz muzeme breaknou ze switche, to je s packetem vse
 				}
@@ -607,12 +614,12 @@ int main()
 				}
 				else break;	//jinak chyba, breakne z cyklu
 
-				//i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
+				i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
 
 				if(packetData[n] == 't')		//pozicni packet
-					world->enemies[0]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
+					world->enemies[i_enemy]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
                 else if(packetData[n] == 's')		//packet s informacema o strelach
-					world->enemies[0]->bulletMovement(packetData + n + 2);
+					world->enemies[i_enemy]->bulletMovement(packetData + n + 2);
 				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 				break;
             case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
@@ -632,6 +639,7 @@ int main()
 				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
 				m += info;
             }
+			if(joinGame) send_packet("gmt", 3+1, peer);
             send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);    //posle packet o svych strelach
             send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
         }

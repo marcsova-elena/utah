@@ -394,7 +394,6 @@ void World::drawHud()
 	glLineWidth(1);
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-
 	hud_shader->use();
 	hud_shader->changeVec3({1.0, 1.0, 1.0}, "color"); /* barva většiny věci je bílá */
 
@@ -436,10 +435,10 @@ void World::drawHud()
 		(*s)->projectile->draw(hud_shader, hud);
 	}
 
-	/* tank a střely kresli zeleně */
+	/* nepřátelé červeně */
 	hud_shader->changeVec3({1.0, 0.2, 0.2}, "color");
 
-	for(auto i : enemies)	//todo: ruzne barvy pro nepratele + ruzne barvy strel
+	for(auto i : enemies)
 		i->draw(hud_shader, hud);
 
 	/* přepni zpátky na normální kreslení */

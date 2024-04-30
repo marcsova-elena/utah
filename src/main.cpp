@@ -242,7 +242,7 @@ void init()
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
-	world = new World(500, 500);
+	world = new World(500, 500);	//todo: spravit
 	world->cam->resize(w_width, w_height);
 	world->hud->resize(w_width, w_height);
 

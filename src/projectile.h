@@ -19,7 +19,7 @@ public:
 	Box /*Sphere*/ *projectile;
 	Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat yaw, int superPower);
 
-	bool move(const int world_size, double dt);
+	bool move(double dt);
 	void lightShader(Shader *shader, int n);
 };
 

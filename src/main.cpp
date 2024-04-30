@@ -242,7 +242,7 @@ void init()
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
-	world = new World(500);
+	world = new World(500, 500);
 	world->cam->resize(w_width, w_height);
 	world->hud->resize(w_width, w_height);
 
@@ -652,7 +652,7 @@ int main()
 				send_packet("gmt", 3+1, peer);
 				joinGame = false;	//nedavat na true :O
 			}
-            send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);    //posle packet o svych strelach
+			send_packet(m, peer);    //posle packet o svych strelach	//problem - zmeneno na m - vyres budes vedet
             send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
         }
 

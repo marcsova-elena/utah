@@ -119,13 +119,12 @@ public:
 	void draw(Shader *shader, Camera *cam, bool isRadar = false);
 	void update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID,
 				  const int POCETPORTALU, const int POCETVLAJEK, Box *box[], Pyramid *pyramid[],
-				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox, const int world_size);
+				  Flag* flags[], Quad* borders[4], Teleport *portals[], Box* boxbox);
 	void keyboardInput(int key, int action);
 	void mouseInput(GLFWwindow* window, double mx, double dt, Camera* followingCam);
 	void mouseClick(GLFWwindow * window, int button, int action, int mods);
 	void bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
-						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, std::vector<Enemy*> enemies,
-						const int world_size);
+						Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox, std::vector<Enemy*> enemies);
 	void camera_adjust();
 	void teleport(Teleport* portals[], const int POCETPORTALU);
 	void jump(double dt);

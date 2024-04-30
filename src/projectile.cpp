@@ -26,7 +26,7 @@ Projectile::Projectile(glm::vec3 shot_direction, glm::vec3 starting_pos, GLfloat
 	//stejne tak se nacte ze souboru velikost areny, coz bude nastavitelne
 }
 
-bool Projectile::move(const int world_size, double dt)
+bool Projectile::move(double dt)
 {
 	/*
 	 * Tady urcite bude nejaka super husta fyzika pohybu strely.

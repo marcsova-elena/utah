@@ -13,7 +13,7 @@
 #include "flag.h"
 #include "hud.h"
 #include "framebuffer.h"
-#include <string>
+#include <string.h>
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -28,6 +28,7 @@ public:
 	bool staticLightSource = true;
 
 	/* informace o svete ve stringu*/
+	std::string mapInfo;
 
 	Quad *ground;
 	Quad *borders[4];
@@ -89,10 +90,11 @@ public:
 	TexturePack* žertoňovaTextura;
 
 
-	int worldSize, emptyDistance;
+	glm::vec2 worldSize;	//velikost sveta
+	glm::vec2 emptyDistance;	//místo ve středu světa, kde se negeneruji objekty
 	float angle = 0;
 
-	World(int size);
+	World(int size_x, int size_y);
 	~World();
 
     void draw(double dt, bool connected, bool drawGround = true);

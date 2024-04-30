@@ -265,7 +265,7 @@ void Player::draw(Shader* shader, Camera* cam, bool isRadar)
 	}
 }
 void Player::update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
-					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox, const int world_size)
+					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox)
 {
 	/*	Input & tank movement	*/
 	movement(dt);
@@ -395,12 +395,12 @@ void Player::jump(double dt)
 //jak se maj chovat kulky před teleportem a hranicí?
 void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
 							Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox,
-							std::vector<Enemy*> enemies, const int world_size)
+							std::vector<Enemy*> enemies)
 {
 	/* samostatnej pohyb */
     for(std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
 	{
-		(*it)->move(world_size, dt);
+		(*it)->move(dt);
 		/*	Teleportace kulek	*/
 		for(int i = 0;i < POCETPORTALU;i++)
 		{

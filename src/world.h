@@ -13,6 +13,7 @@
 #include "flag.h"
 #include "hud.h"
 #include "framebuffer.h"
+#include <string>
 
 #define POCETBOXU 50
 #define POCETPYRAMID 20
@@ -25,6 +26,8 @@ class World
 public:
 
 	bool staticLightSource = true;
+
+	/* informace o svete ve stringu*/
 
 	Quad *ground;
 	Quad *borders[4];

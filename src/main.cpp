@@ -49,7 +49,7 @@ bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 bool connected = true;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.2";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -240,7 +240,7 @@ void init()
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
-    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
+	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	world = new World(500);
 	world->cam->resize(w_width, w_height);
@@ -535,6 +535,11 @@ void render(double dt)
 	glUseProgram(0);
 	glBindVertexArray(0);
 }
+void addPlayerId(std::unordered_map<int, int> &id_map, int id)	//todo dat mimo main
+{
+	id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
+	world->enemies.push_back(new Enemy(POCETVLAJEK));
+}
 int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
@@ -593,17 +598,16 @@ int main()
 				n = 0;	//resetuje preskok
 				printf("%s\n", packetData);	//temp print stringu packetdata
 
-				if(sscanf(packetData, "tank id %d", &id) != 1)
+				if(sscanf(packetData, "your id %d\n", &id) == 1)
 				{
 					world->player->id = id;
 					printf("moje id - %d", id);
 					break;
 				}
-				else if(sscanf(packetData, "id %d", &id) != 1)	//pripojil se novy hrac - omlouvam se za osklivou syntax, ja si to nevymyslela :(
+				else if(sscanf(packetData, "enemy id %d\n", &id) == 1)	//pripojil se novy hrac
 				{
-					printf("naskenovane id - %d\n", id);
-					id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
-					world->enemies.push_back(new Enemy(POCETVLAJEK));
+					printf("id noveho enemaka - %d\n", id);
+					addPlayerId(id_map, id);
 					break;	//pak uz muzeme breaknou ze switche, to je s packetem vse
 				}
 				if(sscanf(packetData, "%d", &id) == 1)	//cteni id ze zacatku packetu
@@ -611,9 +615,13 @@ int main()
 					while(packetData[n] != ' ' && n < event.packet->dataLength)	//"odstrani" jiz zbytecne informace o id
 						n++;
 					n++;	//jeste jeden preskok pres mezeru
+					printf("read a packet id - %d\n", id);
 				}
 				else break;	//jinak chyba, breakne z cyklu
 
+				if(id == world->player->id) break;	//abych necetla sve packety
+				if(id_map.find(id) == id_map.end())	//not present in map
+					addPlayerId(id_map, id);
 				i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
 
 				if(packetData[n] == 't')		//pozicni packet
@@ -639,7 +647,11 @@ int main()
 				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
 				m += info;
             }
-			if(joinGame) send_packet("gmt", 3+1, peer);
+			if(joinGame)
+			{
+				send_packet("gmt", 3+1, peer);
+				joinGame = false;	//nedavat na true :O
+			}
             send_packet(player_shotsInfo, strlen(player_shotsInfo)+1, peer);    //posle packet o svych strelach
             send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
         }

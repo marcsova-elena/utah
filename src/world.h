@@ -15,7 +15,7 @@
 #include "framebuffer.h"
 #include <string.h>
 
-#define POCETBOXU 50
+#define POCETBOXU 500	//50
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
 #define POCETPORTALU 12
@@ -26,6 +26,9 @@ class World
 public:
 
 	bool staticLightSource = true;
+	bool noSpawnBuildings = true;	//if true, makes a rectangle around spawn without any buildings
+	bool independentNoSpawn = false;	//nospwnbldings, but independent on world size
+	glm::vec2 noSpawn = {50, 50};	//set empty distance
 
 	/* informace o svete ve stringu*/
 	std::string mapInfo;

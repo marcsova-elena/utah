@@ -92,8 +92,19 @@ World::World(int size_x, int size_y) //vytvoř objekty
 	skybox = new Box();
 
 
-	emptyDistance.x = int(worldSize.x / 10); //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
-	emptyDistance.y = int(worldSize.y / 10);
+	if(noSpawnBuildings)	//if true, makes a rectangle around spawn without any buildings
+	{
+		if(independentNoSpawn)	//is independent on world size
+		{
+			emptyDistance.x = noSpawn.x;
+			emptyDistance.y = noSpawn.y;
+		}
+		else
+		{
+			emptyDistance.x = int(worldSize.x / 10); //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
+			emptyDistance.y = int(worldSize.y / 10);
+		}
+	}
 
 	/* vytvoř budovy (boxy) */
 	for (int i = 0; i < POCETBOXU; i++)
@@ -102,7 +113,7 @@ World::World(int size_x, int size_y) //vytvoř objekty
 		int radius = (rand() % 10) + 10; //velikost objektu (pouze souřadnice x a z)
 		int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
 		int worldSizeRadY = worldSize.y - sqrt(2) * radius;
-		int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
+		int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);	//dela svedskou vlajku
 		int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
 
 		box[i] = new Box();

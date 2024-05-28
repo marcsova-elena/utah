@@ -229,8 +229,7 @@ void drawScene(double dt, bool drawGround = true)
 	/* použití matic - view a projection */
     world->draw(dt, connected, drawGround); //kresli celej svět
 }
-
-void init()
+void init(int worldX, int worldY)
 {
     /* Initializace enet knihovny */
     if(initialization(&client) != 0)
@@ -242,7 +241,7 @@ void init()
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
-	world = new World(500, 700);	//todo: spravit
+	world = new World(worldX, worldY, connected);
 	world->cam->resize(w_width, w_height);
 	world->hud->resize(w_width, w_height);
 
@@ -540,11 +539,89 @@ void addPlayerId(std::unordered_map<int, int> &id_map, int id)	//todo dat mimo m
 	id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
 	world->enemies.push_back(new Enemy(POCETVLAJEK));
 }
+void stripPacketNL(const char* packet)	//strips packet until new line	//todo: check if works correctly and changes the packet
+{
+	while(packet[0] != '\n')
+		packet++;
+	packet++;
+}
+void packetParsing(std::unordered_map<int, int> &id_map)
+{
+	/*
+		PACKET STRUCTURE
+
+		Server giving the player his id - "your id %d"
+		Server announcing a new player and his id - "enemy id %d"
+
+		Packet with another players movement udpate - "%d(id) t ..."
+		Packet
+
+	*/
+
+	packetData = (const char*)event.packet->data;	//string s obsahem packetu
+	printf("%s\n", packetData);	//temp print stringu packetdata
+
+	int worldX, worldY;
+	if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 1)
+	{
+		stripPacketNL(packetData);
+		init(worldX, worldY);	//inits stuff from world without buildings
+		world->parseWorldInfo(packetData + n);
+
+		/*n++;
+		int num;
+		if(sscanf(packetData, "pyramids %d", &num) == 1)*/
+
+		/*
+		 * for(int i = 0;i < num;i++)
+			{
+				while(packetData[n] != '\n')
+					n++;
+				n++;
+				if(sscanf(packetData, "%f, %f, %f, %f, %f, %f, %f"))
+			}
+		*/
+	}
+
+	//packet s vlastnim id, ktery server posle po zazadani
+	if(sscanf(packetData, "your id %d\n", &id) == 1)
+	{
+		world->player->id = id;
+		printf("moje id - %d", id);
+		return;
+	}
+	//pripojil se novy hrac
+	else if(sscanf(packetData, "enemy id %d\n", &id) == 1)
+	{
+		printf("id noveho enemaka - %d\n", id);
+		addPlayerId(id_map, id);
+		return;	//pak uz muzeme breaknou ze switche, to je s packetem vse
+	}
+
+	//cteni id ze zacatku packetu
+	if(sscanf(packetData, "%d", &id) == 1)
+	{
+		while(packetData[n] != ' ' && n < event.packet->dataLength)	//"odstrani" jiz zbytecne informace o id
+			n++;
+		n++;	//jeste jeden preskok pres mezeru
+		printf("read a packet id - %d\n", id);
+	}
+	else return;	//jinak chyba, breakne z cyklu
+
+	if(id == world->player->id) return;	//abych necetla sve packety
+	if(id_map.find(id) == id_map.end())	//not present in map
+		addPlayerId(id_map, id);
+	i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
+
+	if(packetData[n] == 't')		//pozicni packet
+		world->enemies[i_enemy]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
+	else if(packetData[n] == 's')		//packet s informacema o strelach
+		world->enemies[i_enemy]->bulletMovement(packetData + n + 2);
+	enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
+}
 int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
-
-    init();
 
 	/* Pripojeni se na server */
 	enet_address_set_host(&address, addressName);
@@ -594,41 +671,7 @@ int main()
 			switch(event.type)
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
-				packetData = (const char*)event.packet->data;	//string s obsahem packetu
-				n = 0;	//resetuje preskok
-				printf("%s\n", packetData);	//temp print stringu packetdata
-
-				if(sscanf(packetData, "your id %d\n", &id) == 1)
-				{
-					world->player->id = id;
-					printf("moje id - %d", id);
-					break;
-				}
-				else if(sscanf(packetData, "enemy id %d\n", &id) == 1)	//pripojil se novy hrac
-				{
-					printf("id noveho enemaka - %d\n", id);
-					addPlayerId(id_map, id);
-					break;	//pak uz muzeme breaknou ze switche, to je s packetem vse
-				}
-				if(sscanf(packetData, "%d", &id) == 1)	//cteni id ze zacatku packetu
-				{
-					while(packetData[n] != ' ' && n < event.packet->dataLength)	//"odstrani" jiz zbytecne informace o id
-						n++;
-					n++;	//jeste jeden preskok pres mezeru
-					printf("read a packet id - %d\n", id);
-				}
-				else break;	//jinak chyba, breakne z cyklu
-
-				if(id == world->player->id) break;	//abych necetla sve packety
-				if(id_map.find(id) == id_map.end())	//not present in map
-					addPlayerId(id_map, id);
-				i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
-
-				if(packetData[n] == 't')		//pozicni packet
-					world->enemies[i_enemy]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
-                else if(packetData[n] == 's')		//packet s informacema o strelach
-					world->enemies[i_enemy]->bulletMovement(packetData + n + 2);
-				enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
+				packetParsing(id_map);
 				break;
             case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
 				puts("Disconnection succeeded.");
@@ -649,12 +692,14 @@ int main()
             }
 			if(joinGame)
 			{
-				send_packet("gmt", 3+1, peer);
+				send_packet("gmt", 3+1, peer);	//give me a tank
 				joinGame = false;	//nedavat na true :O
 			}
 			send_packet(m, peer);    //posle packet o svych strelach	//problem - zmeneno na m - vyres budes vedet
             send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
         }
+
+		//must wait for player to either join game or until he generates it himself
 
 		// process input
 		glfwPollEvents();
@@ -698,6 +743,19 @@ int main()
 	cout << "Finished." << endl;
 	return 0;
 }
+
+/*
+	notes : box n
+			pos scale yaw
+			pyramid n
+			need to parse packets in world and create all the new buildings there
+			deleted n and uses now only packetData as a pointer, need to fix
+			use stripPacketNL everywhere where needed
+			put everything in functions
+			need to generate the world after sorting server stuff out
+			handle wanting to join into a server and creating stuff myself - code my own server for the game
+			empty distance doesnt work
+*/
 
 /* todo :
  *

@@ -97,13 +97,14 @@ public:
 	glm::vec2 emptyDistance;	//místo ve středu světa, kde se negeneruji objekty
 	float angle = 0;
 
-	World(int size_x, int size_y);
+	World(int size_x, int size_y, bool connected);
 	~World();
 
-    void draw(double dt, bool connected, bool drawGround = true);
+	void draw(double dt, bool drawGround = true);
 	void drawHud();
 	void update(double delta);
 	void drawOnlyGround();
+	void parseWorldInfo(ch);
 };
 
 #endif // WORLD_H

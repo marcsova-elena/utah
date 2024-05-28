@@ -1,6 +1,6 @@
 #include "world.h"
 
-World::World(int size_x, int size_y) //vytvoř objekty
+World::World(int size_x, int size_y, bool connected) //vytvoř objekty
 {
 	worldSize.x = size_x;
 	worldSize.y = size_y;
@@ -60,6 +60,9 @@ World::World(int size_x, int size_y) //vytvoř objekty
 //	for(int i = 0;i < 1;i++)
 //		enemies.push_back(new Enemy(0, POCETVLAJEK));
 
+	//skybox
+	skybox = new Box();
+
 	lake = new Quad();
 	lake->setPosition(0, 0, 0)
 		->rotate(90, false, true, false)
@@ -70,141 +73,139 @@ World::World(int size_x, int size_y) //vytvoř objekty
 		  ->rotate(-90, false, true, false)
 		  ->setScale(worldSize.x, worldSize.y, 1);
 
-	/* arena */
-	for (int i = 0; i < 4; i++)
-	{
-		borders[i] = new Quad();
-		borders[i]->setScale(worldSize.x, 10, worldSize.y);
-		if (i < 2)
-		{
-			borders[i]->rotate(90, false, false, true)
-					  ->setScale(worldSize.y, 10, worldSize.y)	//preskaluje kdyz je y-ova velikost sveta vetsi
-					  ->setPosition(worldSize.x * pow(-1, i), 10, 0);	//presune nahoru a dolu dle current iterace
-		}
-		else
-			borders[i]->setPosition(0, 10, worldSize.y * pow(-1, i));
-	}
-
 	//tráva
 	grass = new Quad();
 
-	//skybox
-	skybox = new Box();
-
-
-	if(noSpawnBuildings)	//if true, makes a rectangle around spawn without any buildings
+	if(!connected)
 	{
-		if(independentNoSpawn)	//is independent on world size
+		if(noSpawnBuildings)	//if true, makes a rectangle around spawn without any buildings
 		{
-			emptyDistance.x = noSpawn.x;
-			emptyDistance.y = noSpawn.y;
+			if(independentNoSpawn)	//is independent on world size
+			{
+				emptyDistance.x = noSpawn.x;
+				emptyDistance.y = noSpawn.y;
+			}
+			else
+			{
+				emptyDistance.x = int(worldSize.x / 10); //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
+				emptyDistance.y = int(worldSize.y / 10);
+			}
 		}
-		else
+
+		/* vytvoř budovy (boxy) */
+		for (int i = 0; i < POCETBOXU; i++)
 		{
-			emptyDistance.x = int(worldSize.x / 10); //prostor ve středu světa, kde se negenerujou objekty (boxy, pyramidy, portály)
-			emptyDistance.y = int(worldSize.y / 10);
+			int height = rand() % 3 * 5 + 8;	//min byl 10
+			int radius = (rand() % 10) + 10; //velikost objektu (pouze souřadnice x a z)
+			int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+			int worldSizeRadY = worldSize.y - sqrt(2) * radius;
+			int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);	//dela svedskou vlajku
+			int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
+
+			box[i] = new Box();
+			box[i]->setScale(radius, height, radius)->setPosition(positionX, height, positionZ);
+
+			//nahodne otoceni nekterych kostek
+			int rotateChance = rand() % 10;
+			if(rotateChance > 2)
+			{
+				int angle = rand() % 360;
+				box[i]->rotate(float(angle), false, false, true);
+			}
 		}
-	}
 
-	/* vytvoř budovy (boxy) */
-	for (int i = 0; i < POCETBOXU; i++)
-	{
-		int height = rand() % 3 * 5 + 8;	//min byl 10
-		int radius = (rand() % 10) + 10; //velikost objektu (pouze souřadnice x a z)
-		int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
-		int worldSizeRadY = worldSize.y - sqrt(2) * radius;
-		int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);	//dela svedskou vlajku
-		int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
-
-		box[i] = new Box();
-		box[i]->setScale(radius, height, radius)->setPosition(positionX, height, positionZ);
-
-		//nahodne otoceni nekterych kostek
-		int rotateChance = rand() % 10;
-		if(rotateChance > 2)
+		/* vytvoř pyramidy */
+		for (int i = 0; i < POCETPYRAMID; i++)
 		{
-			int angle = rand() % 360;
-			box[i]->rotate(float(angle), false, false, true);
+			int radius = (rand() % 10) + 10; //velikost objektu
+			int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+			int worldSizeRadY = worldSize.y - sqrt(2) * radius;
+			int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
+			int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
+
+			pyramid[i] = new Pyramid();
+			pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
+
+			//nahodne otoceni nekterych kostek
+			int rotateChance = rand() % 10;
+			if(rotateChance > 2)
+			{
+				int angle = rand() % 360;
+				pyramid[i]->rotate(float(angle), false, false, true);
+			}
 		}
-	}
 
-	/* vytvoř pyramidy */
-	for (int i = 0; i < POCETPYRAMID; i++)
-	{
-		int radius = (rand() % 10) + 10; //velikost objektu
-		int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
-		int worldSizeRadY = worldSize.y - sqrt(2) * radius;
-		int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
-		int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
-
-		pyramid[i] = new Pyramid();
-		pyramid[i]->setScale(radius)->setPosition(positionX, radius, positionZ);
-
-		//nahodne otoceni nekterych kostek
-		int rotateChance = rand() % 10;
-		if(rotateChance > 2)
+		/* vytvor vlajky */
+		for(int i = 0;i < POCETVLAJEK; i++)
 		{
-			int angle = rand() % 360;
-			pyramid[i]->rotate(float(angle), false, false, true);
+			int worldSizeRadX = worldSize.x - sqrt(2); //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+			int worldSizeRadY = worldSize.y - sqrt(2);
+			int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
+			int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
+
+			flags[i] = new Flag(player);
+			flags[i]->setPosition(positionX, 0, positionZ);
+
+			//nahodne otoceni nekterych kostek
+			int rotateChance = rand() % 10;
+			if(rotateChance > 2)
+			{
+				int angle = rand() % 180;
+				portals[i]->rotate(float(angle), false, false, true);
+			}
 		}
-	}
 
-	/* vytvor portaly */
-	for (int i = 0; i < POCETPORTALU; i++)
-	{
-		int radius = 8; //velikost objektu	//8
-		int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
-		int worldSizeRadY = worldSize.y - sqrt(2) * radius;
-		int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
-		int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
-
-		portals[i] = new Teleport(radius, i);
-		portals[i]->setPosition(positionX, 0, positionZ);
-
-		//nahodne otoceni nekterych kostek
-		int rotateChance = rand() % 10;
-		if(rotateChance > 2)
+		/* arena */
+		for (int i = 0; i < 4; i++)
 		{
-			int angle = rand() % 180;
-			portals[i]->rotate(float(angle), false, false, true);
+			borders[i] = new Quad();
+			borders[i]->setScale(worldSize.x, 10, worldSize.y);
+			if (i < 2)
+			{
+				borders[i]->rotate(90, false, false, true)
+						  ->setScale(worldSize.y, 10, worldSize.y)	//preskaluje kdyz je y-ova velikost sveta vetsi
+						  ->setPosition(worldSize.x * pow(-1, i), 10, 0);	//presune nahoru a dolu dle current iterace
+			}
+			else
+				borders[i]->setPosition(0, 10, worldSize.y * pow(-1, i));
 		}
-	}
-	/* vytvor vlajky */
-	for(int i = 0;i < POCETVLAJEK; i++)
-	{
-		int worldSizeRadX = worldSize.x - sqrt(2); //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
-		int worldSizeRadY = worldSize.y - sqrt(2);
-		int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
-		int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
 
-		flags[i] = new Flag(player);
-		flags[i]->setPosition(positionX, 0, positionZ);
-
-		//nahodne otoceni nekterych kostek
-		int rotateChance = rand() % 10;
-		if(rotateChance > 2)
+		/* vytvor portaly */
+		for (int i = 0; i < POCETPORTALU; i++)
 		{
-			int angle = rand() % 180;
-			portals[i]->rotate(float(angle), false, false, true);
+			int radius = 8; //velikost objektu	//8
+			int worldSizeRadX = worldSize.x - sqrt(2) * radius; //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+			int worldSizeRadY = worldSize.y - sqrt(2) * radius;
+			int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
+			int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
+
+			portals[i] = new Teleport(radius, i);
+			portals[i]->setPosition(positionX, 0, positionZ);
+
+			//nahodne otoceni nekterych kostek
+			int rotateChance = rand() % 10;
+			if(rotateChance > 2)
+			{
+				int angle = rand() % 180;
+				portals[i]->rotate(float(angle), false, false, true);
+			}
 		}
+
+		/* parovani portalu */
+		for(int i = 0; i < POCETPORTALU; i += 2)
+		{
+			portals[i]->connectedPortal = portals[i + 1];
+			portals[i+1]->connectedPortal = portals[i];
+		}
+
+		//boxbox
+		boxbox = new Box();
+		boxbox->setScale(10); //10
+		boxbox->setPosition(worldSize.x > 50 ? 30 : 10, boxbox->scale.y, 0); //at' se to nespawnuje někde v háji
 	}
-
-	/* parovani portalu */
-	for(int i = 0; i < POCETPORTALU; i += 2)
-	{
-		portals[i]->connectedPortal = portals[i + 1];
-		portals[i+1]->connectedPortal = portals[i];
-	}
-
-
-	//boxbox
-	boxbox = new Box();
-	boxbox->setScale(10); //10
-	boxbox->setPosition(worldSize.x > 50 ? 30 : 10, boxbox->scale.y, 0); //at' se to nespawnuje někde v háji
-
 }
 
-void World::draw(double dt, bool connected, bool drawGround)
+void World::draw(double dt, bool drawGround)
 {
 	/* světlo */
 	const int lightradius = 20;	//20
@@ -495,7 +496,10 @@ void World::drawOnlyGround()
 	ground->draw(pbr_shader, cam);
 	pbr_shader->changeBool(false, "doParallaxMap");
 }
+void World::parseWorldInfo(const char *worldInfo)
+{
 
+}
 World::~World()
 {
 	for(auto i : box)	delete i;

@@ -60,28 +60,29 @@ World::World(int size_x, int size_y) //vytvoř objekty
 //	for(int i = 0;i < 1;i++)
 //		enemies.push_back(new Enemy(0, POCETVLAJEK));
 
-	/* arena */
 	lake = new Quad();
-	lake->setPosition(0, 0, 0);
-	lake->rotate(90, false, true, false);
-	lake->setScale(worldSize.x, worldSize.y, 1);
+	lake->setPosition(0, 0, 0)
+		->rotate(90, false, true, false)
+		->setScale(worldSize.x, worldSize.y, 1);
 
 	ground = new Quad();
-	ground->setPosition(0, 0, 0);
-	ground->rotate(-90, false, true, false);
-	ground->setScale(worldSize.x, worldSize.y, 1);
+	ground->setPosition(0, 0, 0)
+		  ->rotate(-90, false, true, false)
+		  ->setScale(worldSize.x, worldSize.y, 1);
 
+	/* arena */
 	for (int i = 0; i < 4; i++)
 	{
 		borders[i] = new Quad();
 		borders[i]->setScale(worldSize.x, 10, worldSize.y);
 		if (i < 2)
 		{
-			borders[i]->rotate(90, false, false, true);
-			borders[i]->setPosition(worldSize.x * pow(-1, i), 10, 0);
+			borders[i]->rotate(90, false, false, true)
+					  ->setScale(worldSize.y, 10, worldSize.y)	//preskaluje kdyz je y-ova velikost sveta vetsi
+					  ->setPosition(worldSize.x * pow(-1, i), 10, 0);	//presune nahoru a dolu dle current iterace
 		}
 		else
-			borders[i]->setPosition(0, 10, worldSize.x * pow(-1, i));
+			borders[i]->setPosition(0, 10, worldSize.y * pow(-1, i));
 	}
 
 	//tráva

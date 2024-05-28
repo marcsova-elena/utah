@@ -242,7 +242,7 @@ void init()
 
 	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
-	world = new World(500, 500);	//todo: spravit
+	world = new World(500, 700);	//todo: spravit
 	world->cam->resize(w_width, w_height);
 	world->hud->resize(w_width, w_height);
 
@@ -548,7 +548,7 @@ int main()
 
 	/* Pripojeni se na server */
 	enet_address_set_host(&address, addressName);
-	address.port = 1234;	//port na kterém se připojuji - musí být stejný se serverem
+	address.port = 1235;	//port na kterém se připojuji - musí být stejný se serverem
 	/* Initiate the connection, allocating the two channels 0 and 1. */
 	peer = enet_host_connect(client, &address, 2, 0);
     if(peer == NULL)    //chybová hláška

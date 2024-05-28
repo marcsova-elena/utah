@@ -222,7 +222,7 @@ void World::draw(double dt, bool connected, bool drawGround)
 	/* grass */			//	PRUHLEDNY SHADER
 	png_shader->use();
 	png_shader->texture(grass_texture, "diffuse_map");
-	png_shader->changeInt(worldSize.x - 4, "worldSize");	//zmenit na worldsize.x a worldsize.y
+	png_shader->changeVec2(glm::vec2(worldSize.x - 4, worldSize.y - 4), "worldSize");	//zmenit na worldsize.x a worldsize.y
 	grass->drawInstanced(png_shader, cam, POCETTRSU);
 
 	/* pyramidy */	//PROCEDURALNI PYRAMIDY

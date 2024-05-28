@@ -749,7 +749,7 @@ int main()
 			pos scale yaw
 			pyramid n
 			need to parse packets in world and create all the new buildings there
-			deleted n and uses now only packetData as a pointer, need to fix
+			bring back n, needed to not get stuck in infinite loop
 			use stripPacketNL everywhere where needed
 			put everything in functions
 			need to generate the world after sorting server stuff out

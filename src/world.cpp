@@ -498,7 +498,7 @@ void World::drawOnlyGround()
 }
 void World::parseWorldInfo(const char *worldInfo)
 {
-
+	if()
 }
 World::~World()
 {

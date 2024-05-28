@@ -539,11 +539,11 @@ void addPlayerId(std::unordered_map<int, int> &id_map, int id)	//todo dat mimo m
 	id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
 	world->enemies.push_back(new Enemy(POCETVLAJEK));
 }
-void stripPacketNL(const char* packet)	//strips packet until new line	//todo: check if works correctly and changes the packet
+void stripPacketNL(const char* packet, int &n, int lenght)	//strips packet until new line	//todo: check if works correctly and changes the packet
 {
-	while(packet[0] != '\n')
-		packet++;
-	packet++;
+	while(packet[n] != '\n' && n < lenght)
+		n++;
+	n++;
 }
 void packetParsing(std::unordered_map<int, int> &id_map)
 {
@@ -559,28 +559,16 @@ void packetParsing(std::unordered_map<int, int> &id_map)
 	*/
 
 	packetData = (const char*)event.packet->data;	//string s obsahem packetu
+	int lenght = event.packet->dataLength;
+	int n = 0;
 	printf("%s\n", packetData);	//temp print stringu packetdata
 
 	int worldX, worldY;
 	if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 1)
 	{
-		stripPacketNL(packetData);
+		stripPacketNL(packetData, n, lenght);	//strips the packet of the first line
 		init(worldX, worldY);	//inits stuff from world without buildings
-		world->parseWorldInfo(packetData + n);
-
-		/*n++;
-		int num;
-		if(sscanf(packetData, "pyramids %d", &num) == 1)*/
-
-		/*
-		 * for(int i = 0;i < num;i++)
-			{
-				while(packetData[n] != '\n')
-					n++;
-				n++;
-				if(sscanf(packetData, "%f, %f, %f, %f, %f, %f, %f"))
-			}
-		*/
+		world->parseWorldInfo(packetData + n);	//gives the rest of the packet to the world for parsing
 	}
 
 	//packet s vlastnim id, ktery server posle po zazadani

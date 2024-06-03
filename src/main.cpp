@@ -746,36 +746,27 @@ int main()
 }
 
 /*
-	notes : box n
-			pos scale yaw
-			pyramid n
-			need to parse packets in world and create all the new buildings there
-			bring back n, needed to not get stuck in infinite loop
-			use stripPacketNL everywhere where needed
+    notes : put n in strela parsing function
 			put everything in functions
-			need to generate the world after sorting server stuff out
-			handle wanting to join into a server and creating stuff myself - code my own server for the game
+            handle wanting to join into a server and creating stuff myself
 			empty distance doesnt work
 */
 
 /* todo :
  *
- *		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU
- *
- *		zoom - scrollováním
- *
- *		kamera nahoru a dolu pomocí hýbání myši, jako to má tom
+ *		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU jestli neni idk
  *
  *		nápad - přidat extra lichý portál, který udělá něco velice zlomyslného
  *		nápad - air strike
  *		nápad - při vlajce neviditelnost se sám hráč vidí průhledně, ale ostatní ho nevidějí vůbec - potřebný multiplayer
  *		nápad - S H R E K využití
  *
+ *      text, zvuky
  *		hlavní menu
  *		jezírka (hloubka)
  *		config file
- *      dat do mensich funkci a zhezcit player.cpp
  *      odendat specificke blender body promenne a nahrat je do jedne
+ *      pridat spectate, spectatovani hracu
  *
  *
  * bugs:
@@ -783,13 +774,13 @@ int main()
  *		narážení tankem do rohů budov -> update : kolize nefunkční jen při nízkých fps - jak světa tak krychlí
  *			-> mozna problem se skalovanim rychlosti viz. skoceni na portal
  *
- *		při malé velikosti střel lze "prostřelit" zdi arény - easy fix
+ *		při malé velikosti střel lze "prostřelit" zdi arény
  *
  *		když skočíš na vršek hranice arény, tak můžeš vyjet
  *
  *		strileni skrz portal
  *
- *		když hráč ovláda kameru, může střílet - easy fix
+ *		když hráč ovláda kameru, může střílet - idk jestli stale problem???
  *
  *      da se strilet pres steny, kdyz je hrac tesne vedle nich
  */

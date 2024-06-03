@@ -355,6 +355,38 @@ void init(int worldX, int worldY)
 	glViewport(0, 0, world->cam->width, world->cam->height);
 
 }
+int joinServer()
+{
+    /* Pripojeni se na server */
+    enet_address_set_host(&address, addressName);
+    address.port = 1235;	//port na kterém se připojuji - musí být stejný se serverem
+    /* Initiate the connection, allocating the two channels 0 and 1. */
+    peer = enet_host_connect(client, &address, 2, 0);
+    if(peer == NULL)    //chybová hláška
+    {
+        printf("No available peers for initiating an ENet connection\n");
+        exit(EXIT_FAILURE);
+    }
+    /* Pokud se server po 5 sekundach nepripoji nebo nastane disconnect event */
+    char succeed_msg[50];
+    if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
+    {
+        enet_peer_reset(peer);
+        sprintf(succeed_msg, "Connection to %s failed.", addressName);
+        puts(succeed_msg);
+        cleanup(client);
+        return -1;  //TEMP - quits the application
+    }
+    /* Jinak se pocitac pripojil na server a muze se dal pokracovat */
+    //Posilani potvrzujici zpravy
+    else
+    {
+        sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
+        puts(succeed_msg);
+        connected = true;
+    }
+    return 1;
+}
 void render(double dt)
 {
 	world->cam->cameraMatrices();
@@ -606,42 +638,38 @@ void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
 
     enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 }
+void packetSending()
+{
+    char player_shotsInfo[100];	//zprava s informacema o strelach
+    if(joinGame)
+    {
+        send_packet("gmt", 3+1, peer);	//give me a tank -> pošle serveru zprávu, že si přeje dostat tank (předtím ve spectator módu)
+        joinGame = false;	//nedavat na true :O
+    }
+    else if(world->player->id != -1)    //informační packety o svém tanku posílám pouze, pokud jsem ve hře a mám tank (mám své ID)
+    {
+        sprintf(player_shotsInfo, "%d s %ld\n", world->player->id, world->player->shots.size());
+        string m = player_shotsInfo;
+
+        for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
+        {
+            char info[150];
+            sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
+            m += info;
+        }
+        send_packet(m, peer);    //posle packet o svych strelach	//problem - zmeneno na m - vyres budes vedet
+        send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
+    }
+}
 int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
 
 	/* Pripojeni se na server */
-	enet_address_set_host(&address, addressName);
-	address.port = 1235;	//port na kterém se připojuji - musí být stejný se serverem
-	/* Initiate the connection, allocating the two channels 0 and 1. */
-	peer = enet_host_connect(client, &address, 2, 0);
-    if(peer == NULL)    //chybová hláška
-	{
-		printf("No available peers for initiating an ENet connection\n");
-		exit(EXIT_FAILURE);
-	}
-	/* Pokud se server po 5 sekundach nepripoji nebo nastane disconnect event */
-    char succeed_msg[50];
-	if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
-	{
-		enet_peer_reset(peer);
-		sprintf(succeed_msg, "Connection to %s failed.", addressName);
-		puts(succeed_msg);
-		cleanup(client);
-        return -1;  //TEMP - quits the application
-	}
-	/* Jinak se pocitac pripojil na server a muze se dal pokracovat */
-	//Posilani potvrzujici zpravy
-    else
-    {
-        sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
-        puts(succeed_msg);
-        connected = true;
-    }
+    if(!joinServer()) return -1;    //temp vraci int, potom by mel normalne byt void
 
 	/* Hlavní smyčka */
     const char* packetData; //string obsahující informace o packetu
-    char player_shotsInfo[100];	//zprava s informacema o strelach
 	std::unordered_map<int, int> id_map;
 
 	double old_time = glfwGetTime();
@@ -670,27 +698,7 @@ int main()
             }
         }
         if(connected)   //packety hráč posílá pouze, pokud je připojen na server a je ve hře (má své ID)  - temp
-        {
-            if(joinGame)
-            {
-                send_packet("gmt", 3+1, peer);	//give me a tank -> pošle serveru zprávu, že si přeje dostat tank (předtím ve spectator módu)
-                joinGame = false;	//nedavat na true :O
-            }
-            else if(world->player->id != -1)    //informační packety o svém tanku posílám pouze, pokud jsem ve hře a mám tank (mám své ID)
-            {
-                sprintf(player_shotsInfo, "%d s %ld\n", world->player->id, world->player->shots.size());
-                string m = player_shotsInfo;
-
-                for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
-                {
-                    char info[150];
-                    sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
-                    m += info;
-                }
-                send_packet(m, peer);    //posle packet o svych strelach	//problem - zmeneno na m - vyres budes vedet
-                send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
-            }
-        }
+            packetSending();
 
         // ! must wait for player to either join game or wait until he generates it himself !
 

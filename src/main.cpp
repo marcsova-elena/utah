@@ -16,7 +16,7 @@ bool keep_running = true;
 
 bool cursor_grabbed = true; //pokud false, tak se na začátku musí dvakrát zmáčknout g, aby se ukázal kurzor
 bool fullscreen = false;
-int xpos;
+int xpos;   //??
 int ypos;
 
 Shader* screen_shader;
@@ -46,7 +46,7 @@ bool shownColorBuffer = 0;
 bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 
 /* --- Internetové proměnné --- */
-bool connected = true;  //temp, aby slo zatim debugovat i offline
+bool connected = false;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
 const char addressName[] = "192.168.1.2";	//adresa počítače se serverem
@@ -109,12 +109,13 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	}
 
 	/*zmena freecamu*/
-	if(key == GLFW_KEY_V && action == GLFW_PRESS)	//&& connected	//chci se pripojit do hry
+    if(key == GLFW_KEY_V && action == GLFW_PRESS && connected)	//&& connected	//chci se pripojit do hry
 	{
 		joinGame = true;
 		if(world->cam->freecam) world->cam->freecam = false;
 		else world->cam->freecam = true;
 	}
+    //ma nastat az po prideleni tanku todo
 	if(world->cam->freecam)
 		world->cam->keyboardInput(key, action);
 	else
@@ -227,7 +228,7 @@ void drawScene(double dt, bool drawGround = true)
 	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	/* použití matic - view a projection */
-    world->draw(dt, connected, drawGround); //kresli celej svět
+    world->draw(dt, drawGround); //kresli celej svět
 }
 void init(int worldX, int worldY)
 {
@@ -536,76 +537,74 @@ void render(double dt)
 }
 void addPlayerId(std::unordered_map<int, int> &id_map, int id)	//todo dat mimo main
 {
-	id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
-	world->enemies.push_back(new Enemy(POCETVLAJEK));
+    id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
+    world->enemies.push_back(new Enemy(POCETVLAJEK));   //pak pusne noveho enemaka do enemies vektoru, avšak index je -1, kvuli cislovani od 0
 }
-void stripPacketNL(const char* packet, int &n, int lenght)	//strips packet until new line	//todo: check if works correctly and changes the packet
+void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
 {
-	while(packet[n] != '\n' && n < lenght)
-		n++;
-	n++;
-}
-void packetParsing(std::unordered_map<int, int> &id_map)
-{
-	/*
-		PACKET STRUCTURE
+    /*
+        PACKET STRUCTURE
 
-		Server giving the player his id - "your id %d"
-		Server announcing a new player and his id - "enemy id %d"
+        Server giving the player his id - "your id %d"
+        Server announcing a new player and his id - "enemy id %d"
 
-		Packet with another players movement udpate - "%d(id) t ..."
-		Packet
+        Packet with another players movement udpate - "%d(id) t ..."
+        Packet
 
-	*/
+    */
 
-	packetData = (const char*)event.packet->data;	//string s obsahem packetu
-	int lenght = event.packet->dataLength;
-	int n = 0;
-	printf("%s\n", packetData);	//temp print stringu packetdata
+    int i_enemy;	//index ve vectoru enemies hrace, s jehoz packetem prave pracuji
+    int n = 0;  //o kolik preskocit pocatek ve stringu - je treba kvuli trimu stringu posilaneho do funkci - je index
+    int lenght = event.packet->dataLength;
+    printf("%s\n", packetData);	//temp print stringu packetdata
 
-	int worldX, worldY;
-	if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 1)
-	{
-		stripPacketNL(packetData, n, lenght);	//strips the packet of the first line
-		init(worldX, worldY);	//inits stuff from world without buildings
-		world->parseWorldInfo(packetData + n);	//gives the rest of the packet to the world for parsing
-	}
+    /* Speciální packety - velikost a setup světa, vlastní id hráče, id nového hráče když se připojí... */
+    int worldX, worldY; //size of the world
+    if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 1)
+    {
+        stripPacketNL(packetData, lenght, n);	//strips the packet of the first line
+        init(worldX, worldY);	//inits stuff from world without buildings
+        world->parseWorldInfo(packetData + n, lenght - n);	//gives the rest of the packet to the world for parsing
+        return;
+    }
 
-	//packet s vlastnim id, ktery server posle po zazadani
-	if(sscanf(packetData, "your id %d\n", &id) == 1)
-	{
-		world->player->id = id;
-		printf("moje id - %d", id);
-		return;
-	}
-	//pripojil se novy hrac
-	else if(sscanf(packetData, "enemy id %d\n", &id) == 1)
-	{
-		printf("id noveho enemaka - %d\n", id);
-		addPlayerId(id_map, id);
-		return;	//pak uz muzeme breaknou ze switche, to je s packetem vse
-	}
+    int id;	//id hrace, co odeslal packet
+    if(sscanf(packetData, "your id %d\n", &id) == 1)    //packet s vlastnim id, ktery server posle po zazadani
+    {
+        world->player->id = id;
+        printf("moje id - %d", id);
+        return;
+    }
 
-	//cteni id ze zacatku packetu
-	if(sscanf(packetData, "%d", &id) == 1)
-	{
-		while(packetData[n] != ' ' && n < event.packet->dataLength)	//"odstrani" jiz zbytecne informace o id
-			n++;
-		n++;	//jeste jeden preskok pres mezeru
-		printf("read a packet id - %d\n", id);
-	}
-	else return;	//jinak chyba, breakne z cyklu
+    else if(sscanf(packetData, "enemy id %d\n", &id) == 1)  //pripojil se novy hrac
+    {
+        printf("id noveho enemaka - %d\n", id);
+        addPlayerId(id_map, id);    //adds the new id into the hashmap
+        return;	//pak uz muzeme breaknou ze switche, to je s packetem vse
+    }
 
-	if(id == world->player->id) return;	//abych necetla sve packety
-	if(id_map.find(id) == id_map.end())	//not present in map
-		addPlayerId(id_map, id);
-	i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
+    /* Normální parsing bězných packetů */
+    if(sscanf(packetData, "%d", &id) == 1)  //cteni id ze zacatku packetu
+    {
+        while(packetData[n] != ' ' && n < lenght)	//"odstrani" jiz zbytecne informace o id
+            n++;
+        n++;	//jeste jeden preskok pres mezeru
+        printf("read a packet id - %d\n", id);
+    }
+    else return;	//jinak chyba, breakne z cyklu
 
-	if(packetData[n] == 't')		//pozicni packet
-		world->enemies[i_enemy]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
-	else if(packetData[n] == 's')		//packet s informacema o strelach
-		world->enemies[i_enemy]->bulletMovement(packetData + n + 2);
-	enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
+    //Prace s ID
+    if(id == world->player->id) return;	//abych necetla sve packety - pojistka (server by je správně neměl posílat)
+    if(id_map.find(id) == id_map.end())	//not present in map -> pokud se objevi packety od noveho id, od ktereho neprisel uvitaci packet, tak jej prida a vytvori noveho enemaka (nemelo by se dit)
+        addPlayerId(id_map, id);
+    i_enemy = id_map[id];	//nastavy index ve vektoru enemies podle klice id z hashmapy
+
+    if(packetData[n] == 't')		//pozicni packet
+        world->enemies[i_enemy]->movement(packetData + n + 2);    //posle do funkce string packetu bez id a identifikace packetu
+    else if(packetData[n] == 's')		//packet s informacema o strelach
+        world->enemies[i_enemy]->bulletMovement(packetData + n + 2);
+
+    enet_packet_destroy(event.packet);	/* Clean up the packet now that we're done using it. */
 }
 int main()
 {
@@ -629,22 +628,20 @@ int main()
 		sprintf(succeed_msg, "Connection to %s failed.", addressName);
 		puts(succeed_msg);
 		cleanup(client);
-        connected = false;
+        return -1;  //TEMP - quits the application
 	}
 	/* Jinak se pocitac pripojil na server a muze se dal pokracovat */
 	//Posilani potvrzujici zpravy
-    else    //connected je automaticky true
+    else
     {
         sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
         puts(succeed_msg);
+        connected = true;
     }
 
 	/* Hlavní smyčka */
-	const char* packetData;
-	char player_shotsInfo[100];	//zprava s informacema o strelach
-	int n = 0;  //o kolik preskocit pocatek ve stringu - je treba kvuli trimu stringu posilaneho do funkci - je index
-	int i_enemy;	//index ve vectoru enemies hrace, s jehoz packetem prave pracuji
-	int id;	//id hrace, co odeslal packet
+    const char* packetData; //string obsahující informace o packetu
+    char player_shotsInfo[100];	//zprava s informacema o strelach
 	std::unordered_map<int, int> id_map;
 
 	double old_time = glfwGetTime();
@@ -656,38 +653,46 @@ int main()
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru => projede se kdyz prisli packety
 		{
-			switch(event.type)
+            switch(event.type)
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
-				packetParsing(id_map);
+                packetData = (const char*)event.packet->data;	//string s obsahem packetu
+                packetParsing(packetData, id_map);
 				break;
             case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
 				puts("Disconnection succeeded.");
 				connected = false;
-				break;
-			}
-		}
-        if(connected)   //packety se posílají pouze, pokud je hráč připojen na server   - temp
-        {
-            sprintf(player_shotsInfo, "%d s %ld\n", world->player->id, world->player->shots.size());
-			string m = player_shotsInfo;
-
-            for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
-            {
-                char info[150];
-				sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
-				m += info;
+                break;
+            case ENET_EVENT_TYPE_NONE:
+                break;
+            case ENET_EVENT_TYPE_CONNECT:
+                break;
             }
-			if(joinGame)
-			{
-				send_packet("gmt", 3+1, peer);	//give me a tank
-				joinGame = false;	//nedavat na true :O
-			}
-			send_packet(m, peer);    //posle packet o svych strelach	//problem - zmeneno na m - vyres budes vedet
-            send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
+        }
+        if(connected)   //packety hráč posílá pouze, pokud je připojen na server a je ve hře (má své ID)  - temp
+        {
+            if(joinGame)
+            {
+                send_packet("gmt", 3+1, peer);	//give me a tank -> pošle serveru zprávu, že si přeje dostat tank (předtím ve spectator módu)
+                joinGame = false;	//nedavat na true :O
+            }
+            else if(world->player->id != -1)    //informační packety o svém tanku posílám pouze, pokud jsem ve hře a mám tank (mám své ID)
+            {
+                sprintf(player_shotsInfo, "%d s %ld\n", world->player->id, world->player->shots.size());
+                string m = player_shotsInfo;
+
+                for(auto it = world->player->shots.begin(); it != world->player->shots.end(); it++)
+                {
+                    char info[150];
+                    sprintf(info, "%f, %f, %f\n", (*it)->pos.x, (*it)->pos.y, (*it)->pos.z);
+                    m += info;
+                }
+                send_packet(m, peer);    //posle packet o svych strelach	//problem - zmeneno na m - vyres budes vedet
+                send_packet(world->player->formatMessage(), peer);  //posle packet o sve poloze
+            }
         }
 
-		//must wait for player to either join game or until he generates it himself
+        // ! must wait for player to either join game or wait until he generates it himself !
 
 		// process input
 		glfwPollEvents();

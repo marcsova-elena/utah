@@ -12,7 +12,7 @@ void Enemy::parseMessage(const char *enemy_info, glm::vec3& pos, float* tank_bod
 		return;
 	}
 }
-void Enemy::parseShotsMessage(const char *enemy_shotsInfo)
+void Enemy::parseShotsMessage(const char *enemy_shotsInfo)  //todo - add the n pointer skipping index, to check limits
 {
 	int shots_num;	//number of shots fired
 	if(sscanf(enemy_shotsInfo, "%d\n", &shots_num) != 1)
@@ -23,7 +23,7 @@ void Enemy::parseShotsMessage(const char *enemy_shotsInfo)
 
 	for(int i = 0;i < shots_num;i++)	//reads line by line information about each projectile
 	{
-		while(enemy_shotsInfo[0] != '\n')
+        while(enemy_shotsInfo[0] != '\n')
 			enemy_shotsInfo++;
 		enemy_shotsInfo++;
 

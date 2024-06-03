@@ -66,7 +66,7 @@ public:
 
 	const bool blenderTank = false; //zvol si na začátku jestli chceš mít
 
-	int id;	//ID hráče - používá se v multiplayeru
+    int id = -1;	//ID hráče - používá se v multiplayeru
 
 	/* když je tank ze 3 boxů */
 	Group* tank;

@@ -53,6 +53,8 @@ public:
 	Camera* cam;
 	Hud* hud;
 
+    enum Buildings {BOX, PYRAMID};
+
 	/*IBL*/
 	Framebuffer* brdf_buffer;
 
@@ -104,7 +106,8 @@ public:
 	void drawHud();
 	void update(double delta);
 	void drawOnlyGround();
-	void parseWorldInfo(ch);
+    void parseWorldInfo(const char *worldInfo, int lenght);
+    void createBuildings(const char *info, int type, int &n, int num, int lenght);
 };
 
 #endif // WORLD_H

@@ -1,4 +1,5 @@
 #include "world.h"
+#include "enet.h"
 
 World::World(int size_x, int size_y, bool connected) //vytvoř objekty
 {
@@ -306,7 +307,7 @@ void World::draw(double dt, bool drawGround)
     /* tank */
     pbr_shader->texture(metal_texture);
 	pbr_shader->changeVec2({1, 1}, "uv_repeat");
-    if(connected)
+    if(player->id != -1)
         player->draw(pbr_shader, cam);
 	for(auto i : enemies)
 		i->draw(pbr_shader, cam);
@@ -496,9 +497,41 @@ void World::drawOnlyGround()
 	ground->draw(pbr_shader, cam);
 	pbr_shader->changeBool(false, "doParallaxMap");
 }
-void World::parseWorldInfo(const char *worldInfo)
+void World::parseWorldInfo(const char *worldInfo, int lenght)
 {
-	if()
+    printf("Parsing information about world");
+    int n = 0;
+    int num = 0;
+    if(sscanf(worldInfo+n, "box %d", &num) == 1) createBuildings(worldInfo+n, BOX, n, num, lenght);
+    if(sscanf(worldInfo+n, "pyramid %d", &num) == 1) createBuildings(worldInfo+n, PYRAMID, n, num, lenght);
+}
+void World::createBuildings(const char *info, int type, int &n, int num, int lenght)
+{
+    printf("Creating %d buildings type %d", num, type);
+    stripPacketNL(info, lenght, n); //strips the beggining information of the packet (not needed)
+
+    for(int i = 0;i < num;i++)
+    {
+        glm::vec3 pos;
+        glm::vec3 scale;
+        float yaw;
+
+        if(sscanf(info+n, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) != 7)
+            printf("Failed to read arguments while building type %d", type);
+
+        if(type == BOX)
+        {
+            box[i] = new Box();
+            box[i]->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
+        }
+        else if(type == PYRAMID)
+        {
+            pyramid[i] = new Pyramid();
+            pyramid[i]->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
+        }
+
+        stripPacketNL(info, lenght, n); //strips packet until NL
+    }
 }
 World::~World()
 {

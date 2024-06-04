@@ -371,7 +371,7 @@ int joinServer()
     if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
     {
         enet_peer_reset(peer);
-        sprintf(succeed_msg, "Connection to %s failed.", addressName);
+		sprintf(succeed_msg, "Connection to %s failed.\n", addressName);
         puts(succeed_msg);
         cleanup(client);
         return -1;  //TEMP - quits the application
@@ -380,7 +380,7 @@ int joinServer()
     //Posilani potvrzujici zpravy
     else
     {
-        sprintf(succeed_msg, "Connection to %s succeeded.", addressName);
+		sprintf(succeed_msg, "Connection to %s succeeded.\n", addressName);
         puts(succeed_msg);
         connected = true;
     }
@@ -576,6 +576,7 @@ void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
     /*
         PACKET STRUCTURE
 
+		Server packet with world info - "world %d %d"
         Server giving the player his id - "your id %d"
         Server announcing a new player and his id - "enemy id %d"
 
@@ -593,6 +594,7 @@ void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
     int worldX, worldY; //size of the world
     if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 1)
     {
+		printf("Packet about world info recieved\n");
         stripPacketNL(packetData, lenght, n);	//strips the packet of the first line
         init(worldX, worldY);	//inits stuff from world without buildings
         world->parseWorldInfo(packetData + n, lenght - n);	//gives the rest of the packet to the world for parsing
@@ -603,7 +605,7 @@ void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
     if(sscanf(packetData, "your id %d\n", &id) == 1)    //packet s vlastnim id, ktery server posle po zazadani
     {
         world->player->id = id;
-        printf("moje id - %d", id);
+		printf("moje id - %d\n", id);
         return;
     }
 
@@ -684,6 +686,7 @@ int main()
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru => projede se kdyz prisli packety
 		{
+			printf("Waiting..\n");
             switch(event.type)
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
@@ -691,7 +694,7 @@ int main()
                 packetParsing(packetData, id_map);
 				break;
             case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
-				puts("Disconnection succeeded.");
+				puts("Disconnection succeeded.\n");
 				connected = false;
                 break;
             case ENET_EVENT_TYPE_NONE:

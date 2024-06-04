@@ -49,7 +49,7 @@ bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 bool connected = false;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.2";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -134,10 +134,13 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-	if(world->cam->freecam)
-		world->cam->mouseInput(window, xpos, ypos, delta);
-	else
-		world->player->mouseInput(window, xpos, delta, world->cam);
+	if(world)	//temp
+	{
+		if(world->cam->freecam)
+			world->cam->mouseInput(window, xpos, ypos, delta);
+		else
+			world->player->mouseInput(window, xpos, delta, world->cam);
+	}
 }
 
 void glfw_scroll_callback(GLFWwindow * window, double xoffset, double yoffset){
@@ -232,10 +235,6 @@ void drawScene(double dt, bool drawGround = true)
 }
 void init(int worldX, int worldY)
 {
-    /* Initializace enet knihovny */
-    if(initialization(&client) != 0)
-        printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
-
 	/* Zapneme Z-buffer */
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
@@ -646,7 +645,7 @@ void packetSending()
         send_packet("gmt", 3+1, peer);	//give me a tank -> pošle serveru zprávu, že si přeje dostat tank (předtím ve spectator módu)
         joinGame = false;	//nedavat na true :O
     }
-    else if(world->player->id != -1)    //informační packety o svém tanku posílám pouze, pokud jsem ve hře a mám tank (mám své ID)
+	else if(world && world->player->id != -1)    //informační packety o svém tanku posílám pouze, pokud jsem ve hře a mám tank (mám své ID)
     {
         sprintf(player_shotsInfo, "%d s %ld\n", world->player->id, world->player->shots.size());
         string m = player_shotsInfo;
@@ -665,8 +664,12 @@ int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
 
+	/* Initializace enet knihovny */
+	if(initialization(&client) != 0)
+		printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
+
 	/* Pripojeni se na server */
-    if(!joinServer()) return -1;    //temp vraci int, potom by mel normalne byt void
+	if(joinServer() == -1) return -1;    //temp vraci int, potom by mel normalne byt void
 
 	/* Hlavní smyčka */
     const char* packetData; //string obsahující informace o packetu
@@ -705,33 +708,36 @@ int main()
 		// process input
 		glfwPollEvents();
 
-		// render frame
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		render(delta);
-		glfwSwapBuffers(glfw_window);
-
-		// measure how long it took
-		double new_time = glfwGetTime();
-		delta = new_time - old_time;
-		old_time = new_time;
-
-		ticks++;
-		total_time += delta;
-
-		if(delta > max_delta)
-			max_delta = delta;
-
-		world->update(delta);
-
-		// write out FPS
-		if(total_time > 3.0)
+		if(world)
 		{
-			double fps = ticks / total_time;
-			cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
+			// render frame
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+			render(delta);
+			glfwSwapBuffers(glfw_window);
 
-			total_time = 0;
-			ticks = 0;
-			max_delta = 0;
+			// measure how long it took
+			double new_time = glfwGetTime();
+			delta = new_time - old_time;
+			old_time = new_time;
+
+			ticks++;
+			total_time += delta;
+
+			if(delta > max_delta)
+				max_delta = delta;
+
+			world->update(delta);
+
+			// write out FPS
+			if(total_time > 3.0)
+			{
+				double fps = ticks / total_time;
+				cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
+
+				total_time = 0;
+				ticks = 0;
+				max_delta = 0;
+			}
 		}
 	}
 

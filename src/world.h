@@ -39,7 +39,7 @@ public:
 	Quad *grass;
 	Quad *lake;
 
-	Box *box[POCETBOXU];
+	std::vector *box;
 	Pyramid *pyramid[POCETPYRAMID];
 	Teleport *portals[POCETPORTALU];
 	Flag* flags[POCETVLAJEK];
@@ -52,10 +52,6 @@ public:
 
 	Camera* cam;
 	Hud* hud;
-
-    enum Buildings {BOX, PYRAMID};
-	int POCET_BOXU;
-	int POCET_PYRAMID;
 
 	/*IBL*/
 	Framebuffer* brdf_buffer;
@@ -96,7 +92,6 @@ public:
 	ObjLoader* kamarádŽertoň;
 	TexturePack* žertoňovaTextura;
 
-
 	glm::vec2 worldSize;	//velikost sveta
 	glm::vec2 emptyDistance;	//místo ve středu světa, kde se negeneruji objekty
 	float angle = 0;
@@ -108,8 +103,7 @@ public:
 	void drawHud();
 	void update(double delta);
 	void drawOnlyGround();
-    void parseWorldInfo(const char *worldInfo, int lenght);
-    void createBuildings(const char *info, int type, int &n, int num, int lenght);
+	void parseWorldInfo(char *wrldInfoLine);
 };
 
 #endif // WORLD_H

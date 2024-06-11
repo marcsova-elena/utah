@@ -571,7 +571,7 @@ void addPlayerId(std::unordered_map<int, int> &id_map, int id)	//todo dat mimo m
     id_map[id] = world->enemies.size();	//prida do hashmapy podle id novy index enemaka, ktery je velikosti vektoru enemies
     world->enemies.push_back(new Enemy(POCETVLAJEK));   //pak pusne noveho enemaka do enemies vektoru, avšak index je -1, kvuli cislovani od 0
 }
-void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
+void packetParsing(char* packetData, std::unordered_map<int, int> &id_map)
 {
     /*
         PACKET STRUCTURE
@@ -586,19 +586,21 @@ void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
     */
 
     int i_enemy;	//index ve vectoru enemies hrace, s jehoz packetem prave pracuji
-    int n = 0;  //o kolik preskocit pocatek ve stringu - je treba kvuli trimu stringu posilaneho do funkci - je index
-    int lenght = event.packet->dataLength;
     printf("%s\n", packetData);	//temp print stringu packetdata
+
+	int n = 0;
 
     /* Speciální packety - velikost a setup světa, vlastní id hráče, id nového hráče když se připojí... */
     int worldX, worldY; //size of the world
 	if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 2)
     {
 		printf("Packet about world info recieved\n");
-        stripPacketNL(packetData, lenght, n);	//strips the packet of the first line
         init(worldX, worldY);	//inits stuff from world without buildings
 		printf("Init completed succesfuly\n");
-		world->parseWorldInfo(packetData + n, lenght - n);	//gives the rest of the packet to the world for parsing
+
+		char* packetLine = strtok(packetData, "\n");
+		world->parseWorldInfo(packetLine);	//gives the rest of the packet to the world for parsing
+
 		printf("World packet parsed succesfuly\n");
         return;
     }
@@ -676,7 +678,7 @@ int main()
 	if(joinServer() == -1) return -1;    //temp vraci int, potom by mel normalne byt void
 
 	/* Hlavní smyčka */
-    const char* packetData; //string obsahující informace o packetu
+	char* packetData; //string obsahující informace o packetu
 	std::unordered_map<int, int> id_map;
 
 	double old_time = glfwGetTime();
@@ -692,7 +694,7 @@ int main()
             switch(event.type)
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
-                packetData = (const char*)event.packet->data;	//string s obsahem packetu
+				packetData = (char*)event.packet->data;	//string s obsahem packetu
                 packetParsing(packetData, id_map);
 				break;
             case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
@@ -778,6 +780,8 @@ int main()
  *		config file
  *      odendat specificke blender body promenne a nahrat je do jedne
  *      pridat spectate, spectatovani hracu
+ *
+ *      predelat objekty do group a ty kreslit dohromady -> each pomoci lambda funkce a add to groupy, prerender pro jednotlive veci
  *
  *
  * bugs:

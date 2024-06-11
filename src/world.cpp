@@ -499,25 +499,25 @@ void World::drawOnlyGround()
 }
 void World::parseWorldInfo(const char *worldInfo, int lenght)
 {
-    printf("Parsing information about world");
+	printf("Parsing information about world\n");
     int n = 0;
     int num = 0;
-    if(sscanf(worldInfo+n, "box %d", &num) == 1) createBuildings(worldInfo+n, BOX, n, num, lenght);
-    if(sscanf(worldInfo+n, "pyramid %d", &num) == 1) createBuildings(worldInfo+n, PYRAMID, n, num, lenght);
+	if(sscanf(worldInfo+n, "box %d", &num) == 1) createBuildings(worldInfo, BOX, n, num, lenght);
+	if(sscanf(worldInfo+n, "pyramid %d", &num) == 1) createBuildings(worldInfo, PYRAMID, n, num, lenght);
 }
 void World::createBuildings(const char *info, int type, int &n, int num, int lenght)
 {
-    printf("Creating %d buildings type %d", num, type);
-    stripPacketNL(info, lenght, n); //strips the beggining information of the packet (not needed)
-
+	printf("Creating %d buildings type %d\n", num, type);
+	stripPacketNL(info, lenght, n); //strips the beggining information of the packet (not needed)
     for(int i = 0;i < num;i++)
     {
         glm::vec3 pos;
         glm::vec3 scale;
         float yaw;
 
+		printf("%s\n", info+n);
         if(sscanf(info+n, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) != 7)
-            printf("Failed to read arguments while building type %d", type);
+			printf("Failed to read arguments while building type %d\n", type);
 
         if(type == BOX)
         {
@@ -529,9 +529,10 @@ void World::createBuildings(const char *info, int type, int &n, int num, int len
             pyramid[i] = new Pyramid();
             pyramid[i]->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
         }
-
         stripPacketNL(info, lenght, n); //strips packet until NL
     }
+	if(type == BOX) POCET_BOXU = num;
+	else if(type == PYRAMID) POCET_PYRAMID = num;
 }
 World::~World()
 {

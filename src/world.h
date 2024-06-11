@@ -54,6 +54,8 @@ public:
 	Hud* hud;
 
     enum Buildings {BOX, PYRAMID};
+	int POCET_BOXU;
+	int POCET_PYRAMID;
 
 	/*IBL*/
 	Framebuffer* brdf_buffer;

@@ -49,7 +49,7 @@ bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 bool connected = false;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.3";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -592,12 +592,14 @@ void packetParsing(const char* packetData, std::unordered_map<int, int> &id_map)
 
     /* Speciální packety - velikost a setup světa, vlastní id hráče, id nového hráče když se připojí... */
     int worldX, worldY; //size of the world
-    if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 1)
+	if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 2)
     {
 		printf("Packet about world info recieved\n");
         stripPacketNL(packetData, lenght, n);	//strips the packet of the first line
         init(worldX, worldY);	//inits stuff from world without buildings
-        world->parseWorldInfo(packetData + n, lenght - n);	//gives the rest of the packet to the world for parsing
+		printf("Init completed succesfuly\n");
+		world->parseWorldInfo(packetData + n, lenght - n);	//gives the rest of the packet to the world for parsing
+		printf("World packet parsed succesfuly\n");
         return;
     }
 
@@ -686,7 +688,7 @@ int main()
     {
         while(connected && enet_host_service(client, &event, 0) > 0)	//kontrolovani eventu ze serveru => projede se kdyz prisli packety
 		{
-			printf("Waiting..\n");
+			printf("Packet checking\n");
             switch(event.type)
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet

@@ -236,7 +236,7 @@ void init(int worldX, int worldY)
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
-    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
+    //glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	world = new World(worldX, worldY, connected);
 	world->cam->resize(w_width, w_height);

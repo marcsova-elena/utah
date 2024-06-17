@@ -26,7 +26,7 @@ Player::Player(const int POCETVLAJEK)
 /* --------------------------------- když je tank z Blenderu ---------------------------------------------- */
 		tankB = new Group();
 		turretB = new Group(); //horní část (= hlava + hlaveň)
-		tank_headB = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
+        tank_hweadB = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
 		tank_bodyB = new ObjLoader("data/blender/tank_spodek.obj"); //tělo - spodní kolize
 		tank_collision_boxB = new Box();
 
@@ -421,14 +421,14 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 	}
 
 	/* kolize střel s boxy */
-	for (int i = 0; i < POCETBOXU; i++)
+    for (auto i : box)
         for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
-			if(areColliding(box[i]->getOBB(), (*it)->projectile->getOBB()))
+            if(areColliding(i->getOBB(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
 				if(superPower == ODRAZSTRELA)
 				{
-					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(box[i]->getOBB(), (*it)->projectile->getOBB())));
+                    (*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(i->getOBB(), (*it)->projectile->getOBB())));
 				}
 
 				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
@@ -460,14 +460,14 @@ void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRA
 			}
 
 	/* kolize střel s pyramidami */
-	for (int i = 0; i < POCETPYRAMID; i++)
+    for (auto i : pyramid)
         for (std::list<Projectile*>::iterator it = shots.begin(); it != shots.end(); it++)
-			if(areColliding(pyramid[i]->getOBP(), (*it)->projectile->getOBB()))
+            if(areColliding(i->getOBP(), (*it)->projectile->getOBB()))
 			{
 				/* střela se odráží od stěn */
 				if(superPower == ODRAZSTRELA) //střela se odráží od stěn
 				{
-					(*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(pyramid[i]->getOBP(), (*it)->projectile->getOBB())));
+                    (*it)->shot_direct = glm::reflect((*it)->shot_direct, glm::normalize(collisionAxis(i->getOBP(), (*it)->projectile->getOBB())));
 				}
 
 				/* když superstřela, tak procházej boxama (tj. nic nedělej), jinak zanikni při nárazu */
@@ -586,11 +586,11 @@ void Player::kolize(std::vector<Box*> box, std::vector<Pyramid*> pyramid, Flag *
 
 	/*?????*/
 	old_pos = pos;
-	for(int i = 0;i < POCETBOXU;i++)	//s boxy
+    for(auto i : box)	//s boxy
 	{
-		if(areColliding(box[i]->getOBB(), tankOBB) && superPower != GHOST)
+        if(areColliding(i->getOBB(), tankOBB) && superPower != GHOST)
 		{
-			pos += collisionAxis(box[i]->getOBB(), tankOBB);
+            pos += collisionAxis(i->getOBB(), tankOBB);
 
 			if(blenderTank)
 			{
@@ -612,11 +612,11 @@ void Player::kolize(std::vector<Box*> box, std::vector<Pyramid*> pyramid, Flag *
 	}
 
 
-	for(int i = 0; i < POCETPYRAMID; i++)	//s pyramidami
+    for(auto i : pyramid)	//s pyramidami
 	{
-		if(areColliding(pyramid[i]->getOBP(), tankOBB) && superPower != GHOST)
+        if(areColliding(i->getOBP(), tankOBB) && superPower != GHOST)
 		{
-			pos += collisionAxis(pyramid[i]->getOBP(), tankOBB);
+            pos += collisionAxis(i->getOBP(), tankOBB);
 
 			if(blenderTank)
 			{

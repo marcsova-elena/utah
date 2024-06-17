@@ -511,13 +511,13 @@ void World::parseWorldInfo(char *wrldInfoLine)
 			continue;
 		if(sscanf(wrldInfoLine, "pyramid %d", &nPyramid) == 1)
 			continue;
-		if(nBox && sscanf(wrldInfoLine, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) != 7)
+        if(nBox && sscanf(wrldInfoLine, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) == 7)
 		{
             box.push_back(new Box());
             box.back()->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
 			nBox--;
 		}
-		else if(nPyramid && sscanf(wrldInfoLine, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) != 7)
+        else if(nPyramid && sscanf(wrldInfoLine, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) == 7)
 		{
             pyramid.push_back(new Pyramid());
             pyramid.back()->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);

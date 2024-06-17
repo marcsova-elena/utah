@@ -1,11 +1,8 @@
 #include <iostream>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
-#include <math.h>
 #include <unordered_map>
 
-#include "utils.h"
-#include "sphere.h"
 #include "world.h"	//pyramid.h //texture.h //<glm/glm.hpp> //<glm/ext.hpp>s
 #include "enet.h"
 
@@ -16,7 +13,7 @@ bool keep_running = true;
 
 bool cursor_grabbed = true; //pokud false, tak se na začátku musí dvakrát zmáčknout g, aby se ukázal kurzor
 bool fullscreen = false;
-int xpos;   //??
+int xpos;
 int ypos;
 
 Shader* screen_shader;
@@ -49,7 +46,7 @@ bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 bool connected = false;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.3";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.2";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -239,7 +236,7 @@ void init(int worldX, int worldY)
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 
-	glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
+    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //grabnutí kurzoru
 
 	world = new World(worldX, worldY, connected);
 	world->cam->resize(w_width, w_height);
@@ -623,7 +620,7 @@ void packetParsing(char* packetData, std::unordered_map<int, int> &id_map)
     /* Normální parsing bězných packetů */
     if(sscanf(packetData, "%d", &id) == 1)  //cteni id ze zacatku packetu
     {
-        while(packetData[n] != ' ' && n < lenght)	//"odstrani" jiz zbytecne informace o id
+        while(packetData[n] != ' ')	//"odstrani" jiz zbytecne informace o id
             n++;
         n++;	//jeste jeden preskok pres mezeru
         printf("read a packet id - %d\n", id);
@@ -759,7 +756,6 @@ int main()
 }
 
 /*
-    notes : put n in strela parsing function
 			put everything in functions
             handle wanting to join into a server and creating stuff myself
 			empty distance doesnt work

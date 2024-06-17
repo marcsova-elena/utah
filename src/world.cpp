@@ -77,6 +77,26 @@ World::World(int size_x, int size_y, bool connected) //vytvoř objekty
 	//tráva
 	grass = new Quad();
 
+    /* arena */
+    for (int i = 0; i < 4; i++)
+    {
+        borders[i] = new Quad();
+        borders[i]->setScale(worldSize.x, 10, worldSize.y);
+        if (i < 2)
+        {
+            borders[i]->rotate(90, false, false, true)
+                ->setScale(worldSize.y, 10, worldSize.y)	//preskaluje kdyz je y-ova velikost sveta vetsi
+                ->setPosition(worldSize.x * pow(-1, i), 10, 0);	//presune nahoru a dolu dle current iterace
+        }
+        else
+            borders[i]->setPosition(0, 10, worldSize.y * pow(-1, i));
+    }
+
+    //boxbox
+    boxbox = new Box();
+    boxbox->setScale(10); //10
+    boxbox->setPosition(worldSize.x > 50 ? 30 : 10, boxbox->scale.y, 0); //at' se to nespawnuje někde v háji
+
 	if(!connected)
 	{
 		if(noSpawnBuildings)	//if true, makes a rectangle around spawn without any buildings
@@ -135,41 +155,25 @@ World::World(int size_x, int size_y, bool connected) //vytvoř objekty
 				pyramid[i]->rotate(float(angle), false, false, true);
 			}
 		}
+        /* vytvor vlajky */
+        for(int i = 0;i < POCETVLAJEK; i++)
+        {
+            int worldSizeRadX = worldSize.x - sqrt(2); //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
+            int worldSizeRadY = worldSize.y - sqrt(2);
+            int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
+            int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
 
-		/* vytvor vlajky */
-		for(int i = 0;i < POCETVLAJEK; i++)
-		{
-			int worldSizeRadX = worldSize.x - sqrt(2); //velikost světa zmenšená, aby objekty nebyly částečně mimo arénu
-			int worldSizeRadY = worldSize.y - sqrt(2);
-			int positionX = (rand() % int(worldSizeRadX - emptyDistance.x) + emptyDistance.x) * pow(-1, rand() % 2);
-			int positionZ = (rand() % int(worldSizeRadY - emptyDistance.y) + emptyDistance.y) * pow(-1, rand() % 2);
+            flags[i] = new Flag(player);
+            flags[i]->setPosition(positionX, 0, positionZ);
 
-			flags[i] = new Flag(player);
-			flags[i]->setPosition(positionX, 0, positionZ);
-
-			//nahodne otoceni nekterych kostek
-			int rotateChance = rand() % 10;
-			if(rotateChance > 2)
-			{
-				int angle = rand() % 180;
-				portals[i]->rotate(float(angle), false, false, true);
-			}
-		}
-
-		/* arena */
-		for (int i = 0; i < 4; i++)
-		{
-			borders[i] = new Quad();
-			borders[i]->setScale(worldSize.x, 10, worldSize.y);
-			if (i < 2)
-			{
-				borders[i]->rotate(90, false, false, true)
-						  ->setScale(worldSize.y, 10, worldSize.y)	//preskaluje kdyz je y-ova velikost sveta vetsi
-						  ->setPosition(worldSize.x * pow(-1, i), 10, 0);	//presune nahoru a dolu dle current iterace
-			}
-			else
-				borders[i]->setPosition(0, 10, worldSize.y * pow(-1, i));
-		}
+            //nahodne otoceni nekterych kostek
+            int rotateChance = rand() % 10;
+            if(rotateChance > 2)
+            {
+                int angle = rand() % 180;
+                portals[i]->rotate(float(angle), false, false, true);
+            }
+        }
 
 		/* vytvor portaly */
 		for (int i = 0; i < POCETPORTALU; i++)
@@ -198,11 +202,6 @@ World::World(int size_x, int size_y, bool connected) //vytvoř objekty
 			portals[i]->connectedPortal = portals[i + 1];
 			portals[i+1]->connectedPortal = portals[i];
 		}
-
-		//boxbox
-		boxbox = new Box();
-		boxbox->setScale(10); //10
-		boxbox->setPosition(worldSize.x > 50 ? 30 : 10, boxbox->scale.y, 0); //at' se to nespawnuje někde v háji
 	}
 }
 
@@ -243,8 +242,8 @@ void World::draw(double dt, bool drawGround)
 	pyramid_shader->changeVec3(lightposition, "light.position");
 	pyramid_shader->changeVec3(cam->position, "viewPos");
 
-	for (int i = 0; i < POCETPYRAMID; i++)
-		pyramid[i]->draw(pyramid_shader, cam);
+    for (auto i : pyramid)
+        i->draw(pyramid_shader, cam);
 
 
 
@@ -267,7 +266,6 @@ void World::draw(double dt, bool drawGround)
 		ground->draw(pbr_shader, cam);
 
 	/* borders */
-
 	pbr_shader->changeVec3(lightposition, "lightPositions[0]");	//hlavni pozice svetla - slunicko je 0
 	pbr_shader->changeVec3({1000, 1000, 1000}, "lightColors[0]");	//barva slunicka
 
@@ -300,7 +298,7 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->changeVec2({50, 1}, "uv_repeat"); //zmen uv souradnice okraju
 	for (int i = 0; i < 4; i++)
 	{
-		borders[i]->draw(pbr_shader, cam);
+        borders[i]->draw(pbr_shader, cam);
 		pbr_shader->changeMat4(borders[i]->getMatrix(), "model");
 	}
 
@@ -316,7 +314,7 @@ void World::draw(double dt, bool drawGround)
 	pbr_shader->texture(metal_texture);
 	for(int i = 0;i < POCETVLAJEK;i++)
 	{
-		if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
+        if(player->superPower != NEVIDITELNOST || i != player->flagNum)	//vlajka se nekreslí pokud je hráč neviditelný
 		{
 			flags[i]->flag_pole->draw(pbr_shader, cam);
             //flags[i]->flag_sphere->draw(pbr_shader, cam);
@@ -330,7 +328,7 @@ void World::draw(double dt, bool drawGround)
 
 	for(int i = 0;i < POCETPORTALU;i++)
 	{
-		portals[i]->portal_frame->draw(pbr_shader, cam);
+        portals[i]->portal_frame->draw(pbr_shader, cam);
 	}
 
 	/* objekty z objectloaderu - tux, shrek */
@@ -341,11 +339,11 @@ void World::draw(double dt, bool drawGround)
 
 	/* boxiky */
 	pbr_shader->texture(brick_texture);
-	for (int i = 0; i < POCETBOXU; i++)
+    for(auto i : box)
 	{
 		//scalování cihel, aby byly ve stejným poměru
-		pbr_shader->changeVec2({box[i]->scale.x/6, box[i]->scale.y/8}, "uv_repeat");
-		box[i]->draw(pbr_shader, cam);
+        pbr_shader->changeVec2({i->scale.x/6, i->scale.y/8}, "uv_repeat");
+        i->draw(pbr_shader, cam);
 	}
 
 	/* vlajky - CLOTH*/
@@ -415,11 +413,11 @@ void World::drawHud()
 	for (int i = 0; i < 4; i++)
 		borders[i]->draw(hud_shader, hud);
 
-	for (int i = 0; i < POCETPYRAMID; i++)
-		pyramid[i]->draw(hud_shader, hud);
+    for (auto i : pyramid)
+        i->draw(hud_shader, hud);
 
-	for (int i = 0; i < POCETBOXU; i++)
-		box[i]->draw(hud_shader, hud);
+    for (auto i : box)
+        i->draw(hud_shader, hud);
 
 	boxbox->draw(hud_shader, hud);
 
@@ -507,7 +505,7 @@ void World::parseWorldInfo(char *wrldInfoLine)
 	glm::vec3 scale;
 	float yaw;
 
-	while(wrldInfoLine = strtok(NULL, "\n"))
+    while((wrldInfoLine = strtok(NULL, "\n")))
 	{
 		if(sscanf(wrldInfoLine, "box %d", &nBox) == 1)
 			continue;
@@ -515,22 +513,22 @@ void World::parseWorldInfo(char *wrldInfoLine)
 			continue;
 		if(nBox && sscanf(wrldInfoLine, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) != 7)
 		{
-			box[i] = new Box();
-			box[i]->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
+            box.push_back(new Box());
+            box.back()->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
 			nBox--;
 		}
 		else if(nPyramid && sscanf(wrldInfoLine, "%f, %f, %f, %f, %f, %f, %f", &pos.x, &pos.y, &pos.z, &scale.x, &scale.y, &scale.z, &yaw) != 7)
 		{
-			pyramid[i] = new Pyramid();
-			pyramid[i]->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
+            pyramid.push_back(new Pyramid());
+            pyramid.back()->setScale(scale)->setPosition(pos)->rotate(0, 0, yaw);
 			nPyramid--;
 		}
 	}
 }
 World::~World()
 {
-	for(auto i : box)	delete i;
-	for(auto i : pyramid)	delete i;
+    for(auto i : box)	delete i;
+    for(auto i : pyramid)	delete i;
 	for(auto i : borders)	delete i;
 	for(auto i : portals)	delete i;
 	for(auto i : flags)	delete i;

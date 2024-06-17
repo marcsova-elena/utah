@@ -1,9 +1,10 @@
 #include "flag.h"
 #include "cloth.h"
+#include "player.h"
 
 Flag::Flag(Player *player) : Group()
 {
-	superPower = rand() % player->noPower + 1;
+    superPower = rand() % player->noPower + 1;
 	flag_pole = new Cylinder(10);	//10
 	flag_cloth = new Cloth(clothDetail);
 	flag_sphere = new Sphere(1);
@@ -26,8 +27,8 @@ void Flag::drop(Player* player, double dt, int bottom) //doslova vlajku "vyhodi"
 {
 	static const glm::vec3 g = {0,40,0};	//5
 
-	velocity -= g*dt;
-	this->move(velocity*dt);
+    velocity -= g * static_cast<float>(dt); //static cast na float kvuli warningum s doublem
+    this->move(velocity * static_cast<float>(dt));
 
 	if(this->position.y <= bottom)
 	{

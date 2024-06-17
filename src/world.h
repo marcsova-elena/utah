@@ -13,13 +13,12 @@
 #include "flag.h"
 #include "hud.h"
 #include "framebuffer.h"
-#include <string.h>
 
 #define POCETBOXU 500	//50
 #define POCETPYRAMID 20
 #define POCETTRSU 85000
-#define POCETPORTALU 12
-#define POCETVLAJEK 50
+#define POCETPORTALU 0  //12
+#define POCETVLAJEK 0  //50
 
 class World
 {
@@ -39,8 +38,8 @@ public:
 	Quad *grass;
 	Quad *lake;
 
-	std::vector *box;
-	Pyramid *pyramid[POCETPYRAMID];
+    std::vector<Box*> box;
+    std::vector<Pyramid*> pyramid;
 	Teleport *portals[POCETPORTALU];
 	Flag* flags[POCETVLAJEK];
 

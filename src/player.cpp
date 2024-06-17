@@ -265,7 +265,7 @@ void Player::draw(Shader* shader, Camera* cam, bool isRadar)
 	}
 }
 void Player::update(double dt, Camera *followingCam, const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK,
-					  Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox)
+                    std::vector<Box*> box, std::vector<Pyramid*> pyramid, Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox)
 {
 	/*	Input & tank movement	*/
 	movement(dt);
@@ -376,8 +376,8 @@ void Player::jump(double dt)
 	//static const glm::vec3 g = {0, 1 * superPower == TLOUSTIK ? 2.0 : superPower == PRCEK ? 1 / 2.0 : 1, 0};	//5
 	static const glm::vec3 g = {0, 40, 0};
 
-	velocity -= g * dt;
-	pos += velocity * dt;
+    velocity -= g * static_cast<float>(dt);
+    pos += velocity * static_cast<float>(dt);
 
 	if(pos.y <= bottom)
 	{
@@ -394,7 +394,7 @@ void Player::jump(double dt)
 
 //jak se maj chovat kulky před teleportem a hranicí?
 void Player::bulletMovement(double dt, const int POCETBOXU,  const int POCETPYRAMID, const int POCETPORTALU,
-							Box* box[], Pyramid* pyramid[], Quad *borders[], Teleport* portals[], Box* boxbox,
+                            std::vector<Box*> box, std::vector<Pyramid*> pyramid, Quad *borders[], Teleport* portals[], Box* boxbox,
 							std::vector<Enemy*> enemies)
 {
 	/* samostatnej pohyb */
@@ -553,7 +553,7 @@ void Player::teleport(Teleport *portals[], const int POCETPORTALU)	//teleportace
 		}
 	}
 }
-void Player::kolize(Box *box[], Pyramid *pyramid[], Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
+void Player::kolize(std::vector<Box*> box, std::vector<Pyramid*> pyramid, Flag *flags[], Quad *borders[], Teleport *portals[], Box *boxbox,
 					const int POCETBOXU, const int POCETPYRAMID, const int POCETPORTALU, const int POCETVLAJEK)
 {
 	/* použij ten velkej box na výpočet kolizí ikdyž kreslíš tank x použij tělo tanku, když je to krychle */

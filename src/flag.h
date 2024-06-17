@@ -2,12 +2,12 @@
 #define FLAG_H
 
 #include "cylinder.h"
-#include "quad.h"
 #include "group.h"
 #include "sphere.h"
 #include "box.h"
 #include "cloth.h"
-#include "player.h"
+
+class Player;
 
 class Flag : public Group
 {

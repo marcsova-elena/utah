@@ -26,7 +26,7 @@ Player::Player(const int POCETVLAJEK)
 /* --------------------------------- když je tank z Blenderu ---------------------------------------------- */
 		tankB = new Group();
 		turretB = new Group(); //horní část (= hlava + hlaveň)
-        tank_hweadB = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
+		tank_headB = new ObjLoader("data/blender/tank_vrsek.obj"); //hlava
 		tank_bodyB = new ObjLoader("data/blender/tank_spodek.obj"); //tělo - spodní kolize
 		tank_collision_boxB = new Box();
 

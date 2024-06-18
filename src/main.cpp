@@ -15,6 +15,8 @@ bool cursor_grabbed = true; //pokud false, tak se na začátku musí dvakrát zm
 bool fullscreen = false;
 int xpos;
 int ypos;
+int worldSize_x = 500;
+int worldSize_y = 500;
 
 Shader* screen_shader;
 Shader* blur_shader;
@@ -46,7 +48,7 @@ bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 bool connected = false;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.2";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -131,6 +133,18 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
+	/*   mapě si sečteme všechno světlo dopadající na určitý pixel objektu.
+	*/
+
+   world->irradianceMap = new Cubemap(32, GL_TEXTURE10, GL_LINEAR);
+   Framebuffer capture2(32, 32, 0, 0, 0, true);
+
+   irradiance_shader->use();
+   irradiance_shader->texture(world->sky_texture, "environmentMap");
+   irradiance_shader->changeMat4(glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f), "projection");
+
+   glViewport(0, 0, 32, 32);
+   capture2.bind();
 	if(world)	//temp
 	{
 		if(world->cam->freecam)
@@ -584,15 +598,14 @@ void packetParsing(char* packetData, std::unordered_map<int, int> &id_map)
 
     int i_enemy;	//index ve vectoru enemies hrace, s jehoz packetem prave pracuji
     printf("%s\n", packetData);	//temp print stringu packetdata
-
+	int lenght = event.packet->dataLength;
 	int n = 0;
 
     /* Speciální packety - velikost a setup světa, vlastní id hráče, id nového hráče když se připojí... */
     int worldX, worldY; //size of the world
-	if(sscanf(packetData, "world %d %d", &worldX, &worldY) == 2)
+	if(sscanf(packetData, "world %d, %d", &worldX, &worldY) == 2)
     {
 		printf("Packet about world info recieved\n");
-        init(worldX, worldY);	//inits stuff from world without buildings
 		printf("Init completed succesfuly\n");
 
 		char* packetLine = strtok(packetData, "\n");
@@ -609,7 +622,6 @@ void packetParsing(char* packetData, std::unordered_map<int, int> &id_map)
 		printf("moje id - %d\n", id);
         return;
     }
-
     else if(sscanf(packetData, "enemy id %d\n", &id) == 1)  //pripojil se novy hrac
     {
         printf("id noveho enemaka - %d\n", id);
@@ -619,10 +631,10 @@ void packetParsing(char* packetData, std::unordered_map<int, int> &id_map)
 
     /* Normální parsing bězných packetů */
     if(sscanf(packetData, "%d", &id) == 1)  //cteni id ze zacatku packetu
-    {
-        while(packetData[n] != ' ')	//"odstrani" jiz zbytecne informace o id
-            n++;
-        n++;	//jeste jeden preskok pres mezeru
+	{
+		while(packetData[n] != ' ' && n < lenght)	//"odstrani" jiz zbytecne informace o id
+			n++;
+		n++;	//jeste jeden preskok pres mezeru
         printf("read a packet id - %d\n", id);
     }
     else return;	//jinak chyba, breakne z cyklu
@@ -667,6 +679,8 @@ int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
 
+	init(worldSize_x, worldSize_y);
+
 	/* Initializace enet knihovny */
 	if(initialization(&client) != 0)
 		printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
@@ -692,12 +706,12 @@ int main()
 			{
             case ENET_EVENT_TYPE_RECEIVE:   //prisel packet
 				packetData = (char*)event.packet->data;	//string s obsahem packetu
-                packetParsing(packetData, id_map);
+				packetParsing(packetData, id_map);
 				break;
-            case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
+			case ENET_EVENT_TYPE_DISCONNECT:    //hrac (ty) se odpojil
 				puts("Disconnection succeeded.\n");
 				connected = false;
-                break;
+				break;
             case ENET_EVENT_TYPE_NONE:
                 break;
             case ENET_EVENT_TYPE_CONNECT:
@@ -707,41 +721,36 @@ int main()
         if(connected)   //packety hráč posílá pouze, pokud je připojen na server a je ve hře (má své ID)  - temp
             packetSending();
 
-        // ! must wait for player to either join game or wait until he generates it himself !
-
 		// process input
 		glfwPollEvents();
 
-		if(world)
+		// render frame
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		render(delta);
+		glfwSwapBuffers(glfw_window);
+
+		// measure how long it took
+		double new_time = glfwGetTime();
+		delta = new_time - old_time;
+		old_time = new_time;
+
+		ticks++;
+		total_time += delta;
+
+		if(delta > max_delta)
+			max_delta = delta;
+
+		world->update(delta);
+
+		// write out FPS
+		if(total_time > 3.0)
 		{
-			// render frame
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-			render(delta);
-			glfwSwapBuffers(glfw_window);
+			double fps = ticks / total_time;
+			cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
 
-			// measure how long it took
-			double new_time = glfwGetTime();
-			delta = new_time - old_time;
-			old_time = new_time;
-
-			ticks++;
-			total_time += delta;
-
-			if(delta > max_delta)
-				max_delta = delta;
-
-			world->update(delta);
-
-			// write out FPS
-			if(total_time > 3.0)
-			{
-				double fps = ticks / total_time;
-				cout << "FPS: " << fps << " (" << (total_time / ticks * 1000) << " ms), max " << (max_delta * 1000) << " ms" << endl;
-
-				total_time = 0;
-				ticks = 0;
-				max_delta = 0;
-			}
+			total_time = 0;
+			ticks = 0;
+			max_delta = 0;
 		}
 	}
 

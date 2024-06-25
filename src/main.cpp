@@ -138,12 +138,20 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	if(key == GLFW_KEY_GRAVE_ACCENT && action == GLFW_PRESS && !connected)
 	{
 		printf("Attempting to join a server on address %s\n", address);
+
 		/* Initializace enet knihovny */
 		if(initialization(&client) != 0)
 			printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
 
 		/* Pripojeni se na server */
 		if(joinServer() == -1) printf("Joining server %s failed\n", addressName);    //temp vraci int, potom by mel normalne byt void
+	}
+	/*zacit hostovat server - temp*/
+	if(key == GLFW_KEY_TAB && action == GLFW_PRESS)
+	{
+		printf("Hosting a new game\n");
+
+
 	}
 
 	/*na zmacknuti escapu terminuj program*/

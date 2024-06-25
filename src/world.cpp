@@ -525,6 +525,15 @@ void World::parseWorldInfo(char *wrldInfoLine)
 		}
 	}
 }
+void World::worldInfoString()
+{
+	string worldInfo;
+
+	for(auto i : box)
+	{
+
+	}
+}
 World::~World()
 {
     for(auto i : box)	delete i;

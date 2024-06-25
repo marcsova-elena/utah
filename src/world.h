@@ -103,6 +103,7 @@ public:
 	void update(double delta);
 	void drawOnlyGround();
 	void parseWorldInfo(char *wrldInfoLine);
+	void worldInfoString();
 };
 
 #endif // WORLD_H

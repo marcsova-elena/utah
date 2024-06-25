@@ -15,7 +15,7 @@ bool cursor_grabbed = true; //pokud false, tak se na začátku musí dvakrát zm
 bool fullscreen = false;
 int xpos;
 int ypos;
-int worldSize_x = 500;
+int worldSize_x = 500;	//default velikost sveta co se naloaduje pred pripojenim
 int worldSize_y = 500;
 
 Shader* screen_shader;
@@ -48,7 +48,7 @@ bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 bool connected = false;  //temp, aby slo zatim debugovat i offline
 ENetHost* client;
 ENetAddress address;
-const char addressName[] = "192.168.1.8";	//adresa počítače se serverem
+const char addressName[] = "192.168.1.1";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
@@ -133,18 +133,6 @@ void glfw_mouse_click_callback(GLFWwindow * window, int button, int action, int 
 
 void glfw_mouse_move_callback(GLFWwindow * window, double xpos, double ypos)
 {
-	/*   mapě si sečteme všechno světlo dopadající na určitý pixel objektu.
-	*/
-
-   world->irradianceMap = new Cubemap(32, GL_TEXTURE10, GL_LINEAR);
-   Framebuffer capture2(32, 32, 0, 0, 0, true);
-
-   irradiance_shader->use();
-   irradiance_shader->texture(world->sky_texture, "environmentMap");
-   irradiance_shader->changeMat4(glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f), "projection");
-
-   glViewport(0, 0, 32, 32);
-   capture2.bind();
 	if(world)	//temp
 	{
 		if(world->cam->freecam)
@@ -679,7 +667,7 @@ int main()
 {
 	if(!createWindow(w_width, w_height, "Utah", true, true)) return -1;
 
-	init(worldSize_x, worldSize_y);
+	init(worldSize_x, worldSize_y);	//vytvori svet
 
 	/* Initializace enet knihovny */
 	if(initialization(&client) != 0)

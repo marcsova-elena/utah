@@ -41,6 +41,7 @@ const float w_width = 1920.0f/2, w_height = 1080.0f/2;	//velikost okna pri spust
 const float render_distance = 1000.0f;	//kreslici vzdalenost
 
 double delta = 0;
+float angle = 0;
 bool shownColorBuffer = 0;
 bool joinGame = false;	//hrac zmackl tlacitko a chce se pripojit do hry
 
@@ -52,6 +53,38 @@ const char addressName[] = "192.168.1.1";	//adresa počítače se serverem
 ENetEvent event;
 ENetPeer *peer;
 
+int joinServer()
+{
+	/* Pripojeni se na server */
+	enet_address_set_host(&address, addressName);
+	address.port = 1235;	//port na kterém se připojuji - musí být stejný se serverem
+	/* Initiate the connection, allocating the two channels 0 and 1. */
+	peer = enet_host_connect(client, &address, 2, 0);
+	if(peer == NULL)    //chybová hláška
+	{
+		printf("No available peers for initiating an ENet connection\n");
+		exit(EXIT_FAILURE);
+	}
+	/* Pokud se server po 5 sekundach nepripoji nebo nastane disconnect event */
+	char succeed_msg[50];
+	if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
+	{
+		enet_peer_reset(peer);
+		sprintf(succeed_msg, "Connection to %s failed.\n", addressName);
+		puts(succeed_msg);
+		cleanup(client);
+		return -1;  //TEMP - quits the application
+	}
+	/* Jinak se pocitac pripojil na server a muze se dal pokracovat */
+	//Posilani potvrzujici zpravy
+	else
+	{
+		sprintf(succeed_msg, "Connection to %s succeeded.\n", addressName);
+		puts(succeed_msg);
+		connected = true;
+	}
+	return 1;
+}
 void glfw_error_callback(int error, const char * description)
 {
 	cout << "GLFW error " << error << ": " << description << endl;
@@ -101,10 +134,22 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 		world->hud->maximize = !world->hud->maximize;
 	}
 
+	/*pripojeni se na server - temp na tlacitko*/
+	if(key == GLFW_KEY_GRAVE_ACCENT && action == GLFW_PRESS && !connected)
+	{
+		printf("Attempting to join a server on address %s\n", address);
+		/* Initializace enet knihovny */
+		if(initialization(&client) != 0)
+			printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
+
+		/* Pripojeni se na server */
+		if(joinServer() == -1) printf("Joining server %s failed\n", addressName);    //temp vraci int, potom by mel normalne byt void
+	}
+
 	/*na zmacknuti escapu terminuj program*/
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
-			keep_running = false;
+		keep_running = false;
 	}
 
 	/*zmena freecamu*/
@@ -353,38 +398,6 @@ void init(int worldX, int worldY)
 	glViewport(0, 0, world->cam->width, world->cam->height);
 
 }
-int joinServer()
-{
-    /* Pripojeni se na server */
-    enet_address_set_host(&address, addressName);
-    address.port = 1235;	//port na kterém se připojuji - musí být stejný se serverem
-    /* Initiate the connection, allocating the two channels 0 and 1. */
-    peer = enet_host_connect(client, &address, 2, 0);
-    if(peer == NULL)    //chybová hláška
-    {
-        printf("No available peers for initiating an ENet connection\n");
-        exit(EXIT_FAILURE);
-    }
-    /* Pokud se server po 5 sekundach nepripoji nebo nastane disconnect event */
-    char succeed_msg[50];
-    if(enet_host_service(client, &event, 5000) <= 0 || event.type != ENET_EVENT_TYPE_CONNECT)
-    {
-        enet_peer_reset(peer);
-		sprintf(succeed_msg, "Connection to %s failed.\n", addressName);
-        puts(succeed_msg);
-        cleanup(client);
-        return -1;  //TEMP - quits the application
-    }
-    /* Jinak se pocitac pripojil na server a muze se dal pokracovat */
-    //Posilani potvrzujici zpravy
-    else
-    {
-		sprintf(succeed_msg, "Connection to %s succeeded.\n", addressName);
-        puts(succeed_msg);
-        connected = true;
-    }
-    return 1;
-}
 void render(double dt)
 {
 	world->cam->cameraMatrices();
@@ -489,8 +502,9 @@ void render(double dt)
 	drawScene(dt);
 
 	/* Vodní hladina do scény */
+	angle += 90 + dt/5;
 	lake_shader->use();
-	lake_shader->changeFloat(dt / 10, "angle");
+	lake_shader->changeFloat(-angle * 10, "angle");
 	lake_shader->changeVec3(world->cam->position, "viewPos");
 	lake_shader->texture(lakeReflection_buffer->textures[0], "reflectionMap");
 	lake_shader->texture(lakeBottom_buffer->textures[0], "refractionMap");
@@ -669,13 +683,6 @@ int main()
 
 	init(worldSize_x, worldSize_y);	//vytvori svet
 
-	/* Initializace enet knihovny */
-	if(initialization(&client) != 0)
-		printf("Enet initialization failed\n"); //prozatim se nic nestane, pote muzeme nejak resit
-
-	/* Pripojeni se na server */
-	if(joinServer() == -1) return -1;    //temp vraci int, potom by mel normalne byt void
-
 	/* Hlavní smyčka */
 	char* packetData; //string obsahující informace o packetu
 	std::unordered_map<int, int> id_map;
@@ -759,6 +766,7 @@ int main()
 */
 
 /* todo :
+ *		resize world after joining a server
  *
  *		POUZIT DT V KAMERE MOUSE INPUT A V PLAYER MOUSE INPUTU jestli neni idk
  *

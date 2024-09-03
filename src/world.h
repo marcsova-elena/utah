@@ -29,9 +29,6 @@ public:
 	bool independentNoSpawn = false;	//nospwnbldings, but independent on world size
 	glm::vec2 noSpawn = {50, 50};	//set empty distance
 
-	/* informace o svete ve stringu*/
-	std::string mapInfo;
-
 	Quad *ground;
 	Quad *borders[4];
 
@@ -103,7 +100,7 @@ public:
 	void update(double delta);
 	void drawOnlyGround();
 	void parseWorldInfo(char *wrldInfoLine);
-	void worldInfoString();
+    std::string generateWorld();    //generates all world objects and prints it into a string
 };
 
 #endif // WORLD_H

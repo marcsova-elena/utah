@@ -664,7 +664,7 @@ void packetParsing(char* packetData, std::unordered_map<int, int> &id_map)
 }
 void packetSending()
 {
-    char player_shotsInfo[100];	//zprava s informacema o strelach
+    char player_shotsInfo[250];	//zprava s informacema o strelach
     if(joinGame)
     {
         send_packet("gmt", 3+1, peer);	//give me a tank -> pošle serveru zprávu, že si přeje dostat tank (předtím ve spectator módu)
